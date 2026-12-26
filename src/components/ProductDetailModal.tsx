@@ -1,0 +1,297 @@
+import React from "react";
+import {
+  Plus,
+  Minus,
+  X,
+  FileCheck,
+  Heart,
+} from "lucide-react";
+import type { Product, SupplierProfile } from "../types/marketplace";
+
+interface ProductDetailModalProps {
+  product: Product | null;
+  supplier?: SupplierProfile;
+  cartQuantity: number;
+  isFavoriteProduct?: boolean;
+  isFavoriteSupplier?: boolean;
+  onToggleFavoriteProduct?: (productId: string) => void;
+  onToggleFavoriteSupplier?: (supplierId: string) => void;
+  onClose: () => void;
+  onAddToCart: (product: Product) => void;
+  onUpdateQuantity: (productId: string, quantity: number) => void;
+}
+
+export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
+  product,
+  supplier,
+  cartQuantity,
+  isFavoriteProduct = false,
+  isFavoriteSupplier = false,
+  onToggleFavoriteProduct,
+  onToggleFavoriteSupplier,
+  onClose,
+  onAddToCart,
+  onUpdateQuantity,
+}) => {
+  const [selectedImgIdx, setSelectedImgIdx] = React.useState(0);
+  const [imgError, setImgError] = React.useState(false);
+
+  React.useEffect(() => {
+    setSelectedImgIdx(0);
+    setImgError(false);
+  }, [product?.id]);
+
+  if (!product) return null;
+
+  const activeImage =
+    product.imageUrls[selectedImgIdx] || product.imageUrls[0] || "";
+
+  const discountPercent =
+    product.mrp > product.price
+      ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+      : 0;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101815]/70 backdrop-blur-xs animate-backdrop-in">
+      <div className="bg-[#FAF7F2] rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-[#E7E0D3] max-h-[90vh] flex flex-col animate-modal-in">
+        {/* Header */}
+        <div className="px-5 py-3.5 bg-white border-b border-[#E7E0D3] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-[#7A7369] min-w-0 truncate">
+            <span className="font-semibold uppercase tracking-wider text-[#0B3B2E] truncate">
+              {product.brand}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-medium truncate">{product.unit}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {onToggleFavoriteProduct && (
+              <button
+                type="button"
+                onClick={() => onToggleFavoriteProduct(product.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer border transition-all active:scale-95 ${
+                  isFavoriteProduct
+                    ? "bg-rose-600 text-white border-rose-600"
+                    : "bg-[#FAF7F2] text-[#36322D] border-[#E7E0D3] hover:text-rose-600 hover:bg-white"
+                }`}
+              >
+                <Heart
+                  key={isFavoriteProduct ? "fav" : "unfav"}
+                  className={`w-3.5 h-3.5 ${isFavoriteProduct ? "fill-current animate-pop" : ""}`}
+                />
+                <span>{isFavoriteProduct ? "Saved" : "Save"}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-[#7A7369] hover:text-[#171513] p-1.5 rounded-lg hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 bg-white">
+          {/* Top visual & Purchase summary */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            {/* Image & Gallery Thumbnails */}
+            <div className="space-y-2">
+              <div className="aspect-4/3 rounded-xl bg-[#F5F1E9] border border-[#E7E0D3] overflow-hidden relative">
+                {activeImage && !imgError ? (
+                  <img
+                    src={activeImage}
+                    alt={product.name}
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="w-full h-full object-cover hover-touch-motion"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-[#F5F1E9] text-[#0B3B2E] font-serif text-lg font-semibold px-4 text-center">
+                    {product.name}
+                  </div>
+                )}
+                {discountPercent > 0 && (
+                  <div className="absolute top-3 left-3 bg-[#171513]/85 text-[#E8CF96] text-[11px] font-semibold px-2.5 py-0.5 rounded">
+                    {discountPercent}% Off
+                  </div>
+                )}
+              </div>
+              {product.imageUrls.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {product.imageUrls.map((url, idx) => (
+                    <button
+                      type="button"
+                      key={`${idx}-${url.slice(0, 20)}`}
+                      onClick={() => {
+                        setSelectedImgIdx(idx);
+                        setImgError(false);
+                      }}
+                      className={`w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                        idx === selectedImgIdx ? "border-[#0B3B2E]" : "border-[#E7E0D3] hover:border-[#B5893A]"
+                      }`}
+                    >
+                      <img src={url} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Price & Contiguous Purchase Box */}
+            <div className="flex flex-col justify-between h-full space-y-4">
+              <div>
+                <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#171513] leading-snug">
+                  {product.name}
+                </h2>
+                <p className="text-xs text-[#7A7369] mt-1 font-mono tabular-nums">
+                  Net Wt: {product.netQuantity || product.unit}
+                </p>
+
+                <div className="mt-3 flex items-baseline gap-2.5">
+                  <span className="text-2xl font-bold text-[#171513] font-mono tabular-nums">
+                    ₹{product.price}
+                  </span>
+                  {discountPercent > 0 && (
+                    <span className="text-sm text-[#9C9488] line-through font-mono tabular-nums">
+                      MRP ₹{product.mrp}
+                    </span>
+                  )}
+                </div>
+                {discountPercent > 0 && (
+                  <p className="text-[11px] text-[#0B3B2E] font-medium mt-0.5">
+                    Save ₹{product.mrp - product.price} · Inclusive of all taxes
+                  </p>
+                )}
+                {discountPercent <= 0 && (
+                  <p className="text-[11px] text-[#7A7369] mt-0.5">
+                    Inclusive of all taxes
+                  </p>
+                )}
+              </div>
+
+              {/* Fulfilled by local store */}
+              {supplier && (
+                <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E7E0D3] text-xs space-y-1.5">
+                  <div className="font-semibold text-[#171513] flex items-center justify-between gap-2">
+                    <span>Fulfilled by {supplier.shopName}</span>
+                    <span className="text-[#0B3B2E] font-semibold shrink-0 font-mono tabular-nums text-[11px]">5–10 min</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] text-[#7A7369] truncate">
+                      {supplier.address}, {supplier.city}
+                    </p>
+                    {onToggleFavoriteSupplier && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavoriteSupplier(supplier.id)}
+                        className={`text-[11px] font-medium flex items-center gap-1 cursor-pointer shrink-0 transition-transform active:scale-110 ${
+                          isFavoriteSupplier ? "text-rose-600" : "text-[#7A7369] hover:text-rose-600"
+                        }`}
+                      >
+                        <Heart key={isFavoriteSupplier ? "fav-on" : "fav-off"} className={`w-3.5 h-3.5 animate-pop ${isFavoriteSupplier ? "fill-current" : ""}`} />
+                        <span>{isFavoriteSupplier ? "Saved" : "Save Shop"}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Stock status & Action */}
+              <div>
+                {product.availableStock > 0 ? (
+                  <div className="space-y-2.5">
+                    <p className="text-xs text-[#0B3B2E] font-medium">
+                      In Stock · <span className="font-mono tabular-nums">{product.availableStock}</span> units available
+                    </p>
+                    {cartQuantity === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => onAddToCart(product)}
+                        className="w-full py-3 px-4 rounded-xl text-xs font-semibold tracking-wide bg-[#0B3B2E] hover:bg-[#145241] active:scale-[0.98] text-[#FAF7F2] shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"
+                      >
+                        <Plus className="w-4 h-4 text-[#D4AF6A]" />
+                        <span>Add to Basket</span>
+                      </button>
+                    ) : (
+                      <div className="flex items-center justify-between bg-[#0B3B2E] text-[#FAF7F2] rounded-xl p-1.5 shadow-sm">
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQuantity(product.id, cartQuantity - 1)}
+                          className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#145241] active:scale-90 transition-all cursor-pointer"
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </button>
+                        <span key={cartQuantity} className="text-sm font-semibold font-mono tabular-nums animate-pop">
+                          {cartQuantity} in basket
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQuantity(product.id, cartQuantity + 1)}
+                          disabled={cartQuantity >= product.availableStock}
+                          className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#145241] active:scale-90 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          aria-label="Increase quantity"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="p-3 rounded-xl bg-rose-50 text-rose-800 text-xs font-semibold text-center border border-rose-200">
+                    Currently Out of Stock at this store
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Description */}
+          <div className="pt-2 border-t border-[#EFEAE0]">
+            <h3 className="text-xs font-semibold text-[#171513] uppercase tracking-wider mb-1.5">
+              Product Overview
+            </h3>
+            <p className="text-xs text-[#544F48] leading-relaxed">
+              {product.description}
+            </p>
+          </div>
+
+          {/* Legal Metrology & Regulatory Declarations (India E-Commerce Rules 2020) */}
+          <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E7E0D3] space-y-3">
+            <h3 className="text-xs font-semibold text-[#171513] uppercase tracking-wider flex items-center gap-1.5">
+              <FileCheck className="w-4 h-4 text-[#0B3B2E]" />
+              Legal Metrology & Regulatory Declarations
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div className="p-2.5 bg-white rounded-lg border border-[#EFEAE0]">
+                <span className="text-[#7A7369] block text-[11px]">Country of Origin</span>
+                <span className="font-semibold text-[#171513]">{product.countryOfOrigin || "India"}</span>
+              </div>
+              <div className="p-2.5 bg-white rounded-lg border border-[#EFEAE0]">
+                <span className="text-[#7A7369] block text-[11px]">Compliance Reference</span>
+                <span className="font-semibold text-[#171513] font-mono tabular-nums">
+                  {product.fssaiLicense || supplier?.fssaiNumber || "Standard Compliance"}
+                </span>
+              </div>
+              <div className="p-2.5 bg-white rounded-lg border border-[#EFEAE0]">
+                <span className="text-[#7A7369] block text-[11px]">Net Quantity</span>
+                <span className="font-semibold text-[#171513]">{product.netQuantity || product.unit}</span>
+              </div>
+              <div className="p-2.5 bg-white rounded-lg border border-[#EFEAE0]">
+                <span className="text-[#7A7369] block text-[11px]">Marketed By</span>
+                <span className="font-semibold text-[#171513]">
+                  {supplier?.shopName || "Omnibazaar Partner Merchant"}
+                </span>
+              </div>
+            </div>
+            <p className="text-[11px] text-[#7A7369] leading-relaxed">
+              Per Consumer Protection (E-Commerce) Rules 2020, every product is stored in temperature-regulated facilities and packed in sealed tamper-evident pouches prior to 5–10 min dispatch.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

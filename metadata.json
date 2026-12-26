@@ -1,0 +1,6 @@
+{
+  "name": "SwiftBazaar — Hyperlocal 10-Min Quick-Commerce Marketplace",
+  "description": "Next-generation hyperlocal quick-commerce marketplace connecting local suppliers, customers, delivery partners, and administrators with 5–10 min delivery, prepaid checkout, and automated settlement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

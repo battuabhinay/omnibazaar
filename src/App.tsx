@@ -1,0 +1,1217 @@
+import React, { useState, useEffect, useRef } from "react";
+import { Navbar } from "./components/Navbar";
+import { LocationBar } from "./components/LocationBar";
+import { CustomerPortal } from "./components/CustomerPortal";
+import { SupplierPortal } from "./components/SupplierPortal";
+import { RiderPortal } from "./components/RiderPortal";
+import { AdminPortal } from "./components/AdminPortal";
+import { ProductDetailModal } from "./components/ProductDetailModal";
+import { CartDrawer } from "./components/CartDrawer";
+import { RazorpayModal } from "./components/RazorpayModal";
+import { OrderTrackingModal } from "./components/OrderTrackingModal";
+import { LegalModal } from "./components/LegalModal";
+import { ComplaintsModal } from "./components/ComplaintsModal";
+import { AuthOnboardingModal } from "./components/AuthOnboardingModal";
+import { OwnerLoginView } from "./components/OwnerLoginView";
+import { useRealtime } from "./lib/useRealtime";
+import { INITIAL_STOREFRONT_CONFIG } from "./data/marketplaceCatalog";
+import * as api from "./lib/api";
+import type {
+  User,
+  UserRole,
+  Category,
+  Product,
+  SupplierProfile,
+  CustomerAddress,
+  CartItem,
+  Order,
+  SupplierPenalty,
+  CustomerComplaint,
+  DeliveryPartner,
+  RiderEarning,
+  ServiceArea,
+  StorefrontConfig,
+} from "./types/marketplace";
+
+export const App: React.FC = () => {
+  // SPA Pathname routing (isolates private /owner-panel)
+  const [pathname, setPathname] = useState<string>(() => window.location.pathname || "/");
+  const isOwnerRoute = pathname === "/owner-panel" || pathname.startsWith("/owner-panel/");
+
+  // Role & Tab state (public storefront only allows customer / supplier / delivery)
+  const [currentRole, setCurrentRole] = useState<Exclude<UserRole, "admin">>("customer");
+  const [activeTab, setActiveTab] = useState<string>("home");
+
+  // Core entities
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [suppliers, setSuppliers] = useState<Array<SupplierProfile & { distanceKm?: number; estimatedDeliveryMins?: number; isDeliverable?: boolean }>>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [currentAddress, setCurrentAddress] = useState<CustomerAddress>({
+    id: "addr-1",
+    userId: "usr-cust-1",
+    label: "Home",
+    recipientName: "Aarav Sharma",
+    phone: "+91 98765 43210",
+    addressLine1: "Flat 402, Sai Balaji Residency, Madhapur",
+    city: "Hyderabad",
+    state: "Telangana",
+    pinCode: "500081",
+    lat: 17.4475,
+    lng: 78.3912,
+    isDefault: true,
+  });
+  const [serviceAreas, setServiceAreas] = useState<ServiceArea[]>([]);
+
+  // Cart
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem("swiftbazaar_cart");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Supplier & Rider state
+  const [supplierProfile, setSupplierProfile] = useState<SupplierProfile | null>(null);
+  const [riderProfile, setRiderProfile] = useState<DeliveryPartner | null>(null);
+  const [riderActiveOrder, setRiderActiveOrder] = useState<Order | null>(null);
+  const [riderEarnings, setRiderEarnings] = useState<RiderEarning[]>([]);
+  const [riderPendingBalance, setRiderPendingBalance] = useState<number>(0);
+  const [riderTotalDeliveries, setRiderTotalDeliveries] = useState<number>(0);
+  const [penalties, setPenalties] = useState<SupplierPenalty[]>([]);
+  const [complaints, setComplaints] = useState<CustomerComplaint[]>([]);
+  const [storefront, setStorefront] = useState<StorefrontConfig>(INITIAL_STOREFRONT_CONFIG);
+  const [adminSnapshot, setAdminSnapshot] = useState<api.AdminTablesSnapshot | null>(null);
+
+  // Modals
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedOrderForTracking, setSelectedOrderForTracking] = useState<Order | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [razorpayOpen, setRazorpayOpen] = useState(false);
+  const [activeCheckoutSupplierId, setActiveCheckoutSupplierId] = useState<string | null>(null);
+  const [activeCheckoutCombined, setActiveCheckoutCombined] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
+  const [complaintsOpen, setComplaintsOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [termsAccepted, setTermsAccepted] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("flashbazaar_terms_accepted") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [pendingAuth, setPendingAuth] = useState<
+    | {
+        kind: "user";
+        user: User;
+        role: UserRole;
+        profiles?: { supplierProfile?: SupplierProfile | null; riderProfile?: DeliveryPartner | null };
+      }
+    | { kind: "supplier"; supplier: SupplierProfile }
+    | { kind: "rider"; rider: DeliveryPartner }
+    | null
+  >(null);
+  const [ownerVerified, setOwnerVerified] = useState(false);
+  const [ownerChecking, setOwnerChecking] = useState<boolean>(() =>
+    (window.location.pathname || "/").startsWith("/owner-panel")
+  );
+  const [liveToast, setLiveToast] = useState<string | null>(null);
+  const [favoriteProductIds, setFavoriteProductIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("flashbazaar_fav_products");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [favoriteSupplierIds, setFavoriteSupplierIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("flashbazaar_fav_suppliers");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const hasCheckedSessionRef = useRef(false);
+
+  // Strict Role-Based Portal Isolation
+  const accountRole: Exclude<UserRole, "admin"> = !currentUser
+    ? "customer"
+    : currentUser.role === "supplier"
+    ? "supplier"
+    : currentUser.role === "delivery"
+    ? "delivery"
+    : "customer";
+  const canSwitchPortals = Boolean(currentUser && accountRole === "supplier");
+  const effectiveRole: Exclude<UserRole, "admin"> = canSwitchPortals ? currentRole : accountRole;
+
+  const redirectToHome = (toastMessage?: string) => {
+    if (window.location.pathname !== "/") {
+      window.history.replaceState({}, "", "/");
+    }
+    setPathname("/");
+    setCurrentRole("customer");
+    setOwnerVerified(false);
+    setOwnerChecking(false);
+    if (toastMessage) {
+      setLiveToast(toastMessage);
+      setTimeout(() => setLiveToast(null), 5000);
+    }
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPathname(window.location.pathname || "/");
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!isOwnerRoute) {
+      setOwnerChecking(false);
+      return;
+    }
+
+    let cancelled = false;
+    setOwnerChecking(true);
+
+    // Non-admin authenticated users (Customers/Suppliers/Riders) are immediately redirected home
+    if (currentUser && currentUser.role !== "admin") {
+      redirectToHome("Access Denied. You are not authorized.");
+      return;
+    }
+
+    const checkOwnerSession = async () => {
+      try {
+        const check = await api.verifyOwnerAdminSession();
+        if (cancelled) return;
+        if (check.authorized) {
+          setOwnerVerified(true);
+          setOwnerChecking(false);
+          const fullTables = await api.fetchAdminTables();
+          if (!cancelled) setAdminSnapshot(fullTables);
+        } else {
+          setOwnerVerified(false);
+          setOwnerChecking(false);
+        }
+      } catch {
+        if (!cancelled) {
+          setOwnerVerified(false);
+          setOwnerChecking(false);
+        }
+      }
+    };
+
+    void checkOwnerSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwnerRoute, currentUser]);
+
+  // Restore persistent 30-day HttpOnly session cookie on public storefront mount
+  useEffect(() => {
+    if (isOwnerRoute || hasCheckedSessionRef.current) return;
+    hasCheckedSessionRef.current = true;
+    let cancelled = false;
+
+    const restoreSession = async () => {
+      try {
+        const me = await api.fetchMe();
+        if (cancelled) return;
+        if (me.authenticated && me.user) {
+          const resolvedRole: Exclude<UserRole, "admin"> = me.supplierProfile
+            ? "supplier"
+            : me.riderProfile
+            ? "delivery"
+            : "customer";
+          setCurrentUser({ ...me.user, role: resolvedRole });
+          if (me.supplierProfile) {
+            setSupplierProfile(me.supplierProfile);
+            setCurrentRole("supplier");
+          } else if (me.riderProfile) {
+            setRiderProfile(me.riderProfile);
+            setCurrentRole("delivery");
+          } else {
+            setCurrentRole("customer");
+          }
+        }
+      } catch {
+        // Ignore silent session restore failure
+      }
+    };
+
+    void restoreSession();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwnerRoute]);
+
+  // Real-Time WebSockets Listener
+  const { isConnected: isRealtimeConnected } = useRealtime({
+    onOrderCreated: (newOrder) => {
+      setOrders((prev) => {
+        if (prev.some((o) => o.id === newOrder.id)) return prev;
+        return [newOrder, ...prev];
+      });
+      setLiveToast(`⚡ Order #${newOrder.orderNumber} placed for ${newOrder.supplierName} (₹${newOrder.totalAmount})`);
+      setTimeout(() => setLiveToast(null), 5000);
+    },
+    onOrderUpdated: (updatedOrder) => {
+      setOrders((prev) => prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o)));
+      setSelectedOrderForTracking((prev) => (prev?.id === updatedOrder.id ? updatedOrder : prev));
+      setRiderActiveOrder((prev) => {
+        if (prev?.id === updatedOrder.id) {
+          if (updatedOrder.status === "Delivered" || updatedOrder.status === "Cancelled" || updatedOrder.status === "Supplier Rejected") {
+            return null;
+          }
+          return updatedOrder;
+        }
+        return prev;
+      });
+      setLiveToast(`⚡ Order #${updatedOrder.orderNumber} updated: ${updatedOrder.status}`);
+      setTimeout(() => setLiveToast(null), 4000);
+    },
+    onStockUpdated: ({ productId, availableStock, isActive }) => {
+      setProducts((prev) =>
+        prev.map((p) => (p.id === productId ? { ...p, availableStock, isActive } : p))
+      );
+    },
+    onStoreStatus: ({ supplierId, isOpen }) => {
+      setSuppliers((prev) =>
+        prev.map((s) => (s.id === supplierId ? { ...s, isOpen } : s))
+      );
+      setSupplierProfile((prev) => (prev?.id === supplierId ? { ...prev, isOpen } : prev));
+    },
+    onPenaltyCreated: (penalty) => {
+      setPenalties((prev) => {
+        if (prev.some((p) => p.id === penalty.id)) return prev;
+        return [penalty, ...prev];
+      });
+    },
+    onPenaltyUpdated: (penalty) => {
+      setPenalties((prev) => prev.map((p) => (p.id === penalty.id ? penalty : p)));
+    },
+    onComplaintUpdated: (complaint) => {
+      setComplaints((prev) => {
+        const idx = prev.findIndex((c) => c.id === complaint.id);
+        if (idx >= 0) {
+          const upd = [...prev];
+          upd[idx] = complaint;
+          return upd;
+        }
+        return [complaint, ...prev];
+      });
+    },
+    onStorefrontUpdated: (nextStorefront) => {
+      setStorefront(nextStorefront);
+    },
+    onCatalogUpdated: () => {
+      void reloadData();
+    },
+    onPollSync: () => {
+      void reloadData();
+    },
+  });
+
+  // Sync cart to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem("swiftbazaar_cart", JSON.stringify(cartItems));
+    } catch {
+      // Fallback
+    }
+  }, [cartItems]);
+
+  // Sync favorites to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem("flashbazaar_fav_products", JSON.stringify(favoriteProductIds));
+      localStorage.setItem("flashbazaar_fav_suppliers", JSON.stringify(favoriteSupplierIds));
+    } catch {
+      // Fallback
+    }
+  }, [favoriteProductIds, favoriteSupplierIds]);
+
+  // Initial Data Load
+  const reloadData = async () => {
+    try {
+      const activeCustId = currentUser?.id || "usr-cust-1";
+      const [sf, cats, prods, addrs, supps, ords, pens, comps, areas, favs] = await Promise.all([
+        api.fetchStorefront(),
+        api.fetchCategories(),
+        api.fetchProducts(),
+        api.fetchAddresses(activeCustId),
+        api.fetchSuppliersNearby(currentAddress.lat, currentAddress.lng),
+        api.fetchOrders(),
+        api.fetchSupplierPenalties(),
+        api.fetchComplaints(),
+        api.fetchServiceAreas(),
+        api.fetchCustomerFavorites(activeCustId),
+      ]);
+
+      if (favs && (favs.productIds?.length > 0 || favs.supplierIds?.length > 0)) {
+        setFavoriteProductIds((prev) => Array.from(new Set([...prev, ...favs.productIds])));
+        setFavoriteSupplierIds((prev) => Array.from(new Set([...prev, ...favs.supplierIds])));
+      }
+
+      if (sf && Array.isArray(sf.heroSlides)) {
+        setStorefront(sf);
+      }
+      setCategories(cats);
+      setProducts(prods);
+      if (addrs && addrs.length > 0) {
+        setAddresses(addrs);
+        const def = addrs.find((a) => a.isDefault) || addrs[0];
+        setCurrentAddress(def);
+      }
+      setSuppliers(supps);
+      setOrders(ords);
+      setPenalties(pens);
+      setComplaints(comps);
+      setServiceAreas(areas);
+
+      if (ownerVerified) {
+        try {
+          const fullTables = await api.fetchAdminTables();
+          setAdminSnapshot(fullTables);
+        } catch {
+          await api.logoutOwnerSession().catch(() => {});
+          redirectToHome("Access Denied. You are not authorized.");
+        }
+      }
+
+      // Preserve active supplier if registered/selected, otherwise default to first shop
+      if (supps && supps.length > 0) {
+        setSupplierProfile((prev) =>
+          prev ? supps.find((s) => s.id === prev.id) || supps[0] : supps[0]
+        );
+      }
+
+      // Load Rider Data for active rider
+      const activeRiderId = riderProfile?.id || "rider-101";
+      const riderJob = await api.fetchRiderActiveJob(activeRiderId);
+      if (riderJob?.rider) {
+        setRiderProfile(riderJob.rider);
+        setRiderActiveOrder(riderJob.activeOrder);
+        setRiderTotalDeliveries(riderJob.rider.totalDeliveries);
+        setRiderPendingBalance(riderJob.rider.pendingBalance);
+      }
+
+      const rEarnings = await api.fetchRiderEarnings(activeRiderId);
+      if (rEarnings?.earnings) {
+        setRiderEarnings(rEarnings.earnings);
+      }
+    } catch (err) {
+      console.error("Error loading marketplace data:", err);
+    }
+  };
+
+  useEffect(() => {
+    reloadData();
+  }, [currentAddress.lat, currentAddress.lng, ownerVerified, currentUser?.id]);
+
+  // Switch Role handler (enforces strict portal isolation)
+  const handleRoleChange = async (role: Exclude<UserRole, "admin">) => {
+    if (!canSwitchPortals && role !== accountRole) {
+      setLiveToast("You do not have permission to switch to that portal.");
+      setTimeout(() => setLiveToast(null), 3500);
+      return;
+    }
+    setCurrentRole(role);
+    await api.switchUserRole(role);
+    reloadData();
+  };
+
+  // Sign Out handler (clears persistent HttpOnly session cookie)
+  const handleSignOut = async () => {
+    await api.logoutSession().catch(() => {});
+    setCurrentUser(null);
+    setPendingAuth(null);
+    setCurrentRole("customer");
+    setActiveTab("home");
+    setCartOpen(false);
+    setRazorpayOpen(false);
+    setActiveCheckoutCombined(false);
+    setActiveCheckoutSupplierId(null);
+    setSelectedOrderForTracking(null);
+    setLiveToast("Signed out successfully.");
+    setTimeout(() => setLiveToast(null), 3500);
+  };
+
+  // Cart operations
+  const handleAddToCart = (product: Product) => {
+    setCartItems((prev) => {
+      const existing = prev.find((i) => i.productId === product.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.productId === product.id ? { ...i, quantity: i.quantity + 1 } : i
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: `ci-${Date.now()}`,
+          productId: product.id,
+          supplierId: product.supplierId,
+          quantity: 1,
+          product,
+        },
+      ];
+    });
+  };
+
+  const handleUpdateQuantity = (productId: string, quantity: number) => {
+    if (quantity <= 0) {
+      handleRemoveItem(productId);
+      return;
+    }
+    setCartItems((prev) =>
+      prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
+    );
+  };
+
+  const handleRemoveItem = (productId: string) => {
+    setCartItems((prev) => prev.filter((i) => i.productId !== productId));
+  };
+
+  const handleToggleFavoriteProduct = async (productId: string) => {
+    const activeCustId = currentUser?.id || "usr-cust-1";
+    setFavoriteProductIds((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+    try {
+      const updated = await api.toggleCustomerFavorite(activeCustId, "product", productId);
+      if (Array.isArray(updated?.productIds)) {
+        setFavoriteProductIds(updated.productIds);
+      }
+    } catch {
+      // keep optimistic local state
+    }
+  };
+
+  const handleToggleFavoriteSupplier = async (supplierId: string) => {
+    const activeCustId = currentUser?.id || "usr-cust-1";
+    setFavoriteSupplierIds((prev) =>
+      prev.includes(supplierId) ? prev.filter((id) => id !== supplierId) : [...prev, supplierId]
+    );
+    try {
+      const updated = await api.toggleCustomerFavorite(activeCustId, "supplier", supplierId);
+      if (Array.isArray(updated?.supplierIds)) {
+        setFavoriteSupplierIds(updated.supplierIds);
+      }
+    } catch {
+      // keep optimistic local state
+    }
+  };
+
+  const handleApplyBestShopOrder = (supplierId: string, matchedProducts: Product[]) => {
+    if (matchedProducts.length === 0) return;
+    const involvedSupplierIds = new Set(matchedProducts.map((p) => p.supplierId));
+    involvedSupplierIds.add(supplierId);
+    setCartItems((prev) => {
+      const next = [...prev.filter((c) => !involvedSupplierIds.has(c.supplierId))];
+      for (const prod of matchedProducts) {
+        const existing = prev.find((c) => c.productId === prod.id);
+        next.push({
+          id: existing?.id || `ci-${Date.now()}-${prod.id}`,
+          productId: prod.id,
+          supplierId: prod.supplierId,
+          quantity: existing?.quantity || 1,
+          product: prod,
+        });
+      }
+      return next;
+    });
+    const shopName = suppliers.find((s) => s.id === supplierId)?.shopName || "Best Store";
+    const extraCount = involvedSupplierIds.size - 1;
+    setCartOpen(true);
+    setLiveToast(
+      extraCount > 0
+        ? `Loaded ${matchedProducts.length} items routed to ${shopName} (+${extraCount} partner pickup ${extraCount === 1 ? "store" : "stores"}).`
+        : `Loaded ${matchedProducts.length} items from ${shopName} at the best matched rate.`
+    );
+    setTimeout(() => setLiveToast(null), 5000);
+  };
+
+  // Checkout Initiation
+  const handleProceedToPayment = (supplierId: string, combined = false) => {
+    setActiveCheckoutSupplierId(supplierId);
+    setActiveCheckoutCombined(Boolean(combined));
+    setCartOpen(false);
+    setRazorpayOpen(true);
+  };
+
+  // Calculate order details for Razorpay Modal
+  const checkoutItems = activeCheckoutCombined
+    ? cartItems
+    : activeCheckoutSupplierId
+    ? cartItems.filter((i) => i.supplierId === activeCheckoutSupplierId)
+    : cartItems;
+
+  const checkoutSubtotal = checkoutItems.reduce(
+    (sum, i) => sum + i.product.price * i.quantity,
+    0
+  );
+  const checkoutTotal = checkoutSubtotal + 20; // + ₹20 Delivery Charge
+  const checkoutSupplier = suppliers.find((s) => s.id === activeCheckoutSupplierId);
+  const checkoutStoreCount = new Set(checkoutItems.map((i) => i.supplierId)).size;
+
+  // Complete Payment and Create Order
+  const handlePaymentSuccess = async (paymentDetails: {
+    paymentId: string;
+    method: "upi" | "card" | "netbanking";
+  }) => {
+    if (!activeCheckoutSupplierId) return;
+
+    try {
+      const res = await api.checkoutPrepaidOrder({
+        userId: currentUser?.id || "usr-cust-1",
+        customerName: currentUser?.fullName || currentAddress.recipientName,
+        customerPhone: currentUser?.phone || currentAddress.phone,
+        supplierId: activeCheckoutSupplierId,
+        deliveryAddress: currentAddress,
+        items: checkoutItems.map((i) => ({
+          productId: i.productId,
+          quantity: i.quantity,
+        })),
+        paymentMethod: paymentDetails.method,
+      });
+
+      if (res.success && res.order) {
+        // Clear ordered items from cart
+        setCartItems((prev) =>
+          activeCheckoutCombined ? [] : prev.filter((i) => i.supplierId !== activeCheckoutSupplierId)
+        );
+        setRazorpayOpen(false);
+        setActiveCheckoutSupplierId(null);
+        setActiveCheckoutCombined(false);
+
+        // Open live order tracking radar immediately!
+        setSelectedOrderForTracking(res.order);
+        reloadData();
+      } else {
+        setLiveToast(res.error || "Order creation failed.");
+        setTimeout(() => setLiveToast(null), 4000);
+        setRazorpayOpen(false);
+        setActiveCheckoutCombined(false);
+      }
+    } catch (e) {
+      console.error(e);
+      setRazorpayOpen(false);
+      setActiveCheckoutCombined(false);
+    }
+  };
+
+  // Supplier Actions
+  const handleSupplierOrderAction = async (orderId: string, action: string, reason?: string) => {
+    const res = await api.supplierOrderAction(orderId, action, reason);
+    if (res.success) {
+      reloadData();
+      if (selectedOrderForTracking && selectedOrderForTracking.id === orderId && res.order) {
+        setSelectedOrderForTracking(res.order);
+      }
+    } else {
+      setLiveToast(res.error || "Action failed.");
+      setTimeout(() => setLiveToast(null), 4000);
+    }
+  };
+
+  // Rider Actions
+  const handleRiderOrderAction = async (
+    orderId: string,
+    action: string,
+    otpInput?: string,
+    stopId?: string
+  ) => {
+    const res = await api.riderOrderAction(orderId, action, otpInput, stopId);
+    if (res.success) {
+      reloadData();
+      if (selectedOrderForTracking && selectedOrderForTracking.id === orderId && res.order) {
+        setSelectedOrderForTracking(res.order);
+      }
+    } else {
+      setLiveToast(res.error || "Action failed.");
+      setTimeout(() => setLiveToast(null), 4000);
+    }
+  };
+
+  // Private /owner-panel rendering (completely isolated from public storefront)
+  if (isOwnerRoute) {
+    if (ownerChecking) {
+      return (
+        <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-300 text-xs font-medium">
+          Verifying authorization...
+        </div>
+      );
+    }
+
+    if (!ownerVerified) {
+      return (
+        <OwnerLoginView
+          onAuthorized={async () => {
+            setOwnerVerified(true);
+            try {
+              const fullTables = await api.fetchAdminTables();
+              setAdminSnapshot(fullTables);
+            } catch {
+              await api.logoutOwnerSession().catch(() => {});
+              redirectToHome("Access Denied. You are not authorized.");
+            }
+          }}
+          onRedirectHome={redirectToHome}
+        />
+      );
+    }
+
+    const fallbackSnapshot: api.AdminTablesSnapshot = adminSnapshot || {
+      metrics: {
+        totalCustomers: 0,
+        totalSuppliers: suppliers.length,
+        totalRiders: 0,
+        totalOrders: orders.length,
+        activeOrders: 0,
+        completedOrders: 0,
+        cancelledOrders: 0,
+        totalGmv: 0,
+        platformDeliveryRevenue: 0,
+        riderEarningsTotal: 0,
+        penaltiesCollected: 0,
+        totalRefunds: 0,
+      },
+      storefront,
+      categories,
+      products,
+      suppliers,
+      riders: riderProfile ? [riderProfile] : [],
+      orders,
+      users: [],
+      penalties,
+      complaints,
+      serviceAreas,
+      riderEarnings,
+    };
+
+    return (
+      <AdminPortal
+        snapshot={fallbackSnapshot}
+        onRefresh={reloadData}
+        onExportSchema={async () => {
+          try {
+            const blob = await api.exportSupabaseSql();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "omnibazaar-supabase-schema.sql";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+          } catch {
+            await api.logoutOwnerSession().catch(() => {});
+            redirectToHome("Access Denied. You are not authorized.");
+          }
+        }}
+        onSignOut={async () => {
+          await api.logoutOwnerSession().catch(() => {});
+          redirectToHome();
+        }}
+        onAuthFailure={async () => {
+          await api.logoutOwnerSession().catch(() => {});
+          redirectToHome("Access Denied. You are not authorized.");
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] text-[#171513] font-sans flex flex-col">
+      {/* Top Navbar */}
+      <Navbar
+        currentRole={effectiveRole}
+        canSwitchPortals={canSwitchPortals}
+        onRoleChange={handleRoleChange}
+        cartItems={cartItems}
+        onOpenCart={() => setCartOpen(true)}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onOpenLegal={() => setLegalOpen(true)}
+        onOpenComplaints={() => setComplaintsOpen(true)}
+        isRealtimeConnected={isRealtimeConnected}
+        currentUser={currentUser}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onSignOut={handleSignOut}
+      />
+
+      {/* Notification Banner */}
+      {liveToast && (
+        <div className="bg-[#0B3B2E] text-[#FAF7F2] px-4 py-2 text-xs font-medium border-b border-[#B5893A]/40">
+          <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
+            <span>{liveToast}</span>
+            <button
+              onClick={() => setLiveToast(null)}
+              className="text-[#D4AF6A] hover:text-white text-xs cursor-pointer ml-3 font-mono"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Location Bar (Shown on Customer View) */}
+      {effectiveRole === "customer" && (
+        <LocationBar
+          currentAddress={currentAddress}
+          savedAddresses={addresses}
+          serviceAreas={serviceAreas}
+          onSelectAddress={(addr) => setCurrentAddress(addr)}
+          onAddNewAddress={async (newAddr) => {
+            const saved = await api.createAddress(newAddr);
+            setCurrentAddress(saved);
+            reloadData();
+          }}
+        />
+      )}
+
+      {/* Main Portals Based on Enforced Role */}
+      <main className="flex-1">
+        {effectiveRole === "customer" && (
+          <CustomerPortal
+            storefront={storefront}
+            categories={categories}
+            products={products}
+            suppliers={suppliers}
+            currentAddress={currentAddress}
+            cartItems={cartItems}
+            orders={orders}
+            favoriteProductIds={favoriteProductIds}
+            favoriteSupplierIds={favoriteSupplierIds}
+            onToggleFavoriteProduct={handleToggleFavoriteProduct}
+            onToggleFavoriteSupplier={handleToggleFavoriteSupplier}
+            onAddToCart={handleAddToCart}
+            onUpdateQuantity={handleUpdateQuantity}
+            onApplyBestShopOrder={handleApplyBestShopOrder}
+            onViewProductDetails={(prod) => setSelectedProduct(prod)}
+            onTrackOrder={(ord) => setSelectedOrderForTracking(ord)}
+            activeViewTab={activeTab}
+            onNavigateTab={setActiveTab}
+            onOpenComplaints={() => setComplaintsOpen(true)}
+          />
+        )}
+
+        {effectiveRole === "supplier" && supplierProfile && (() => {
+          const ownedList = suppliers.filter((s) => s.userId === supplierProfile.userId);
+          const ownedShops = ownedList.some((s) => s.id === supplierProfile.id)
+            ? ownedList
+            : [supplierProfile, ...ownedList];
+          return (
+            <SupplierPortal
+              supplier={supplierProfile}
+              ownedShops={ownedShops}
+              allProducts={products}
+              allOrders={orders}
+              products={products.filter((p) => p.supplierId === supplierProfile.id)}
+              orders={orders.filter((o) => o.supplierId === supplierProfile.id)}
+              penalties={penalties.filter((p) => p.supplierId === supplierProfile.id)}
+              categories={categories}
+              onSelectShop={(shopId) => {
+                const chosen = ownedShops.find((s) => s.id === shopId);
+                if (chosen) {
+                  setSupplierProfile(chosen);
+                  setLiveToast(`Switched active shop to "${chosen.shopName}"`);
+                  setTimeout(() => setLiveToast(null), 3500);
+                }
+              }}
+              onAddNewShop={async (shopData) => {
+                const res = await api.createSupplierShop(shopData);
+                if (res.success && res.supplier) {
+                  setSupplierProfile(res.supplier);
+                  await reloadData();
+                  setLiveToast(`New shop "${res.supplier.shopName}" added and ready!`);
+                  setTimeout(() => setLiveToast(null), 4000);
+                }
+                return res;
+              }}
+              onDeleteShop={async (shopId) => {
+                const res = await api.deleteSupplierShop(shopId, supplierProfile.userId);
+                if (res.success) {
+                  const remaining = ownedShops.filter((s) => s.id !== shopId);
+                  if (supplierProfile.id === shopId && remaining[0]) {
+                    setSupplierProfile(remaining[0]);
+                  }
+                  await reloadData();
+                  setLiveToast(`Shop "${res.removedName || "store"}" removed.`);
+                  setTimeout(() => setLiveToast(null), 4000);
+                }
+                return res;
+              }}
+              onToggleStoreStatus={async (isOpen) => {
+                const updated = await api.toggleSupplierStore(supplierProfile.id, isOpen);
+                setSupplierProfile(updated);
+                reloadData();
+              }}
+              onOrderAction={handleSupplierOrderAction}
+              onSaveProduct={async (prod) => {
+                await api.saveSupplierProduct(prod);
+                await reloadData();
+                setLiveToast(prod.id ? `Updated "${prod.name}"` : `Added "${prod.name}" to your catalog`);
+                setTimeout(() => setLiveToast(null), 3500);
+              }}
+              onToggleStock={async (id, isActive, availableStock) => {
+                await api.toggleProductStock(id, isActive, availableStock);
+                reloadData();
+              }}
+              onDeleteProduct={async (id) => {
+                await fetch(`/api/supplier/products/${id}`, { method: "DELETE" });
+                reloadData();
+              }}
+              onDisputePenalty={async (penId, reason) => {
+                await api.disputeSupplierPenalty(penId, reason);
+                reloadData();
+              }}
+            />
+          );
+        })()}
+
+        {effectiveRole === "delivery" && riderProfile && (
+          <RiderPortal
+            rider={riderProfile}
+            activeOrder={riderActiveOrder}
+            earnings={riderEarnings}
+            pendingBalance={riderPendingBalance}
+            totalDeliveries={riderTotalDeliveries}
+            onToggleStatus={async (isOnline) => {
+              try {
+                const updated = await api.toggleRiderStatus(riderProfile.id, isOnline);
+                setRiderProfile(updated);
+                reloadData();
+              } catch (err) {
+                const msg =
+                  err instanceof Error
+                    ? err.message
+                    : "Unable to change duty status until verified.";
+                setLiveToast(msg);
+                setTimeout(() => setLiveToast(null), 5000);
+              }
+            }}
+            onResubmitDetails={async (payload) => {
+              const res = await api.resubmitRiderDetails(payload);
+              if (res.success && res.rider) {
+                setRiderProfile(res.rider);
+                reloadData();
+                setLiveToast("Details resubmitted! Waiting for Omnibazaar verification.");
+                setTimeout(() => setLiveToast(null), 5000);
+              }
+              return res;
+            }}
+            onOrderAction={handleRiderOrderAction}
+          />
+        )}
+
+        {effectiveRole === "delivery" && !riderProfile && (
+          <div className="max-w-3xl mx-auto px-4 py-16 text-center text-sm text-[#544F48]">
+            Loading your delivery partner dashboard...
+          </div>
+        )}
+
+      </main>
+
+      {/* Cart Drawer */}
+      <CartDrawer
+        isOpen={cartOpen}
+        onClose={() => setCartOpen(false)}
+        cartItems={cartItems}
+        suppliers={suppliers}
+        currentAddress={currentAddress}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveItem}
+        onProceedToPayment={handleProceedToPayment}
+      />
+
+      {/* Product Details Modal (PDP) */}
+      <ProductDetailModal
+        product={selectedProduct}
+        supplier={suppliers.find((s) => s.id === selectedProduct?.supplierId)}
+        cartQuantity={
+          selectedProduct
+            ? cartItems.find((ci) => ci.productId === selectedProduct.id)?.quantity || 0
+            : 0
+        }
+        isFavoriteProduct={selectedProduct ? favoriteProductIds.includes(selectedProduct.id) : false}
+        isFavoriteSupplier={
+          selectedProduct?.supplierId ? favoriteSupplierIds.includes(selectedProduct.supplierId) : false
+        }
+        onToggleFavoriteProduct={handleToggleFavoriteProduct}
+        onToggleFavoriteSupplier={handleToggleFavoriteSupplier}
+        onClose={() => setSelectedProduct(null)}
+        onAddToCart={handleAddToCart}
+        onUpdateQuantity={handleUpdateQuantity}
+      />
+
+      {/* Razorpay Prepaid Payment Gateway Modal */}
+      <RazorpayModal
+        isOpen={razorpayOpen}
+        amount={checkoutTotal}
+        customerName={currentAddress.recipientName}
+        customerPhone={currentAddress.phone}
+        orderSummary={{
+          itemsCount: checkoutItems.reduce((acc, i) => acc + i.quantity, 0),
+          subtotal: checkoutSubtotal,
+          deliveryFee: 20,
+          shopName:
+            checkoutStoreCount > 1
+              ? `${checkoutSupplier?.shopName || "Primary Store"} + ${checkoutStoreCount - 1} partner ${checkoutStoreCount - 1 === 1 ? "store" : "stores"}`
+              : checkoutSupplier?.shopName || "Omnibazaar Merchant Partner",
+        }}
+        onClose={() => {
+          setRazorpayOpen(false);
+          setActiveCheckoutCombined(false);
+        }}
+        onPaymentSuccess={handlePaymentSuccess}
+      />
+
+      {/* Live Order Radar & Timeline Modal */}
+      <OrderTrackingModal
+        order={selectedOrderForTracking}
+        onClose={() => setSelectedOrderForTracking(null)}
+      />
+
+      {/* Legal & Regulatory Compliance Modal (also serves as one-time login Terms gate) */}
+      <LegalModal
+        isOpen={legalOpen || pendingAuth !== null}
+        requireAcceptance={pendingAuth !== null}
+        pendingUserName={
+          pendingAuth?.kind === "user"
+            ? pendingAuth.user.fullName
+            : pendingAuth?.kind === "supplier"
+            ? pendingAuth.supplier.ownerName
+            : pendingAuth?.kind === "rider"
+            ? pendingAuth.rider.fullName
+            : undefined
+        }
+        onClose={() => setLegalOpen(false)}
+        onAccept={() => {
+          try {
+            localStorage.setItem("flashbazaar_terms_accepted", "true");
+            localStorage.setItem("flashbazaar_terms_accepted_at", new Date().toISOString());
+          } catch {
+            // ignore storage errors
+          }
+          setTermsAccepted(true);
+          const auth = pendingAuth;
+          setPendingAuth(null);
+          if (!auth) return;
+          if (auth.kind === "user") {
+            const resolvedRole: Exclude<UserRole, "admin"> = auth.profiles?.supplierProfile
+              ? "supplier"
+              : auth.profiles?.riderProfile
+              ? "delivery"
+              : auth.role === "admin"
+              ? "customer"
+              : auth.role;
+            setCurrentUser({ ...auth.user, role: resolvedRole });
+            if (auth.profiles?.supplierProfile) {
+              setSupplierProfile(auth.profiles.supplierProfile);
+              setCurrentRole("supplier");
+              setLiveToast(`Welcome back, ${auth.profiles.supplierProfile.shopName}!`);
+            } else if (auth.profiles?.riderProfile) {
+              setRiderProfile(auth.profiles.riderProfile);
+              setCurrentRole("delivery");
+              setLiveToast(`Welcome back, ${auth.profiles.riderProfile.fullName}!`);
+            } else {
+              setCurrentRole("customer");
+              setLiveToast(`Signed in as ${auth.user.fullName}`);
+            }
+          } else if (auth.kind === "supplier") {
+            setCurrentUser({
+              id: auth.supplier.userId,
+              fullName: auth.supplier.ownerName || auth.supplier.shopName,
+              phone: auth.supplier.phone,
+              email: auth.supplier.email,
+              role: "supplier",
+              status: "active",
+              createdAt: auth.supplier.createdAt,
+            });
+            setSupplierProfile(auth.supplier);
+            setCurrentRole("supplier");
+            reloadData();
+            setLiveToast(`Store "${auth.supplier.shopName}" registered and live!`);
+          } else if (auth.kind === "rider") {
+            setCurrentUser({
+              id: auth.rider.userId,
+              fullName: auth.rider.fullName,
+              phone: auth.rider.phone,
+              role: "delivery",
+              status: "active",
+              createdAt: auth.rider.createdAt,
+            });
+            setRiderProfile(auth.rider);
+            setCurrentRole("delivery");
+            reloadData();
+            setLiveToast(`Delivery Partner "${auth.rider.fullName}" onboarded!`);
+          }
+          setTimeout(() => setLiveToast(null), 4000);
+        }}
+        onDecline={() => {
+          setPendingAuth(null);
+          void api.logoutSession().catch(() => {});
+          setLiveToast("Please accept Terms & Conditions to sign in to your account.");
+          setTimeout(() => setLiveToast(null), 4000);
+        }}
+      />
+
+      {/* Customer Support & Grievance Desk Modal */}
+      <ComplaintsModal
+        isOpen={complaintsOpen}
+        onClose={() => setComplaintsOpen(false)}
+        complaints={complaints}
+        onCreateComplaint={async (data) => {
+          await api.createComplaint({
+            userId: currentUser?.id || "usr-cust-1",
+            userName: currentUser?.fullName || currentAddress.recipientName,
+            ...data,
+          });
+          reloadData();
+        }}
+      />
+
+      {/* Google Sign-In, Mobile OTP & Partner Onboarding Modal */}
+      <AuthOnboardingModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={(user, role, profiles) => {
+          if (!termsAccepted) {
+            setPendingAuth({ kind: "user", user, role, profiles });
+            return;
+          }
+          const resolvedRole: Exclude<UserRole, "admin"> = profiles?.supplierProfile
+            ? "supplier"
+            : profiles?.riderProfile
+            ? "delivery"
+            : role === "admin"
+            ? "customer"
+            : role;
+          setCurrentUser({ ...user, role: resolvedRole });
+          if (profiles?.supplierProfile) {
+            setSupplierProfile(profiles.supplierProfile);
+            setCurrentRole("supplier");
+            setLiveToast(`Welcome back, ${profiles.supplierProfile.shopName}!`);
+          } else if (profiles?.riderProfile) {
+            setRiderProfile(profiles.riderProfile);
+            setCurrentRole("delivery");
+            setLiveToast(`Welcome back, ${profiles.riderProfile.fullName}!`);
+          } else {
+            setCurrentRole("customer");
+            setLiveToast(`Signed in as ${user.fullName}`);
+          }
+          setTimeout(() => setLiveToast(null), 4000);
+        }}
+        onSupplierRegistered={(supplier) => {
+          if (!termsAccepted) {
+            setPendingAuth({ kind: "supplier", supplier });
+            return;
+          }
+          setCurrentUser({
+            id: supplier.userId,
+            fullName: supplier.ownerName || supplier.shopName,
+            phone: supplier.phone,
+            email: supplier.email,
+            role: "supplier",
+            status: "active",
+            createdAt: supplier.createdAt,
+          });
+          setSupplierProfile(supplier);
+          setCurrentRole("supplier");
+          reloadData();
+          setLiveToast(`Store "${supplier.shopName}" registered and live!`);
+          setTimeout(() => setLiveToast(null), 4000);
+        }}
+        onRiderRegistered={(rider) => {
+          if (!termsAccepted) {
+            setPendingAuth({ kind: "rider", rider });
+            return;
+          }
+          setCurrentUser({
+            id: rider.userId,
+            fullName: rider.fullName,
+            phone: rider.phone,
+            role: "delivery",
+            status: "active",
+            createdAt: rider.createdAt,
+          });
+          setRiderProfile(rider);
+          setCurrentRole("delivery");
+          reloadData();
+          setLiveToast(
+            rider.verificationStatus === "approved" && rider.isVerified
+              ? `Delivery Partner "${rider.fullName}" verified and approved!`
+              : rider.verificationStatus === "rejected"
+              ? `Verification rejected for "${rider.fullName}": ${rider.verificationNotes || "Please review details."}`
+              : `Application submitted for "${rider.fullName}" — pending Omnibazaar verification.`
+          );
+          setTimeout(() => setLiveToast(null), 5000);
+        }}
+      />
+
+      {/* Bottom Sticky Bar for Mobile Quick Checkout if Cart has items */}
+      {effectiveRole === "customer" && cartItems.length > 0 && !cartOpen && !razorpayOpen && (
+        <div className="fixed bottom-0 left-0 right-0 p-3 bg-[#FAF7F2] border-t border-[#E7E0D3] shadow-lg z-30 md:hidden flex items-center justify-between">
+          <div>
+            <span className="text-xs text-[#7A7369] block">
+              {cartItems.reduce((acc, i) => acc + i.quantity, 0)} items in Basket
+            </span>
+            <span className="text-sm font-bold font-mono text-[#171513] tabular-nums">
+              ₹{cartItems.reduce((acc, i) => acc + i.product.price * i.quantity, 0) + 20} (incl. ₹20 Delivery)
+            </span>
+          </div>
+          <button
+            onClick={() => setCartOpen(true)}
+            className="px-4 py-2 rounded-lg text-xs font-semibold text-[#FAF7F2] bg-[#0B3B2E] hover:bg-[#145241] cursor-pointer"
+          >
+            View Basket
+          </button>
+        </div>
+      )}
+
+      {/* Royal Classic Footer */}
+      <footer className="mt-16 bg-[#101815] text-[#C8C0B4] py-10 px-4 sm:px-6 lg:px-8 border-t border-[#26302B] text-xs">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="font-serif text-[#FAF7F2] font-semibold text-base tracking-tight">
+              {storefront.footerBrandText || "Omnibazaar Technologies India Pvt. Ltd."}
+            </span>
+            <span aria-hidden="true" className="text-[#544F48]">·</span>
+            <span className="text-[#9C9488] font-mono">FSSAI 10024011009821</span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-5 text-[11px]">
+            <button onClick={() => setLegalOpen(true)} className="hover:text-[#D4AF6A] transition-colors cursor-pointer">
+              Consumer Protection 2020 Rules
+            </button>
+            <button onClick={() => setLegalOpen(true)} className="hover:text-[#D4AF6A] transition-colors cursor-pointer">
+              FSSAI & Metrology
+            </button>
+            <button onClick={() => setLegalOpen(true)} className="hover:text-[#D4AF6A] transition-colors cursor-pointer">
+              ₹20 Delivery & Penalty Terms
+            </button>
+            <button onClick={() => setComplaintsOpen(true)} className="hover:text-[#D4AF6A] transition-colors cursor-pointer">
+              Grievance Officer
+            </button>
+          </div>
+
+          <p className="text-[11px] text-[#7A7369]">
+            © {new Date().getFullYear()} Omnibazaar. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
