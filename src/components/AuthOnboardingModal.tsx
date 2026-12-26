@@ -144,7 +144,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: phone.trim() }),
+        body: JSON.stringify({ phone: phone.trim(), fullName: custName.trim() }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
@@ -453,17 +453,18 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-3">
                   <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
-                    OTP sent to <strong className="font-mono">{phone}</strong>. Enter <strong>1234</strong> to complete verification.
+                    Enter the verification code sent to <strong className="font-mono">{phone}</strong>.
                   </div>
                   <div>
-                    <label className="block font-medium text-slate-700 mb-1">4-Digit OTP *</label>
+                    <label className="block font-medium text-slate-700 mb-1">Verification Code *</label>
                     <input
                       type="text"
                       required
-                      maxLength={4}
+                      maxLength={8}
+                      inputMode="numeric"
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
-                      placeholder="1234"
+                      placeholder="Enter code"
                       className="w-full px-3 py-2 text-center font-mono text-sm font-bold tracking-widest rounded-lg border border-slate-300"
                     />
                   </div>

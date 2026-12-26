@@ -25,13 +25,13 @@ export const OwnerLoginView: React.FC<OwnerLoginViewProps> = ({
       const result = await loginOwnerWithSupabase(email.trim(), password);
       if (!result.authorized) {
         await logoutOwnerSession().catch(() => {});
-        setError("Access Denied. You are not authorized.");
+        setError(result.error || "Access Denied. You are not authorized.");
         return;
       }
       onAuthorized(result.user);
     } catch {
       await logoutOwnerSession().catch(() => {});
-      setError("Access Denied. You are not authorized.");
+      setError("Unable to reach Supabase Auth. Try again later.");
     } finally {
       setLoading(false);
     }

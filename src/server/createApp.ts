@@ -22,8 +22,8 @@ const SESSION_SECRET_FILE = process.env.VERCEL
   ? path.join("/tmp", ".session_secret")
   : path.join(rootDir, "data/.session_secret");
 
-// Ensure a persistent random signing secret exists across server restarts when SESSION_SECRET env is not set
-if (!process.env.SESSION_SECRET) {
+// Generate a durable local-only secret; deployed runtimes must configure one explicitly.
+if (!process.env.SESSION_SECRET && !process.env.VERCEL) {
   try {
     if (fs.existsSync(SESSION_SECRET_FILE)) {
       const saved = fs.readFileSync(SESSION_SECRET_FILE, "utf-8").trim();
@@ -40,8 +40,8 @@ if (!process.env.SESSION_SECRET) {
       fs.writeFileSync(SESSION_SECRET_FILE, generated, { encoding: "utf-8", mode: 0o600 });
       process.env.SESSION_SECRET = generated;
     }
-  } catch {
-    // Fallback to in-process secret inside apiHandler if filesystem is read-only
+  } catch (error) {
+    console.error("Could not create a persistent local session secret:", error);
   }
 }
 

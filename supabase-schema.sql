@@ -557,7 +557,9 @@ CREATE POLICY products_public_read ON public.products FOR SELECT USING (is_activ
 CREATE TABLE IF NOT EXISTS public.swiftbazaar_state (
     id TEXT PRIMARY KEY,
     payload JSONB NOT NULL,
-    updated_at TIMESTAMPTZ DEFAULT NOW()
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ALTER TABLE public.swiftbazaar_state ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.swiftbazaar_state FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.swiftbazaar_state TO service_role;
 

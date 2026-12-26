@@ -1,0 +1,205 @@
+import type {
+  Category,
+  HeroTemplateSlide,
+  Product,
+  ServiceArea,
+  StorefrontConfig,
+  SupplierProfile,
+} from "../types/marketplace";
+
+const image = (name: string) => `/src/assets/images/${name}`;
+
+export const MANDATORY_CATEGORIES: Category[] = [
+  { id: "cat-1", name: "Fresh Fruits & Vegetables", slug: "fresh-fruits-vegetables", iconName: "Leaf", imageUrl: image("category_fresh_fruits_veg_1798106518734.jpg"), isActive: true, displayOrder: 1, subcategories: ["Fresh Fruits", "Vegetables", "Herbs"] },
+  { id: "cat-2", name: "Dairy, Eggs & Bakery", slug: "dairy-eggs-bakery", iconName: "Milk", imageUrl: image("category_dairy_bakery_1798106521084.jpg"), isActive: true, displayOrder: 2, subcategories: ["Milk", "Eggs", "Bakery"] },
+  { id: "cat-3", name: "Meat & Seafood", slug: "meat-seafood", iconName: "Fish", imageUrl: image("category_meat_seafood_1798112283363.jpg"), isActive: true, displayOrder: 3, subcategories: ["Chicken", "Mutton", "Seafood"] },
+  { id: "cat-4", name: "Gourmet & Snacks", slug: "gourmet-snacks", iconName: "Cookie", imageUrl: image("category_gourmet_snacks_1798106521545.jpg"), isActive: true, displayOrder: 4, subcategories: ["Snacks", "Chocolates", "Gourmet Foods"] },
+  { id: "cat-5", name: "Staples & Cooking Essentials", slug: "staples-cooking-essentials", iconName: "Wheat", imageUrl: image("product_grocery_spices_oil_1798112596921.jpg"), isActive: true, displayOrder: 5, subcategories: ["Rice & Grains", "Pulses", "Spices & Oils"] },
+  { id: "cat-6", name: "Beverages", slug: "beverages", iconName: "Coffee", imageUrl: image("category_gourmet_snacks_1798106521545.jpg"), isActive: true, displayOrder: 6, subcategories: ["Tea & Coffee", "Juices", "Water"] },
+  { id: "cat-7", name: "Home Care", slug: "home-care", iconName: "House", imageUrl: image("category_home_care_1798106520870.jpg"), isActive: true, displayOrder: 7, subcategories: ["Cleaning", "Laundry", "Paper Products"] },
+  { id: "cat-8", name: "Beauty & Cosmetics", slug: "beauty-cosmetics", iconName: "Sparkles", imageUrl: image("category_beauty_cosmetics_1798112284701.jpg"), isActive: true, displayOrder: 8, subcategories: ["Skin Care", "Hair Care", "Cosmetics"] },
+  { id: "cat-9", name: "Personal Care", slug: "personal-care", iconName: "Heart", imageUrl: image("category_beauty_cosmetics_1798112284701.jpg"), isActive: true, displayOrder: 9, subcategories: ["Bath & Body", "Oral Care", "Grooming"] },
+  { id: "cat-10", name: "Baby Care", slug: "baby-care", iconName: "Baby", imageUrl: image("category_baby_stationery_1798112285517.jpg"), isActive: true, displayOrder: 10, subcategories: ["Diapers", "Baby Food", "Baby Hygiene"] },
+  { id: "cat-11", name: "Health & Wellness", slug: "health-wellness", iconName: "ShieldPlus", imageUrl: image("category_beauty_cosmetics_1798112284701.jpg"), isActive: true, displayOrder: 11, subcategories: ["Vitamins", "Wellness", "First Aid"] },
+  { id: "cat-12", name: "Home & Kitchen", slug: "home-kitchen", iconName: "CookingPot", imageUrl: image("product_kitchen_cookware_1798112597041.jpg"), isActive: true, displayOrder: 12, subcategories: ["Cookware", "Kitchen Tools", "Storage"] },
+  { id: "cat-13", name: "Electronics & Gadgets", slug: "electronics-gadgets", iconName: "Smartphone", imageUrl: image("category_electronics_gadgets_1798112285417.jpg"), isActive: true, displayOrder: 13, subcategories: ["Accessories", "Gadgets", "Batteries"] },
+  { id: "cat-14", name: "Fashion & Footwear", slug: "fashion-footwear", iconName: "Shirt", imageUrl: image("category_fashion_footwear_1798112286604.jpg"), isActive: true, displayOrder: 14, subcategories: ["Clothing", "Footwear", "Accessories"] },
+  { id: "cat-15", name: "Books & Stationery", slug: "books-stationery", iconName: "BookOpen", imageUrl: image("category_baby_stationery_1798112285517.jpg"), isActive: true, displayOrder: 15, subcategories: ["Notebooks", "Writing", "Books"] },
+  { id: "cat-16", name: "Toys & Games", slug: "toys-games", iconName: "Puzzle", imageUrl: image("category_baby_stationery_1798112285517.jpg"), isActive: true, displayOrder: 16, subcategories: ["Toys", "Board Games", "Outdoor Play"] },
+  { id: "cat-17", name: "Pet Care", slug: "pet-care", iconName: "PawPrint", imageUrl: image("category_home_care_1798106520870.jpg"), isActive: true, displayOrder: 17, subcategories: ["Pet Food", "Treats", "Pet Hygiene"] },
+  { id: "cat-18", name: "Frozen Foods", slug: "frozen-foods", iconName: "Snowflake", imageUrl: image("category_dairy_bakery_1798106521084.jpg"), isActive: true, displayOrder: 18, subcategories: ["Frozen Snacks", "Ice Cream", "Ready to Cook"] },
+  { id: "cat-19", name: "Puja & Festive Needs", slug: "puja-festive-needs", iconName: "Flame", imageUrl: image("product_grocery_spices_oil_1798112596921.jpg"), isActive: true, displayOrder: 19, subcategories: ["Puja Essentials", "Festive Decor", "Incense"] },
+  { id: "cat-20", name: "Automotive & Utility", slug: "automotive-utility", iconName: "Wrench", imageUrl: image("category_electronics_gadgets_1798112285417.jpg"), isActive: true, displayOrder: 20, subcategories: ["Vehicle Care", "Tools", "Everyday Utility"] },
+];
+
+export const INITIAL_SERVICE_AREAS: ServiceArea[] = [
+  {
+    id: "area-hyderabad-500081",
+    name: "HITEC City & Madhapur",
+    city: "Hyderabad",
+    state: "Telangana",
+    pinCode: "500081",
+    centerLat: 17.4475,
+    centerLng: 78.3912,
+    radiusKm: 5,
+    isActive: true,
+    maxDeliveryMins: 30,
+  },
+];
+
+export const INITIAL_SUPPLIERS: SupplierProfile[] = [
+  {
+    id: "supp-101",
+    userId: "usr-supp-1",
+    shopName: "FarmDirect Hyderabad",
+    ownerName: "Rameshwar Reddy",
+    phone: "+91 98480 12345",
+    email: "farmdirect.hyd@gmail.com",
+    address: "Madhapur Main Road",
+    city: "Hyderabad",
+    state: "Telangana",
+    pinCode: "500081",
+    lat: 17.448,
+    lng: 78.3895,
+    deliveryRadiusKm: 5,
+    isOpen: true,
+    isVerified: true,
+    rating: 4.8,
+    totalRatings: 124,
+    fssaiNumber: "PENDING",
+    gstinNumber: "",
+    tradeLicenseNumber: "PENDING",
+    preparationTimeMins: 5,
+    bannerUrl: image("category_fresh_fruits_veg_1798106518734.jpg"),
+    categories: ["cat-1", "cat-2", "cat-5"],
+    createdAt: "2025-01-01T00:00:00.000Z",
+  },
+  {
+    id: "supp-102",
+    userId: "usr-supp-2",
+    shopName: "DailyCrest Bakery",
+    ownerName: "Ananya Deshmukh",
+    phone: "+91 98201 67890",
+    email: "dailycrest.bakery@gmail.com",
+    address: "HITEC City",
+    city: "Hyderabad",
+    state: "Telangana",
+    pinCode: "500081",
+    lat: 17.4435,
+    lng: 78.382,
+    deliveryRadiusKm: 5,
+    isOpen: true,
+    isVerified: true,
+    rating: 4.7,
+    totalRatings: 86,
+    fssaiNumber: "PENDING",
+    gstinNumber: "",
+    tradeLicenseNumber: "PENDING",
+    preparationTimeMins: 8,
+    bannerUrl: image("category_dairy_bakery_1798106521084.jpg"),
+    categories: ["cat-2", "cat-4", "cat-5"],
+    createdAt: "2025-01-01T00:00:00.000Z",
+  },
+];
+
+function product(
+  id: string,
+  categoryId: string,
+  name: string,
+  brand: string,
+  description: string,
+  imageUrl: string,
+  price: number,
+  unit: string,
+  supplierId = "supp-101"
+): Product {
+  return {
+    id,
+    categoryId,
+    name,
+    brand,
+    description,
+    imageUrls: [image(imageUrl)],
+    mrp: Math.round(price * 1.2),
+    price,
+    unit,
+    netQuantity: unit,
+    countryOfOrigin: "India",
+    isActive: true,
+    isApproved: true,
+    supplierId,
+    availableStock: 24,
+    createdAt: "2025-01-01T00:00:00.000Z",
+  };
+}
+
+export const INITIAL_PRODUCTS: Product[] = [
+  product("prod-fruit-basket", "cat-1", "Seasonal Fruit Basket", "FarmDirect", "A fresh assortment of seasonal fruits.", "category_fresh_fruits_veg_1798106518734.jpg", 249, "1 basket"),
+  product("prod-tomatoes", "cat-1", "Farm Fresh Tomatoes", "FarmDirect", "Juicy tomatoes selected from local farms.", "category_fresh_fruits_veg_1798106518734.jpg", 39, "500 g"),
+  product("prod-milk", "cat-2", "Farm Fresh Milk", "DailyCrest", "Fresh toned milk for everyday use.", "category_dairy_bakery_1798106521084.jpg", 34, "500 ml"),
+  product("prod-croissants", "cat-2", "Butter Croissants", "DailyCrest", "Flaky, freshly baked butter croissants.", "product_bakery_croissants_cake_1798112597471.jpg", 129, "2 pieces", "supp-102"),
+  product("prod-spice-mix", "cat-5", "Everyday Spice Box", "FarmDirect", "A fragrant blend of essential Indian spices.", "product_grocery_spices_oil_1798112596921.jpg", 149, "200 g"),
+  product("prod-banana-chips", "cat-4", "Crispy Banana Chips", "DailyCrest", "Lightly salted crunchy banana chips.", "category_gourmet_snacks_1798106521545.jpg", 69, "150 g", "supp-102"),
+  product("prod-cookware", "cat-12", "Everyday Cookware Set", "Neighbourhood Essentials", "Practical cookware for daily home cooking.", "product_kitchen_cookware_1798112597041.jpg", 699, "1 set"),
+  product("prod-home-cleaner", "cat-7", "Multi-Surface Cleaner", "Neighbourhood Essentials", "A fresh-scented cleaner for hard surfaces.", "category_home_care_1798106520870.jpg", 119, "500 ml"),
+  product("prod-skin-care", "cat-8", "Daily Care Essentials", "Neighbourhood Essentials", "Gentle daily-use personal care essentials.", "category_beauty_cosmetics_1798112284701.jpg", 199, "1 pack"),
+  product("prod-gadget", "cat-13", "Everyday Phone Accessory", "Neighbourhood Essentials", "A handy accessory for compatible devices.", "category_electronics_gadgets_1798112285417.jpg", 249, "1 piece"),
+];
+
+export const CROSS_STORE_COMPARISON_PRODUCTS: Product[] = [
+  product("prod-fruit-basket-102", "cat-1", "Seasonal Fruit Basket", "DailyCrest", "A fresh assortment of seasonal fruits.", "category_fresh_fruits_veg_1798106518734.jpg", 259, "1 basket", "supp-102"),
+  product("prod-milk-102", "cat-2", "Farm Fresh Milk", "FarmDirect", "Fresh toned milk for everyday use.", "category_dairy_bakery_1798106521084.jpg", 36, "500 ml", "supp-102"),
+  product("prod-spice-mix-102", "cat-5", "Everyday Spice Box", "DailyCrest", "A fragrant blend of essential Indian spices.", "product_grocery_spices_oil_1798112596921.jpg", 145, "200 g", "supp-102"),
+];
+
+const heroSlides: HeroTemplateSlide[] = [
+  {
+    id: "slide-fresh-local",
+    label: "Fresh Finds",
+    eyebrow: "Your neighbourhood, thoughtfully stocked",
+    title: "Freshness, closer to home",
+    subtitle: "Discover everyday essentials from trusted local stores.",
+    imageUrl: image("hero_marketplace_showcase_1798112285958.jpg"),
+    ctaLabel: "Shop fresh",
+    categoryId: "cat-1",
+    isActive: true,
+    displayOrder: 1,
+  },
+  {
+    id: "slide-quick-delivery",
+    label: "Quick Commerce",
+    eyebrow: "Local stores, at your door",
+    title: "Good things are just around the corner",
+    subtitle: "Browse local favourites and get them delivered.",
+    imageUrl: image("hero_quickcommerce_fresh_1798106519841.jpg"),
+    ctaLabel: "Explore collections",
+    categoryId: null,
+    isActive: true,
+    displayOrder: 2,
+  },
+];
+
+export const INITIAL_STOREFRONT_CONFIG: StorefrontConfig = {
+  brandName: "Omnibazaar",
+  allEssentialsImageUrl: image("hero_marketplace_showcase_1798112285958.jpg"),
+  deliveryPromiseText: "Local essentials, delivered with care",
+  footerBrandText: "Omnibazaar Technologies India Pvt. Ltd.",
+  heroSlides,
+};
+
+export const CURATED_IMAGE_GALLERY = [
+  { label: "Fresh fruits and vegetables", url: image("category_fresh_fruits_veg_1798106518734.jpg") },
+  { label: "Dairy and bakery", url: image("category_dairy_bakery_1798106521084.jpg") },
+  { label: "Meat and seafood", url: image("category_meat_seafood_1798112283363.jpg") },
+  { label: "Gourmet snacks", url: image("category_gourmet_snacks_1798106521545.jpg") },
+  { label: "Home care", url: image("category_home_care_1798106520870.jpg") },
+  { label: "Beauty and cosmetics", url: image("category_beauty_cosmetics_1798112284701.jpg") },
+  { label: "Baby care and stationery", url: image("category_baby_stationery_1798112285517.jpg") },
+  { label: "Electronics and gadgets", url: image("category_electronics_gadgets_1798112285417.jpg") },
+  { label: "Fashion and footwear", url: image("category_fashion_footwear_1798112286604.jpg") },
+  { label: "Fresh marketplace showcase", url: image("hero_marketplace_showcase_1798112285958.jpg") },
+  { label: "Quick commerce", url: image("hero_quickcommerce_fresh_1798106519841.jpg") },
+  { label: "Bakery treats", url: image("product_bakery_croissants_cake_1798112597471.jpg") },
+  { label: "Grocery essentials", url: image("product_grocery_spices_oil_1798112596921.jpg") },
+  { label: "Kitchen cookware", url: image("product_kitchen_cookware_1798112597041.jpg") },
+];

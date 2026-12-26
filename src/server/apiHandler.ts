@@ -45,6 +45,38 @@ function getSupabaseAuthKey(env?: RuntimeEnv): string {
   return getSupabaseConfig(env).authKey;
 }
 
+function normalizeIndianPhone(phone: string): string | null {
+  const digits = phone.replace(/\D/g, "");
+  const nationalNumber =
+    digits.length === 10
+      ? digits
+      : digits.length === 12 && digits.startsWith("91")
+      ? digits.slice(2)
+      : "";
+  return nationalNumber ? `+91${nationalNumber}` : null;
+}
+
+function getSupabaseErrorMessage(data: unknown): string {
+  if (!data || typeof data !== "object") return "";
+  const errorData = data as Record<string, unknown>;
+  for (const key of ["error_description", "msg", "message", "error", "error_code", "code"]) {
+    const value = errorData[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return "";
+}
+
+function missingSessionSecretResponse(): ApiResponseOutput {
+  return {
+    status: 503,
+    body: {
+      success: false,
+      authorized: false,
+      error: "Sign-in is unavailable because SESSION_SECRET is not configured for this deployment.",
+    },
+  };
+}
+
 function buildCookieAttrs(
   headers: Record<string, string | undefined>,
   maxAge: number
@@ -74,7 +106,9 @@ async function createOwnerSessionCookieHeader(
   const payload = toBase64Url(
     JSON.stringify({ uid: owner.uid, email: owner.email, name: owner.name, role: "admin", exp })
   );
-  const sig = await hmacSha256Hex(getSessionSecret(env), payload);
+  const secret = getSessionSecret(env);
+  if (!secret) throw new Error("SESSION_SECRET is not configured.");
+  const sig = await hmacSha256Hex(secret, payload);
   const value = `${payload}.${sig}`;
   return `${OWNER_SESSION_COOKIE_NAME}=${encodeURIComponent(value)}; ${buildCookieAttrs(headers, SESSION_TTL_SECONDS)}`;
 }
@@ -95,7 +129,9 @@ async function readVerifiedOwnerSessionCookie(
   const payload = raw.slice(0, dotIdx);
   const sig = raw.slice(dotIdx + 1);
   if (!payload || !sig) return null;
-  const expected = await hmacSha256Hex(getSessionSecret(env), payload);
+  const secret = getSessionSecret(env);
+  if (!secret) return null;
+  const expected = await hmacSha256Hex(secret, payload);
   if (!constantTimeEqual(sig, expected)) return null;
   const decodedJson = fromBase64Url(payload);
   if (!decodedJson) return null;
@@ -206,22 +242,7 @@ const SESSION_COOKIE_NAME = "fb_session";
 const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
 
 function getSessionSecret(env?: RuntimeEnv): string {
-  const fromEnv =
-    readEnv("SESSION_SECRET", env) ||
-    readEnv("RAZORPAY_KEY_SECRET", env) ||
-    readEnv("SUPABASE_SERVICE_ROLE_KEY", env);
-  if (fromEnv && !fromEnv.includes("YourSecretKeyHere")) {
-    return fromEnv;
-  }
-  const g = globalThis as { __fbSessionSecret?: string };
-  if (!g.__fbSessionSecret) {
-    const bytes = new Uint8Array(32);
-    crypto.getRandomValues(bytes);
-    g.__fbSessionSecret = Array.from(bytes)
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-  return g.__fbSessionSecret;
+  return readEnv("SESSION_SECRET", env).trim();
 }
 
 function toBase64Url(input: string): string {
@@ -284,7 +305,9 @@ async function createSessionCookieHeader(
 ): Promise<string> {
   const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
   const payload = toBase64Url(JSON.stringify({ uid: userId, exp }));
-  const sig = await hmacSha256Hex(getSessionSecret(env), payload);
+  const secret = getSessionSecret(env);
+  if (!secret) throw new Error("SESSION_SECRET is not configured.");
+  const sig = await hmacSha256Hex(secret, payload);
   const value = `${payload}.${sig}`;
   return `${SESSION_COOKIE_NAME}=${encodeURIComponent(value)}; ${buildCookieAttrs(headers, SESSION_TTL_SECONDS)}`;
 }
@@ -304,7 +327,9 @@ async function readVerifiedSessionUserId(
   const payload = raw.slice(0, dotIdx);
   const sig = raw.slice(dotIdx + 1);
   if (!payload || !sig) return null;
-  const expected = await hmacSha256Hex(getSessionSecret(env), payload);
+  const secret = getSessionSecret(env);
+  if (!secret) return null;
+  const expected = await hmacSha256Hex(secret, payload);
   if (!constantTimeEqual(sig, expected)) return null;
   const decodedJson = fromBase64Url(payload);
   if (!decodedJson) return null;
@@ -350,6 +375,7 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
         realtimeWebSocket: !isEdge,
         database: isSupabaseConfigured(env) ? "supabase" : "local-json",
         supabaseAuthConfigured: getSupabaseConfig(env).authConfigured,
+        sessionSecretConfigured: Boolean(getSessionSecret(env)),
         ownerEmailConfigured: Boolean(getConfiguredOwnerEmail(env)),
         govKycConfigured: getGovKycConfig(env).configured,
         govKycProvider: getGovKycConfig(env).configured ? getGovKycConfig(env).provider : null,
@@ -464,22 +490,88 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
 
   if (upperMethod === "POST" && pathname === "/api/auth/otp/send") {
     const { phone } = (body || {}) as { phone?: string };
-    const digits = String(phone || "").replace(/\D/g, "");
-    if (digits.length < 10) {
+    const normalizedPhone = normalizeIndianPhone(String(phone || ""));
+    if (!normalizedPhone) {
       return { status: 400, body: { error: "Please provide a valid 10-digit Indian mobile number." } };
     }
-    return {
-      status: 200,
-      body: { success: true, phone: String(phone).trim(), message: `OTP sent to ${phone}. For testing, use OTP: 1234`, mockOtp: "1234" },
-    };
+    const { url } = getSupabaseConfig(env);
+    const apiKey = getSupabaseAuthKey(env);
+    if (!url || !apiKey) {
+      return { status: 503, body: { error: "Supabase Auth is not configured. Check SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY." } };
+    }
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
+    try {
+      const sbRes = await fetch(`${url}/auth/v1/otp`, {
+        method: "POST",
+        headers: { apikey: apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: normalizedPhone,
+          channel: "sms",
+          data: { full_name: String((body || {}).fullName || "").trim() },
+        }),
+      });
+      const data: unknown = await sbRes.json().catch(() => ({}));
+      if (!sbRes.ok) {
+        const status = sbRes.status === 429 ? 429 : sbRes.status >= 500 ? 503 : 400;
+        const message =
+          sbRes.status === 429
+            ? "Too many verification-code requests. Wait before trying again."
+            : sbRes.status >= 500
+            ? "Supabase Auth is temporarily unavailable. Try again later."
+            : getSupabaseErrorMessage(data) ||
+              "Could not send a verification code. Check the Supabase Phone provider and SMS settings.";
+        return { status, body: { error: message } };
+      }
+      return {
+        status: 200,
+        body: { success: true, phone: normalizedPhone, message: `Verification code sent to ${normalizedPhone}.` },
+      };
+    } catch (error) {
+      console.error("Supabase phone OTP request failed:", error);
+      return { status: 503, body: { error: "Unable to reach Supabase Auth to send a code. Try again later." } };
+    }
   }
 
   if (upperMethod === "POST" && pathname === "/api/auth/otp/verify") {
-    const { phone, otp, fullName } = (body || {}) as { phone: string; otp: string; fullName?: string };
-    if (otp !== "1234" && otp !== "5678") {
-      return { status: 400, body: { error: "Invalid OTP. Use 1234 to verify." } };
+    const { phone, otp, fullName } = (body || {}) as { phone?: string; otp?: string; fullName?: string };
+    const normalizedPhone = normalizeIndianPhone(String(phone || ""));
+    const token = String(otp || "").trim();
+    if (!normalizedPhone || !/^\d{4,8}$/.test(token)) {
+      return { status: 400, body: { error: "Enter a valid Indian mobile number and verification code." } };
     }
-    const cleanDigits = String(phone || "").replace(/\D/g, "").slice(-10);
+    const { url } = getSupabaseConfig(env);
+    const apiKey = getSupabaseAuthKey(env);
+    if (!url || !apiKey) {
+      return { status: 503, body: { error: "Supabase Auth is not configured. Check SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY." } };
+    }
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
+    let authData: {
+      user?: { id?: string; phone?: string; user_metadata?: { full_name?: string; name?: string } };
+    };
+    try {
+      const sbRes = await fetch(`${url}/auth/v1/verify`, {
+        method: "POST",
+        headers: { apikey: apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "sms", phone: normalizedPhone, token }),
+      });
+      const data = (await sbRes.json().catch(() => ({}))) as typeof authData & Record<string, unknown>;
+      if (!sbRes.ok || !data.user?.id) {
+        const status = sbRes.status === 429 ? 429 : sbRes.status >= 500 ? 503 : 401;
+        const message =
+          sbRes.status === 429
+            ? "Too many verification attempts. Wait before requesting another code."
+            : sbRes.status >= 500
+            ? "Supabase Auth is temporarily unavailable. Try again later."
+            : getSupabaseErrorMessage(data) || "The verification code is invalid or expired.";
+        return { status, body: { error: message } };
+      }
+      authData = data;
+    } catch (error) {
+      console.error("Supabase phone OTP verification failed:", error);
+      return { status: 503, body: { error: "Unable to reach Supabase Auth to verify the code. Try again later." } };
+    }
+
+    const cleanDigits = normalizedPhone.replace(/\D/g, "").slice(-10);
     const matchedSupplierByPhone = marketplaceDb
       .getSuppliers()
       .find((s) => s.phone.replace(/\D/g, "").slice(-10) === cleanDigits && cleanDigits.length === 10);
@@ -494,7 +586,17 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
       : "customer";
 
     const user = marketplaceDb.upsertAuthenticatedUser(
-      { fullName: fullName || matchedSupplierByPhone?.ownerName || matchedRiderByPhone?.fullName || "Omnibazaar Customer", phone, role: detectedRole },
+      {
+        fullName:
+          String(fullName || "").trim() ||
+          authData.user?.user_metadata?.full_name ||
+          authData.user?.user_metadata?.name ||
+          matchedSupplierByPhone?.ownerName ||
+          matchedRiderByPhone?.fullName ||
+          "Omnibazaar Customer",
+        phone: normalizedPhone,
+        role: detectedRole,
+      },
       env
     );
     const supplierShops = marketplaceDb.getSuppliersByUserId(user.id);
@@ -521,9 +623,10 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
     if (!url || !apiKey) {
       return {
         status: 503,
-        body: { success: false, error: "Supabase Auth is not configured yet. Please use Mobile OTP or configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY." },
+        body: { success: false, error: "Supabase Auth is not configured yet. Please use Mobile OTP or configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY." },
       };
     }
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const { email, password } = (body || {}) as { email?: string; password?: string };
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanPassword = String(password || "");
@@ -543,13 +646,18 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
         user?: { id?: string; email?: string; user_metadata?: { full_name?: string; name?: string } };
       };
       if (!sbRes.ok || !data.user?.email) {
-        const rawErr = String(data.error_description || data.msg || data.error_code || "").toLowerCase();
-        const friendlyErr = rawErr.includes("not confirmed") || rawErr.includes("email_not_confirmed")
+        const rawErr = getSupabaseErrorMessage(data).toLowerCase();
+        const status = sbRes.status === 429 ? 429 : sbRes.status >= 500 ? 503 : 401;
+        const friendlyErr = sbRes.status === 429
+          ? "Too many sign-in attempts. Wait a moment before trying again."
+          : sbRes.status >= 500
+          ? "Supabase Auth is temporarily unavailable. Try again later."
+          : rawErr.includes("not confirmed") || rawErr.includes("email_not_confirmed")
           ? "Please confirm your email address first using the link sent by Supabase."
           : rawErr.includes("invalid login") || rawErr.includes("invalid_credentials")
           ? "Invalid email or password. If you are new, click 'New? Create account'."
-          : data.error_description || data.msg || "Invalid email or password.";
-        return { status: 401, body: { success: false, error: friendlyErr } };
+          : getSupabaseErrorMessage(data) || "Invalid email or password.";
+        return { status, body: { success: false, error: friendlyErr } };
       }
       const verifiedEmail = data.user.email.trim().toLowerCase();
       const matchedSupplierByEmail = marketplaceDb
@@ -579,8 +687,9 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
           riderProfile,
         },
       };
-    } catch {
-      return { status: 500, body: { success: false, error: "Unable to sign in right now. Please try again." } };
+    } catch (error) {
+      console.error("Supabase email sign-in request failed:", error);
+      return { status: 503, body: { success: false, error: "Unable to reach Supabase Auth. Try again later." } };
     }
   }
 
@@ -590,9 +699,10 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
     if (!url || !apiKey) {
       return {
         status: 503,
-        body: { success: false, error: "Supabase Auth is not configured yet. Please use Mobile OTP or configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY." },
+        body: { success: false, error: "Supabase Auth is not configured yet. Please use Mobile OTP or configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY." },
       };
     }
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const { email, password, fullName } = (body || {}) as { email?: string; password?: string; fullName?: string };
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanPassword = String(password || "");
@@ -617,7 +727,13 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
         email?: string;
       };
       if (!sbRes.ok) {
-        return { status: 400, body: { success: false, error: data.error_description || data.msg || "Could not create account." } };
+        const status = sbRes.status === 429 ? 429 : sbRes.status >= 500 ? 503 : 400;
+        const error = sbRes.status >= 500
+          ? "Supabase Auth is temporarily unavailable. Try again later."
+          : sbRes.status === 429
+          ? "Too many account requests. Wait before trying again."
+          : getSupabaseErrorMessage(data) || "Could not create account.";
+        return { status, body: { success: false, error } };
       }
       // Supabase returns empty identities when the email is already registered with confirmation enabled
       if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
@@ -673,6 +789,7 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
     if (!accessToken) {
       return { status: 401, body: { success: false, error: "Authentication token required." } };
     }
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const { url } = getSupabaseConfig(env);
     const apiKey = getSupabaseAuthKey(env);
     if (!url || !apiKey) {
@@ -729,9 +846,13 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
     const ownerEmail = getConfiguredOwnerEmail(env);
     const { url } = getSupabaseConfig(env);
     const apiKey = getSupabaseAuthKey(env);
-    if (!ownerEmail || !url || !apiKey) {
-      return unauthorizedResponse();
+    if (!ownerEmail) {
+      return { status: 503, body: { authorized: false, error: "Owner sign-in is not configured. Set OWNER_ADMIN_EMAIL to the authorized Supabase account." } };
     }
+    if (!url || !apiKey) {
+      return { status: 503, body: { authorized: false, error: "Supabase Auth is not configured on this deployment." } };
+    }
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const { email, password } = (body || {}) as { email?: string; password?: string };
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanPassword = String(password || "");
@@ -748,6 +869,12 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
         body: JSON.stringify({ email: cleanEmail, password: cleanPassword }),
       });
       if (!sbRes.ok) {
+        if (sbRes.status === 429) {
+          return { status: 429, body: { authorized: false, error: "Too many sign-in attempts. Wait before trying again." } };
+        }
+        if (sbRes.status >= 500) {
+          return { status: 503, body: { authorized: false, error: "Supabase Auth is temporarily unavailable. Try again later." } };
+        }
         return unauthorizedResponse();
       }
       const data = (await sbRes.json()) as {
@@ -785,8 +912,9 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
           },
         },
       };
-    } catch {
-      return unauthorizedResponse();
+    } catch (error) {
+      console.error("Supabase owner sign-in request failed:", error);
+      return { status: 503, body: { authorized: false, error: "Unable to reach Supabase Auth. Try again later." } };
     }
   }
 
@@ -825,6 +953,7 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
 
   // --- Onboarding Registrations & Multi-Shop Supplier Activation ---
   if (upperMethod === "POST" && pathname === "/api/suppliers/register") {
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const b = body || {};
     if (!b.shopName || !b.ownerName || !b.phone || !b.address || !b.city || !b.pinCode) {
       return { status: 400, body: { error: "Shop name, owner, phone, address, city, and PIN are required." } };
@@ -983,6 +1112,7 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
   }
 
   if (upperMethod === "POST" && pathname === "/api/riders/register") {
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const b = body || {};
     const vehicleType =
       b.vehicleType === "bike" || b.vehicleType === "bicycle" ? b.vehicleType : "ev_scooter";

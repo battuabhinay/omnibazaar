@@ -24,7 +24,8 @@ function readEnv(key: string, env?: RuntimeEnv): string {
 function isPlaceholderKey(key: string): boolean {
   if (!key || key.length < 16) return true;
   if (key === "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...") return true;
-  if (key.includes("YourKeyHere") || key.includes("[YOUR_")) return true;
+  const normalized = key.toLowerCase();
+  if (normalized.includes("yourkeyhere") || normalized.includes("your_")) return true;
   return false;
 }
 
@@ -35,7 +36,9 @@ export function getSupabaseConfig(env?: RuntimeEnv) {
     readEnv("VITE_SUPABASE_URL", env) ||
     ""
   ).replace(/\/+$/, "");
-  const serviceKey = readEnv("SUPABASE_SERVICE_ROLE_KEY", env);
+  const serviceKey =
+    readEnv("SUPABASE_SECRET_KEY", env) ||
+    readEnv("SUPABASE_SERVICE_ROLE_KEY", env);
   const anonKey =
     readEnv("SUPABASE_ANON_KEY", env) ||
     readEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", env) ||
@@ -103,7 +106,11 @@ export async function loadStateFromSupabaseWithStatus<T>(
         cache: "no-store",
       }
     );
-    if (!res.ok) return { ok: false, data: null };
+    if (!res.ok) {
+      const details = await res.text();
+      console.warn("Supabase state read failed:", res.status, details);
+      return { ok: false, data: null };
+    }
     const rows = (await res.json()) as Array<{ payload?: T }>;
     if (Array.isArray(rows) && rows.length > 0 && rows[0]?.payload) {
       return { ok: true, data: rows[0].payload };
