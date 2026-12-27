@@ -222,6 +222,44 @@ export const App: React.FC = () => {
 
     const restoreSession = async () => {
       try {
+        // Handle Google OAuth callback hash (#access_token=...) cleanly
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const oauthToken = hashParams.get("access_token");
+        if (oauthToken) {
+          window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+          const sessionRes = await fetch("/api/auth/session", {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${oauthToken}`,
+            },
+            body: JSON.stringify({}),
+          });
+          const data = await sessionRes.json().catch(() => ({}));
+          if (!cancelled && sessionRes.ok && data.success && data.user) {
+            const resolvedRole: Exclude<UserRole, "admin"> = data.supplierProfile
+              ? "supplier"
+              : data.riderProfile
+              ? "delivery"
+              : "customer";
+            setCurrentUser({ ...data.user, role: resolvedRole });
+            if (data.supplierProfile) {
+              setSupplierProfile(data.supplierProfile);
+              setCurrentRole("supplier");
+              setLiveToast(`Welcome back, ${data.supplierProfile.shopName}!`);
+            } else if (data.riderProfile) {
+              setRiderProfile(data.riderProfile);
+              setCurrentRole("delivery");
+              setLiveToast(`Welcome back, ${data.riderProfile.fullName}!`);
+            } else {
+              setCurrentRole("customer");
+              setLiveToast(`Welcome, ${data.user.fullName}!`);
+            }
+            return;
+          }
+        }
+
         const me = await api.fetchMe();
         if (cancelled) return;
         if (me.authenticated && me.user) {

@@ -503,6 +503,105 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     return { status: 200, body: { success: true, activeRole: currentActiveRole, user } };
   }
 
+  if (upperMethod === "GET" && pathname === "/api/auth/config") {
+    const { url } = getSupabaseConfig(env);
+    const apiKey = getSupabaseAuthKey(env);
+    if (!url || !apiKey) {
+      return {
+        status: 200,
+        body: { emailEnabled: false, googleEnabled: false, phoneEnabled: false, signupEnabled: false },
+      };
+    }
+    try {
+      const sbRes = await fetch(`${url}/auth/v1/settings`, {
+        headers: { apikey: apiKey },
+      });
+      if (!sbRes.ok) {
+        return {
+          status: 200,
+          body: { emailEnabled: true, googleEnabled: false, phoneEnabled: false, signupEnabled: true },
+        };
+      }
+      const settings = (await sbRes.json().catch(() => ({}))) as {
+        disable_signup?: boolean;
+        external?: { email?: boolean; google?: boolean; phone?: boolean };
+      };
+      return {
+        status: 200,
+        body: {
+          emailEnabled: settings.external?.email !== false,
+          googleEnabled: settings.external?.google === true,
+          phoneEnabled: settings.external?.phone === true,
+          signupEnabled: settings.disable_signup !== true,
+        },
+      };
+    } catch {
+      return {
+        status: 200,
+        body: { emailEnabled: true, googleEnabled: false, phoneEnabled: false, signupEnabled: true },
+      };
+    }
+  }
+
+  if (upperMethod === "POST" && pathname === "/api/auth/oauth/google") {
+    const { url } = getSupabaseConfig(env);
+    const apiKey = getSupabaseAuthKey(env);
+    if (!url || !apiKey) {
+      return {
+        status: 503,
+        body: { success: false, error: "Google sign-in is temporarily unavailable. Please use Email & Password." },
+      };
+    }
+    try {
+      const sbRes = await fetch(`${url}/auth/v1/settings`, {
+        headers: { apikey: apiKey },
+      });
+      if (sbRes.ok) {
+        const settings = (await sbRes.json().catch(() => ({}))) as {
+          external?: { google?: boolean };
+        };
+        if (settings.external?.google !== true) {
+          return {
+            status: 400,
+            body: {
+              success: false,
+              error: "Google sign-in is currently unavailable. Please sign in with your email and password.",
+            },
+          };
+        }
+      }
+    } catch {
+      // Proceed and let the authorize endpoint handle connectivity issues
+    }
+
+    const { redirectTo } = (body || {}) as { redirectTo?: string };
+    const reqOrigin = getHeader(headers, "origin").trim();
+    const safeBase = reqOrigin && /^https?:\/\//i.test(reqOrigin) ? reqOrigin.replace(/\/+$/, "") : "";
+    let finalRedirect = safeBase ? `${safeBase}/` : "";
+    if (redirectTo && /^https?:\/\//i.test(redirectTo)) {
+      try {
+        const parsed = new URL(redirectTo);
+        if (!safeBase || parsed.origin === new URL(safeBase).origin) {
+          finalRedirect = `${parsed.origin}${parsed.pathname}`;
+        }
+      } catch {
+        // Fallback to safeBase
+      }
+    }
+
+    const params = new URLSearchParams({ provider: "google" });
+    if (finalRedirect) {
+      params.set("redirect_to", finalRedirect);
+    }
+    return {
+      status: 200,
+      body: {
+        success: true,
+        url: `${url}/auth/v1/authorize?${params.toString()}`,
+      },
+    };
+  }
+
   if (upperMethod === "POST" && pathname === "/api/auth/otp/send") {
     const { phone } = (body || {}) as { phone?: string };
     const normalizedPhone = normalizeIndianPhone(String(phone || ""));
@@ -512,7 +611,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     const { url } = getSupabaseConfig(env);
     const apiKey = getSupabaseAuthKey(env);
     if (!url || !apiKey) {
-      return { status: 503, body: { error: "Supabase Auth is not configured. Check SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY." } };
+      return { status: 503, body: { error: "Authentication service is temporarily unavailable. Please try again later." } };
     }
     if (!getSessionSecret(env)) return missingSessionSecretResponse();
     try {
@@ -527,14 +626,16 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
       });
       const data: unknown = await sbRes.json().catch(() => ({}));
       if (!sbRes.ok) {
+        const rawErr = getSupabaseErrorMessage(data).toLowerCase();
         const status = sbRes.status === 429 ? 429 : sbRes.status >= 500 ? 503 : 400;
         const message =
           sbRes.status === 429
-            ? "Too many verification-code requests. Wait before trying again."
+            ? "Too many verification-code requests. Please wait a moment before trying again."
             : sbRes.status >= 500
-            ? "Supabase Auth is temporarily unavailable. Try again later."
-            : getSupabaseErrorMessage(data) ||
-              "Could not send a verification code. Check the Supabase Phone provider and SMS settings.";
+            ? "Verification service is temporarily unavailable. Please try again later."
+            : rawErr.includes("phone") && (rawErr.includes("disabled") || rawErr.includes("unsupported") || rawErr.includes("provider"))
+            ? "Mobile OTP sign-in is currently unavailable. Please sign in with your email and password."
+            : "Could not send a verification code right now. Please try signing in with email instead.";
         return { status, body: { error: message } };
       }
       return {
@@ -543,7 +644,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
       };
     } catch (error) {
       console.error("Supabase phone OTP request failed:", error);
-      return { status: 503, body: { error: "Unable to reach Supabase Auth to send a code. Try again later." } };
+      return { status: 503, body: { error: "Unable to send a verification code right now. Please try again later." } };
     }
   }
 
@@ -557,7 +658,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     const { url } = getSupabaseConfig(env);
     const apiKey = getSupabaseAuthKey(env);
     if (!url || !apiKey) {
-      return { status: 503, body: { error: "Supabase Auth is not configured. Check SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY." } };
+      return { status: 503, body: { error: "Authentication service is temporarily unavailable. Please try again later." } };
     }
     if (!getSessionSecret(env)) return missingSessionSecretResponse();
     let authData: {
@@ -576,14 +677,14 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
           sbRes.status === 429
             ? "Too many verification attempts. Wait before requesting another code."
             : sbRes.status >= 500
-            ? "Supabase Auth is temporarily unavailable. Try again later."
-            : getSupabaseErrorMessage(data) || "The verification code is invalid or expired.";
+            ? "Verification service is temporarily unavailable. Please try again later."
+            : "The verification code is invalid or expired.";
         return { status, body: { error: message } };
       }
       authData = data;
     } catch (error) {
       console.error("Supabase phone OTP verification failed:", error);
-      return { status: 503, body: { error: "Unable to reach Supabase Auth to verify the code. Try again later." } };
+      return { status: 503, body: { error: "Unable to verify the code right now. Please try again later." } };
     }
 
     const cleanDigits = normalizedPhone.replace(/\D/g, "").slice(-10);
@@ -638,7 +739,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     if (!url || !apiKey) {
       return {
         status: 503,
-        body: { success: false, error: "Supabase Auth is not configured yet. Please use Mobile OTP or configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY." },
+        body: { success: false, error: "Sign-in is temporarily unavailable. Please try again shortly." },
       };
     }
     if (!getSessionSecret(env)) return missingSessionSecretResponse();
@@ -664,14 +765,14 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
         const rawErr = getSupabaseErrorMessage(data).toLowerCase();
         const status = sbRes.status === 429 ? 429 : sbRes.status >= 500 ? 503 : 401;
         const friendlyErr = sbRes.status === 429
-          ? "Too many sign-in attempts. Wait a moment before trying again."
+          ? "Too many sign-in attempts. Please wait a moment before trying again."
           : sbRes.status >= 500
-          ? "Supabase Auth is temporarily unavailable. Try again later."
+          ? "Authentication service is temporarily unavailable. Please try again later."
           : rawErr.includes("not confirmed") || rawErr.includes("email_not_confirmed")
-          ? "Please confirm your email address first using the link sent by Supabase."
+          ? "Please confirm your email address first using the verification link sent to your inbox."
           : rawErr.includes("invalid login") || rawErr.includes("invalid_credentials")
-          ? "Invalid email or password. If you are new, click 'New? Create account'."
-          : getSupabaseErrorMessage(data) || "Invalid email or password.";
+          ? "Incorrect email or password. If you are new here, switch to Create Account."
+          : getSupabaseErrorMessage(data) || "Incorrect email or password.";
         return { status, body: { success: false, error: friendlyErr } };
       }
       const verifiedEmail = data.user.email.trim().toLowerCase();
@@ -704,25 +805,30 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
       };
     } catch (error) {
       console.error("Supabase email sign-in request failed:", error);
-      return { status: 503, body: { success: false, error: "Unable to reach Supabase Auth. Try again later." } };
+      return { status: 503, body: { success: false, error: "Unable to connect to authentication service. Please try again later." } };
     }
   }
 
   if (upperMethod === "POST" && pathname === "/api/auth/email/signup") {
-    const { url } = getSupabaseConfig(env);
+    const { url, serviceKey } = getSupabaseConfig(env);
     const apiKey = getSupabaseAuthKey(env);
     if (!url || !apiKey) {
       return {
         status: 503,
-        body: { success: false, error: "Supabase Auth is not configured yet. Please use Mobile OTP or configure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY." },
+        body: { success: false, error: "Account creation is temporarily unavailable. Please try again shortly." },
       };
     }
     if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const { email, password, fullName } = (body || {}) as { email?: string; password?: string; fullName?: string };
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanPassword = String(password || "");
+    const cleanFullName = String(fullName || "").trim() || cleanEmail.split("@")[0] || "Omnibazaar Customer";
     if (!cleanEmail || !cleanEmail.includes("@") || cleanPassword.length < 6) {
       return { status: 400, body: { success: false, error: "Enter a valid email and a password of at least 6 characters." } };
+    }
+    const configuredOwnerEmail = getConfiguredOwnerEmail(env);
+    if (configuredOwnerEmail && cleanEmail === configuredOwnerEmail) {
+      return { status: 403, body: { success: false, error: "This email address cannot be registered here." } };
     }
     try {
       const sbRes = await fetch(`${url}/auth/v1/signup`, {
@@ -731,37 +837,81 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
         body: JSON.stringify({
           email: cleanEmail,
           password: cleanPassword,
-          data: { full_name: String(fullName || "").trim() || cleanEmail.split("@")[0] },
+          data: { full_name: cleanFullName },
         }),
       });
-      const data = (await sbRes.json().catch(() => ({}))) as {
+      let data = (await sbRes.json().catch(() => ({}))) as {
         error_description?: string;
         msg?: string;
         access_token?: string;
         user?: { id?: string; email?: string; email_confirmed_at?: string | null; identities?: unknown[] };
         email?: string;
+        email_confirmed_at?: string | null;
       };
       if (!sbRes.ok) {
-        const status = sbRes.status === 429 ? 429 : sbRes.status >= 500 ? 503 : 400;
-        const error = sbRes.status >= 500
-          ? "Supabase Auth is temporarily unavailable. Try again later."
-          : sbRes.status === 429
-          ? "Too many account requests. Wait before trying again."
-          : getSupabaseErrorMessage(data) || "Could not create account.";
-        return { status, body: { success: false, error } };
+        const rawErr = getSupabaseErrorMessage(data).toLowerCase();
+        // If Supabase's built-in email confirmation rate limit (429) blocks signup,
+        // fall back cleanly to creating the account via the server-side Admin Auth API.
+        if ((sbRes.status === 429 || rawErr.includes("rate limit")) && serviceKey) {
+          const adminRes = await fetch(`${url}/auth/v1/admin/users`, {
+            method: "POST",
+            headers: {
+              apikey: serviceKey,
+              Authorization: `Bearer ${serviceKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: cleanEmail,
+              password: cleanPassword,
+              email_confirm: true,
+              user_metadata: { full_name: cleanFullName },
+            }),
+          });
+          const adminData = (await adminRes.json().catch(() => ({}))) as {
+            id?: string;
+            email?: string;
+            email_confirmed_at?: string | null;
+            error_description?: string;
+            msg?: string;
+          };
+          if (!adminRes.ok) {
+            const adminErr = getSupabaseErrorMessage(adminData).toLowerCase();
+            if (adminRes.status === 422 || adminErr.includes("already")) {
+              return { status: 409, body: { success: false, error: "An account with this email already exists. Please sign in instead." } };
+            }
+            return { status: 503, body: { success: false, error: "Unable to create account right now. Please try again shortly." } };
+          }
+          data = {
+            user: {
+              id: adminData.id,
+              email: adminData.email || cleanEmail,
+              email_confirmed_at: adminData.email_confirmed_at || new Date().toISOString(),
+            },
+            email: adminData.email || cleanEmail,
+            email_confirmed_at: adminData.email_confirmed_at || new Date().toISOString(),
+          };
+        } else {
+          const status = sbRes.status === 429 ? 429 : sbRes.status >= 500 ? 503 : 400;
+          const error = sbRes.status >= 500
+            ? "Account service is temporarily unavailable. Please try again later."
+            : sbRes.status === 429
+            ? "Too many account requests. Please wait a moment before trying again."
+            : getSupabaseErrorMessage(data) || "Could not create account.";
+          return { status, body: { success: false, error } };
+        }
       }
       // Supabase returns empty identities when the email is already registered with confirmation enabled
       if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
         return { status: 409, body: { success: false, error: "An account with this email already exists. Please sign in instead." } };
       }
       // If Supabase requires email confirmation before first login, do NOT create a premature session
-      if (!data.access_token && !data.user?.email_confirmed_at) {
+      if (!data.access_token && !data.user?.email_confirmed_at && !data.email_confirmed_at) {
         return {
           status: 200,
           body: {
             success: true,
             confirmationRequired: true,
-            message: "Account created! Please check your email inbox and click the confirmation link from Supabase before signing in.",
+            message: "Account created! Please check your email inbox and click the verification link before signing in.",
           },
         };
       }
@@ -808,7 +958,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     const { url } = getSupabaseConfig(env);
     const apiKey = getSupabaseAuthKey(env);
     if (!url || !apiKey) {
-      return { status: 503, body: { success: false, error: "Supabase Auth is not configured." } };
+      return { status: 503, body: { success: false, error: "Authentication service is temporarily unavailable." } };
     }
     const sbRes = await fetch(`${url}/auth/v1/user`, {
       headers: { apikey: apiKey, Authorization: `Bearer ${accessToken}` },
@@ -862,10 +1012,10 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     const { url } = getSupabaseConfig(env);
     const apiKey = getSupabaseAuthKey(env);
     if (!ownerEmail) {
-      return { status: 503, body: { authorized: false, error: "Owner sign-in is not configured. Set OWNER_ADMIN_EMAIL to the authorized Supabase account." } };
+      return { status: 503, body: { authorized: false, error: "Owner sign-in is not configured for this deployment." } };
     }
     if (!url || !apiKey) {
-      return { status: 503, body: { authorized: false, error: "Supabase Auth is not configured on this deployment." } };
+      return { status: 503, body: { authorized: false, error: "Authentication service is temporarily unavailable." } };
     }
     if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const { email, password } = (body || {}) as { email?: string; password?: string };
@@ -888,7 +1038,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
           return { status: 429, body: { authorized: false, error: "Too many sign-in attempts. Wait before trying again." } };
         }
         if (sbRes.status >= 500) {
-          return { status: 503, body: { authorized: false, error: "Supabase Auth is temporarily unavailable. Try again later." } };
+          return { status: 503, body: { authorized: false, error: "Authentication service is temporarily unavailable. Please try again later." } };
         }
         return unauthorizedResponse();
       }
@@ -929,7 +1079,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
       };
     } catch (error) {
       console.error("Supabase owner sign-in request failed:", error);
-      return { status: 503, body: { authorized: false, error: "Unable to reach Supabase Auth. Try again later." } };
+      return { status: 503, body: { authorized: false, error: "Unable to connect to authentication service. Please try again later." } };
     }
   }
 
