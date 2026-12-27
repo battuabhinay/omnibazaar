@@ -1171,6 +1171,7 @@ class MarketplaceDatabase {
 
   public registerRider(
     params: {
+      userId?: string;
       fullName: string;
       phone: string;
       email?: string;
@@ -1181,15 +1182,13 @@ class MarketplaceDatabase {
     },
     env?: RuntimeEnv
   ): DeliveryPartner {
-    const user = this.upsertAuthenticatedUser(
-      {
-        fullName: params.fullName,
-        phone: params.phone,
-        email: params.email,
-        role: "delivery",
-      },
-      env
-    );
+    // Attach to the signed-in account; a typed phone number must not select someone else's.
+    const user =
+      (params.userId ? this.getUserById(params.userId) : undefined) ||
+      this.upsertAuthenticatedUser(
+        { fullName: params.fullName, phone: params.phone, email: params.email, role: "delivery" },
+        env
+      );
 
     const newRider: DeliveryPartner = {
       id: `rider-${Date.now()}`,
@@ -1295,6 +1294,9 @@ class MarketplaceDatabase {
     const stopMap = new Map<string, OrderPickupStop>();
 
     for (const item of params.items) {
+      if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+        return { error: "Quantity must be a whole number of at least 1." };
+      }
       const product = this.getProductById(item.productId);
       if (!product || !product.isActive) {
         return { error: `Product ${item.productId} is not currently available.` };

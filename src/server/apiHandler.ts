@@ -1,3 +1,4 @@
+import { authorize, redact } from "./accessControl.ts";
 import { marketplaceDb } from "./marketplaceDb.ts";
 import { getConfiguredOwnerEmail, getSupabaseConfig, isSupabaseConfigured, type RuntimeEnv } from "./supabaseStore.ts";
 import type { UserRole } from "../types/marketplace.ts";
@@ -346,6 +347,20 @@ async function readVerifiedSessionUserId(
 let currentActiveRole: Exclude<UserRole, "admin"> = "customer";
 
 export async function handleApiRequest(input: ApiRequestInput): Promise<ApiResponseOutput> {
+  await marketplaceDb.ensureHydrated(input.env);
+  const caller = {
+    uid: await readVerifiedSessionUserId(input.headers, input.env),
+    isOwner: (await verifyOwnerRequest(input.headers, input.env)).authorized,
+  };
+  const body = input.body && typeof input.body === "object" ? { ...(input.body as object) } : input.body;
+  const searchParams = new URLSearchParams(input.searchParams);
+  const blocked = authorize(caller, input.method.toUpperCase(), input.pathname, searchParams, body);
+  if (blocked) return blocked;
+  const result = await routeApiRequest({ ...input, body, searchParams });
+  return { ...result, body: redact(caller, input.pathname, result.body) };
+}
+
+async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutput> {
   const { method, pathname, searchParams, headers, body, env, onBroadcast } = input;
   const upperMethod = method.toUpperCase();
   const broadcast = (type: Exclude<RealtimeEvent["type"], "ping">, data: any) => {
@@ -1135,6 +1150,7 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
     }
     const createdRider = marketplaceDb.registerRider(
       {
+        userId: b.userId,
         fullName: String(b.fullName).trim(),
         phone: String(b.phone).trim(),
         email: b.email,
