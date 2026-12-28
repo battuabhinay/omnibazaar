@@ -3,7 +3,7 @@
  * available both on Cloudflare Workers and Node 18+. Stored format:
  *   pbkdf2$<iterations>$<saltBase64>$<hashBase64>
  */
-const PBKDF2_ITERATIONS = 120_000;
+const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
 
