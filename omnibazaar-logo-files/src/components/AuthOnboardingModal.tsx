@@ -1,0 +1,1172 @@
+import React, { useState, useEffect } from "react";
+import {
+  X,
+  UserCheck,
+  Store,
+  Truck,
+  ShieldCheck,
+  Smartphone,
+  CheckCircle2,
+  ArrowRight,
+  Mail,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Loader2,
+  User as UserIcon,
+  AlertCircle,
+  ArrowLeft,
+} from "lucide-react";
+import { RazorpayModal } from "./RazorpayModal";
+import type { User, SupplierProfile, DeliveryPartner, UserRole } from "../types/marketplace";
+
+interface AuthOnboardingModalProps {
+  isOpen: boolean;
+  initialMode?: "login" | "supplier" | "rider";
+  onClose: () => void;
+  onAuthenticated: (
+    user: User,
+    role: UserRole,
+    profiles?: { supplierProfile?: SupplierProfile | null; riderProfile?: DeliveryPartner | null }
+  ) => void;
+  onSupplierRegistered: (supplier: SupplierProfile) => void;
+  onRiderRegistered: (rider: DeliveryPartner) => void;
+}
+
+interface AuthConfig {
+  emailEnabled: boolean;
+  googleEnabled: boolean;
+  phoneEnabled: boolean;
+  signupEnabled: boolean;
+}
+
+const GoogleIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden="true">
+    <path
+      fill="#4285F4"
+      d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+    />
+    <path
+      fill="#34A853"
+      d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
+    />
+    <path
+      fill="#EA4335"
+      d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+    />
+  </svg>
+);
+
+const INPUT_CLASS =
+  "w-full px-3.5 py-2.5 rounded-xl border border-[#DED6C8] bg-white text-[#171513] placeholder:text-[#9A9286] text-[13px] transition-colors focus:outline-none focus:border-[#0B3B2E] focus:ring-2 focus:ring-[#0B3B2E]/10";
+
+const LABEL_CLASS =
+  "block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#544F48] mb-1.5";
+
+export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
+  isOpen,
+  initialMode = "login",
+  onClose,
+  onAuthenticated,
+  onSupplierRegistered,
+  onRiderRegistered,
+}) => {
+  const [tab, setTab] = useState<"login" | "supplier" | "rider">(initialMode);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginMethod, setLoginMethod] = useState<"email" | "phone">("email");
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  // Dynamically reflects which auth providers are live on the backend
+  const [authConfig, setAuthConfig] = useState<AuthConfig>({
+    emailEnabled: true,
+    googleEnabled: false,
+    phoneEnabled: false,
+    signupEnabled: true,
+  });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setTab(initialMode);
+    setError(null);
+    setSuccessMessage(null);
+    setOtpSent(false);
+    setShowPassword(false);
+    setLoginMethod("email");
+    setGoogleLoading(false);
+
+    let active = true;
+    fetch("/api/auth/config", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Partial<AuthConfig> | null) => {
+        if (!active || !data) return;
+        setAuthConfig({
+          emailEnabled: data.emailEnabled !== false,
+          googleEnabled: data.googleEnabled === true,
+          phoneEnabled: data.phoneEnabled === true,
+          signupEnabled: data.signupEnabled !== false,
+        });
+      })
+      .catch(() => {
+        // Keep safe defaults if config check fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, initialMode]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !loading) onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, loading, onClose]);
+
+  // Email & Mobile OTP state
+  const [custName, setCustName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailMode, setEmailMode] = useState<"signin" | "signup">("signin");
+  const [phone, setPhone] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
+
+  // Supplier Onboarding state
+  const [shopName, setShopName] = useState("");
+  const [ownerName, setOwnerName] = useState("");
+  const [suppPhone, setSuppPhone] = useState("");
+  const [suppEmail, setSuppEmail] = useState("");
+  const [suppAddress, setSuppAddress] = useState("");
+  const [suppCity, setSuppCity] = useState("Hyderabad");
+  const [suppPin, setSuppPin] = useState("500081");
+  const [fssai, setFssai] = useState("");
+  const [gstin, setGstin] = useState("");
+  const [tradeLicense, setTradeLicense] = useState("");
+
+  // Rider Onboarding state
+  const [riderName, setRiderName] = useState("");
+  const [riderPhone, setRiderPhone] = useState("");
+  const [vehicleType, setVehicleType] = useState<DeliveryPartner["vehicleType"]>("ev_scooter");
+  const [vehicleNumber, setVehicleNumber] = useState("");
+  const [drivingLicense, setDrivingLicense] = useState("");
+  const [aadhaar, setAadhaar] = useState("");
+  const [supplierPayOpen, setSupplierPayOpen] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMessage(null);
+    setLoading(true);
+    try {
+      const endpoint = emailMode === "signup" ? "/api/auth/email/signup" : "/api/auth/email/login";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim(),
+          password,
+          ...(emailMode === "signup" ? { fullName: custName.trim() } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.confirmationRequired) {
+        setSuccessMessage(
+          data.message ||
+            "Account created! Please check your email inbox and click the verification link before signing in."
+        );
+        setPassword("");
+        setEmailMode("signin");
+        return;
+      }
+      if (res.ok && data.success && data.user) {
+        const targetRole: UserRole = data.supplierProfile
+          ? "supplier"
+          : data.riderProfile
+          ? "delivery"
+          : "customer";
+        onAuthenticated(data.user, targetRole, {
+          supplierProfile: data.supplierProfile,
+          riderProfile: data.riderProfile,
+        });
+        onClose();
+      } else {
+        setError(data.error || "Unable to complete sign-in. Please check your details and try again.");
+      }
+    } catch {
+      setError("Network error while connecting. Please check your internet and try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setSuccessMessage(null);
+    setGoogleLoading(true);
+    try {
+      const res = await fetch("/api/auth/oauth/google", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          redirectTo: `${window.location.origin}${window.location.pathname}`,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      setError(
+        data.error || "Google sign-in is currently unavailable. Please sign in with your email and password."
+      );
+    } catch {
+      setError("Network error while connecting to Google sign-in. Please try again.");
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMessage(null);
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length < 10) {
+      setError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phone.trim(), fullName: custName.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setOtpSent(true);
+        setOtp("");
+        setSuccessMessage("A verification code has been sent to your mobile number.");
+      } else {
+        setError(data.error || "Failed to send verification code.");
+      }
+    } catch {
+      setError("Network error while sending verification code.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMessage(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: phone.trim(),
+          otp: otp.trim(),
+          fullName: custName.trim() || "Omnibazaar Customer",
+          role: "customer",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.user) {
+        const targetRole: UserRole = data.supplierProfile
+          ? "supplier"
+          : data.riderProfile
+          ? "delivery"
+          : data.user.role || "customer";
+        onAuthenticated(data.user, targetRole, {
+          supplierProfile: data.supplierProfile,
+          riderProfile: data.riderProfile,
+        });
+        onClose();
+      } else {
+        setError(data.error || "Invalid or expired verification code.");
+      }
+    } catch {
+      setError("Failed to verify code. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegisterSupplier = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!shopName.trim() || !ownerName.trim() || !suppPhone.trim() || !suppAddress.trim()) {
+      setError("Please fill all required store details first.");
+      return;
+    }
+    setSupplierPayOpen(true);
+  };
+
+  const completeSupplierOnboardingAfterPayment = async (paymentDetails: {
+    paymentId: string;
+    orderId?: string;
+    signature?: string;
+    method: "upi" | "card" | "netbanking";
+  }) => {
+    setSupplierPayOpen(false);
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/suppliers/register", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          shopName,
+          ownerName,
+          phone: suppPhone,
+          email: suppEmail || undefined,
+          address: suppAddress,
+          city: suppCity,
+          pinCode: suppPin,
+          fssaiNumber: fssai,
+          gstinNumber: gstin,
+          tradeLicenseNumber: tradeLicense,
+          onboardingPaid: true,
+          onboardingPaymentId: paymentDetails.paymentId,
+          razorpayOrderId: paymentDetails.orderId,
+          razorpaySignature: paymentDetails.signature,
+          onboardingFeePaid: 499,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.supplier) {
+        onSupplierRegistered(data.supplier);
+        onClose();
+      } else {
+        setError(data.error || "Store registration failed.");
+      }
+    } catch {
+      setError("Network error during supplier registration.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegisterRider = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/riders/register", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: riderName,
+          phone: riderPhone,
+          vehicleType,
+          vehicleNumber,
+          drivingLicense,
+          aadhaarNumber: aadhaar,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.rider) {
+        onRiderRegistered(data.rider);
+        onClose();
+      } else {
+        setError(data.error || "Rider registration failed.");
+      }
+    } catch {
+      setError("Network error during rider registration.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const switchTab = (nextTab: "login" | "supplier" | "rider") => {
+    setTab(nextTab);
+    setError(null);
+    setSuccessMessage(null);
+  };
+
+  const headerSubtitle =
+    tab === "login"
+      ? emailMode === "signup"
+        ? "Create your Omnibazaar account in seconds"
+        : "Sign in to your account for faster checkout & order tracking"
+      : tab === "supplier"
+      ? "Bring your neighborhood store online with Omnibazaar"
+      : "Join our local delivery fleet and earn on every order";
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1713]/75 backdrop-blur-sm animate-backdrop-in"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+    >
+      <div className="bg-[#FAF7F2] rounded-3xl shadow-[0_28px_80px_rgba(7,20,16,0.45)] max-w-[460px] w-full overflow-hidden border border-[#E7E0D3] max-h-[92vh] flex flex-col animate-modal-in">
+        {/* Classic Heritage Header */}
+        <div className="relative px-6 pt-6 pb-5 bg-[#0B3B2E] text-[#FAF7F2] border-b border-[#D4AF6A]/35 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#D4AF6A]/15 blur-2xl"
+          />
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <div className="inline-flex bg-white rounded-lg px-2 py-1">
+                <img src="/logo-wordmark.png" alt="Omnibazaar" className="h-3.5 w-auto" />
+              </div>
+              <h2
+                id="auth-modal-title"
+                className="font-serif text-[26px] leading-tight font-semibold tracking-tight text-[#FAF7F2]"
+              >
+                {tab === "login"
+                  ? emailMode === "signup"
+                    ? "Create Account"
+                    : "Welcome Back"
+                  : tab === "supplier"
+                  ? "Partner Store"
+                  : "Delivery Fleet"}
+              </h2>
+              <p className="text-[12px] text-[#CBD6D0] leading-relaxed">{headerSubtitle}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close sign-in dialog"
+              className="p-2 rounded-full text-[#CBD6D0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Classic Segmented Tab Switcher */}
+        <div className="px-5 pt-4 bg-[#FAF7F2]">
+          <div className="grid grid-cols-3 p-1 rounded-2xl bg-[#EFE9DD] border border-[#E3DBCC] gap-1 text-[11px] font-semibold">
+            <button
+              type="button"
+              onClick={() => switchTab("login")}
+              className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                tab === "login"
+                  ? "bg-white text-[#0B3B2E] shadow-sm border border-[#E3DBCC]"
+                  : "text-[#6B645A] hover:text-[#171513]"
+              }`}
+            >
+              <UserCheck className="w-3.5 h-3.5" />
+              <span>Sign In</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => switchTab("supplier")}
+              className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                tab === "supplier"
+                  ? "bg-white text-[#0B3B2E] shadow-sm border border-[#E3DBCC]"
+                  : "text-[#6B645A] hover:text-[#171513]"
+              }`}
+            >
+              <Store className="w-3.5 h-3.5" />
+              <span>Register Store</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => switchTab("rider")}
+              className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                tab === "rider"
+                  ? "bg-white text-[#0B3B2E] shadow-sm border border-[#E3DBCC]"
+                  : "text-[#6B645A] hover:text-[#171513]"
+              }`}
+            >
+              <Truck className="w-3.5 h-3.5" />
+              <span>Join Fleet</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="px-6 py-5 overflow-y-auto space-y-4">
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 text-[12px] font-medium leading-relaxed"
+            >
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          {successMessage && (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[#0B3B2E] text-[12px] font-medium leading-relaxed"
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+              <span>{successMessage}</span>
+            </div>
+          )}
+
+          {tab === "login" && (
+            <div className="space-y-4">
+              {loginMethod === "email" ? (
+                <>
+                  {/* 1. Email & Password */}
+                  <form onSubmit={handleEmailAuth} className="space-y-3.5">
+                    {authConfig.signupEnabled && (
+                      <div className="flex items-center justify-between border-b border-[#E7E0D3] pb-2.5">
+                        <span className="text-[12px] font-semibold text-[#171513]">
+                          {emailMode === "signin" ? "Sign in with email" : "Create customer account"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEmailMode(emailMode === "signin" ? "signup" : "signin");
+                            setError(null);
+                            setSuccessMessage(null);
+                          }}
+                          className="text-[12px] font-semibold text-[#0B3B2E] hover:text-[#145241] underline underline-offset-4 decoration-[#D4AF6A] cursor-pointer transition-colors"
+                        >
+                          {emailMode === "signin" ? "Create account" : "Already have an account?"}
+                        </button>
+                      </div>
+                    )}
+
+                    {emailMode === "signup" && (
+                      <div>
+                        <label htmlFor="auth-fullname" className={LABEL_CLASS}>
+                          Full Name
+                        </label>
+                        <div className="relative">
+                          <UserIcon className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            id="auth-fullname"
+                            type="text"
+                            autoComplete="name"
+                            value={custName}
+                            onChange={(e) => setCustName(e.target.value)}
+                            placeholder="e.g. Priya Nair"
+                            className={`${INPUT_CLASS} pl-10`}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label htmlFor="auth-email" className={LABEL_CLASS}>
+                        Email Address
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="auth-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          className={`${INPUT_CLASS} pl-10`}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="auth-password" className={LABEL_CLASS}>
+                        Password
+                      </label>
+                      <div className="relative">
+                        <KeyRound className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="auth-password"
+                          type={showPassword ? "text" : "password"}
+                          required
+                          minLength={6}
+                          autoComplete={emailMode === "signup" ? "new-password" : "current-password"}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder={
+                            emailMode === "signup" ? "Minimum 6 characters" : "Enter your password"
+                          }
+                          className={`${INPUT_CLASS} pl-10 pr-10`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A7369] hover:text-[#171513] p-1 rounded-md cursor-pointer transition-colors"
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading || googleLoading}
+                      className="w-full py-3 px-4 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm hover:shadow"
+                    >
+                      {loading ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                          <span>{emailMode === "signin" ? "Signing in..." : "Creating account..."}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{emailMode === "signin" ? "Continue with Email" : "Create Account"}</span>
+                          <ArrowRight className="w-4 h-4 text-[#D4AF6A]" />
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  <>
+                    {/* Divider */}
+                    <div className="relative flex items-center py-1">
+                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                      <span className="flex-shrink mx-3 text-[10px] text-[#8A8275] uppercase tracking-[0.14em] font-semibold">
+                        Or continue with
+                      </span>
+                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleGoogleSignIn}
+                        disabled={loading || googleLoading}
+                        className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#171513] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                      >
+                        {googleLoading ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-[#0B3B2E]" />
+                        ) : (
+                          <GoogleIcon />
+                        )}
+                        <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
+                      </button>
+
+                      {authConfig.phoneEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLoginMethod("phone");
+                            setError(null);
+                            setSuccessMessage(null);
+                          }}
+                          disabled={loading || googleLoading}
+                          className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#0B3B2E] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                        >
+                          <Smartphone className="w-4 h-4 text-[#0B3B2E]" />
+                          <span>Continue with Phone & OTP</span>
+                        </button>
+                      )}
+                    </div>
+                  </>
+                </>
+              ) : (
+                /* 3. Phone Number & OTP View */
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#E7E0D3] pb-2.5">
+                    <span className="text-[12px] font-semibold text-[#171513] flex items-center gap-1.5">
+                      <Smartphone className="w-3.5 h-3.5 text-[#0B3B2E]" />
+                      <span>Sign in with Phone & OTP</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoginMethod("email");
+                        setOtpSent(false);
+                        setOtp("");
+                        setError(null);
+                        setSuccessMessage(null);
+                      }}
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B3B2E] hover:text-[#145241] cursor-pointer transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>All options</span>
+                    </button>
+                  </div>
+
+                  {!authConfig.phoneEnabled && (
+                    <div className="p-3 rounded-2xl bg-[#F6EFE2] border border-[#E5D4B3] text-[11.5px] text-[#544424] leading-relaxed">
+                      SMS verification is currently being enabled. You can sign in right away using{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLoginMethod("email");
+                          setError(null);
+                          setSuccessMessage(null);
+                        }}
+                        className="font-semibold underline underline-offset-2 text-[#0B3B2E] cursor-pointer"
+                      >
+                        Email & Password
+                      </button>
+                      .
+                    </div>
+                  )}
+
+                  {!otpSent ? (
+                    <form onSubmit={handleSendOtp} className="space-y-3.5">
+                      <div>
+                        <label htmlFor="auth-phone-name" className={LABEL_CLASS}>
+                          Full Name (Optional)
+                        </label>
+                        <div className="relative">
+                          <UserIcon className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            id="auth-phone-name"
+                            type="text"
+                            autoComplete="name"
+                            value={custName}
+                            onChange={(e) => setCustName(e.target.value)}
+                            placeholder="e.g. Priya Nair"
+                            className={`${INPUT_CLASS} pl-10`}
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label htmlFor="auth-phone" className={LABEL_CLASS}>
+                          10-Digit Mobile Number
+                        </label>
+                        <div className="relative">
+                          <Smartphone className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            id="auth-phone"
+                            type="tel"
+                            required
+                            autoComplete="tel"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            placeholder="+91 98765 43210"
+                            className={`${INPUT_CLASS} pl-10 font-mono`}
+                          />
+                        </div>
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full py-3 px-4 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
+                      >
+                        {loading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                            <span>Sending OTP...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Send Verification OTP</span>
+                            <ArrowRight className="w-4 h-4 text-[#D4AF6A]" />
+                          </>
+                        )}
+                      </button>
+                    </form>
+                  ) : (
+                    <form onSubmit={handleVerifyOtp} className="space-y-3.5">
+                      <div className="p-3 rounded-xl bg-white border border-[#E3DBCC] text-[12px] text-[#544F48]">
+                        Enter the code sent to{" "}
+                        <strong className="font-mono text-[#171513]">{phone}</strong>.
+                      </div>
+                      <div>
+                        <label htmlFor="auth-otp" className={LABEL_CLASS}>
+                          Verification Code
+                        </label>
+                        <input
+                          id="auth-otp"
+                          type="text"
+                          required
+                          maxLength={8}
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          value={otp}
+                          onChange={(e) => setOtp(e.target.value)}
+                          placeholder="Enter OTP code"
+                          className={`${INPUT_CLASS} text-center font-mono text-[16px] font-bold tracking-[0.35em]`}
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOtpSent(false);
+                            setOtp("");
+                            setError(null);
+                            setSuccessMessage(null);
+                          }}
+                          className="px-3.5 py-2.5 rounded-xl border border-[#D7CEBE] bg-white hover:bg-[#F3EDE2] text-[#544F48] text-[12px] font-semibold cursor-pointer transition-colors"
+                        >
+                          Change Number
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-white text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                        >
+                          {loading ? (
+                            <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                          ) : (
+                            <CheckCircle2 className="w-4 h-4 text-[#D4AF6A]" />
+                          )}
+                          <span>Verify & Sign In</span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  <>
+                    {/* Quick switch to Google */}
+                    <div className="relative flex items-center py-0.5">
+                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                      <span className="flex-shrink mx-3 text-[10px] text-[#8A8275] uppercase tracking-[0.14em] font-semibold">
+                        Or
+                      </span>
+                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGoogleSignIn}
+                      disabled={loading || googleLoading}
+                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#171513] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+                    >
+                      {googleLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-[#0B3B2E]" />
+                      ) : (
+                        <GoogleIcon />
+                      )}
+                      <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
+                    </button>
+                  </>
+                </div>
+              )}
+
+              {/* Subtle Trust Footer */}
+              <div className="pt-3 border-t border-[#EAE3D5] flex items-center gap-2.5 text-[11px] text-[#6B645A]">
+                <ShieldCheck className="w-4 h-4 text-[#0B3B2E] shrink-0" />
+                <span>
+                  Your session stays securely active on this device until you sign out.
+                </span>
+              </div>
+            </div>
+          )}
+
+          {tab === "supplier" && (
+            <form onSubmit={handleRegisterSupplier} className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="supp-shop" className={LABEL_CLASS}>
+                    Shop / Store Name *
+                  </label>
+                  <input
+                    id="supp-shop"
+                    type="text"
+                    required
+                    value={shopName}
+                    onChange={(e) => setShopName(e.target.value)}
+                    placeholder="e.g. Sri Sai Supermart"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="supp-owner" className={LABEL_CLASS}>
+                    Owner Name *
+                  </label>
+                  <input
+                    id="supp-owner"
+                    type="text"
+                    required
+                    value={ownerName}
+                    onChange={(e) => setOwnerName(e.target.value)}
+                    placeholder="e.g. Karthik Rao"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="supp-phone" className={LABEL_CLASS}>
+                    Mobile Number *
+                  </label>
+                  <input
+                    id="supp-phone"
+                    type="tel"
+                    required
+                    value={suppPhone}
+                    onChange={(e) => setSuppPhone(e.target.value)}
+                    placeholder="+91 98480 00112"
+                    className={`${INPUT_CLASS} font-mono`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="supp-city" className={LABEL_CLASS}>
+                    City & PIN Code *
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="supp-city"
+                      type="text"
+                      required
+                      value={suppCity}
+                      onChange={(e) => setSuppCity(e.target.value)}
+                      className={`${INPUT_CLASS} w-3/5`}
+                    />
+                    <input
+                      type="text"
+                      required
+                      maxLength={6}
+                      aria-label="PIN Code"
+                      value={suppPin}
+                      onChange={(e) => setSuppPin(e.target.value)}
+                      className={`${INPUT_CLASS} w-2/5 font-mono`}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="supp-address" className={LABEL_CLASS}>
+                  Store Street Address *
+                </label>
+                <input
+                  id="supp-address"
+                  type="text"
+                  required
+                  value={suppAddress}
+                  onChange={(e) => setSuppAddress(e.target.value)}
+                  placeholder="Shop 12, Jubilee Hills Road No. 36"
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="supp-email" className={LABEL_CLASS}>
+                  Business Email (Optional)
+                </label>
+                <input
+                  id="supp-email"
+                  type="email"
+                  value={suppEmail}
+                  onChange={(e) => setSuppEmail(e.target.value)}
+                  placeholder="store@example.com"
+                  className={INPUT_CLASS}
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label htmlFor="supp-fssai" className={LABEL_CLASS}>
+                    FSSAI
+                  </label>
+                  <input
+                    id="supp-fssai"
+                    type="text"
+                    value={fssai}
+                    onChange={(e) => setFssai(e.target.value)}
+                    placeholder="13622..."
+                    className={`${INPUT_CLASS} px-2.5 font-mono text-[12px]`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="supp-gstin" className={LABEL_CLASS}>
+                    GSTIN
+                  </label>
+                  <input
+                    id="supp-gstin"
+                    type="text"
+                    value={gstin}
+                    onChange={(e) => setGstin(e.target.value)}
+                    placeholder="36AA..."
+                    className={`${INPUT_CLASS} px-2.5 font-mono text-[12px]`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="supp-trade" className={LABEL_CLASS}>
+                    Trade Lic.
+                  </label>
+                  <input
+                    id="supp-trade"
+                    type="text"
+                    value={tradeLicense}
+                    onChange={(e) => setTradeLicense(e.target.value)}
+                    placeholder="GHMC/..."
+                    className={`${INPUT_CLASS} px-2.5 font-mono text-[12px]`}
+                  />
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-[#F6EFE2] border border-[#E5D4B3] text-[11px] text-[#544424] leading-relaxed">
+                <strong>One-Time Shop Activation Fee: ₹499</strong> — After payment confirmation,
+                your store goes live right away so you can list products and accept orders.
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                ) : (
+                  <>
+                    <span>Pay ₹499 & Activate My Shop</span>
+                    <ArrowRight className="w-4 h-4 text-[#D4AF6A]" />
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+
+          {tab === "rider" && (
+            <form onSubmit={handleRegisterRider} className="space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="rider-name" className={LABEL_CLASS}>
+                    Full Name *
+                  </label>
+                  <input
+                    id="rider-name"
+                    type="text"
+                    required
+                    value={riderName}
+                    onChange={(e) => setRiderName(e.target.value)}
+                    placeholder="e.g. Mahesh Babu"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="rider-phone" className={LABEL_CLASS}>
+                    Mobile Number *
+                  </label>
+                  <input
+                    id="rider-phone"
+                    type="tel"
+                    required
+                    value={riderPhone}
+                    onChange={(e) => setRiderPhone(e.target.value)}
+                    placeholder="+91 99881 22334"
+                    className={`${INPUT_CLASS} font-mono`}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="rider-vehicle" className={LABEL_CLASS}>
+                    Vehicle Type *
+                  </label>
+                  <select
+                    id="rider-vehicle"
+                    value={vehicleType}
+                    onChange={(e) => setVehicleType(e.target.value as DeliveryPartner["vehicleType"])}
+                    className={INPUT_CLASS}
+                  >
+                    <option value="ev_scooter">EV Scooter</option>
+                    <option value="bike">Motorbike</option>
+                    <option value="bicycle">Electric Bicycle</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="rider-plate" className={LABEL_CLASS}>
+                    Vehicle Reg No. *
+                  </label>
+                  <input
+                    id="rider-plate"
+                    type="text"
+                    required
+                    value={vehicleNumber}
+                    onChange={(e) => setVehicleNumber(e.target.value)}
+                    placeholder="TS 09 EQ 9988"
+                    className={`${INPUT_CLASS} font-mono uppercase`}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="rider-dl" className={LABEL_CLASS}>
+                    Driving License *
+                  </label>
+                  <input
+                    id="rider-dl"
+                    type="text"
+                    required
+                    value={drivingLicense}
+                    onChange={(e) => setDrivingLicense(e.target.value)}
+                    placeholder="TS-09202300..."
+                    className={`${INPUT_CLASS} font-mono`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="rider-aadhaar" className={LABEL_CLASS}>
+                    Aadhaar (Last 4 Digits) *
+                  </label>
+                  <input
+                    id="rider-aadhaar"
+                    type="text"
+                    required
+                    value={aadhaar}
+                    onChange={(e) => setAadhaar(e.target.value)}
+                    placeholder="XXXX-XXXX-4412"
+                    className={`${INPUT_CLASS} font-mono`}
+                  />
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-[#F6EFE2] border border-[#E5D4B3] text-[11px] text-[#544424] leading-relaxed">
+                <strong>Verification Required:</strong> New partners start as{" "}
+                <strong>Pending Verification</strong> while Omnibazaar reviews your Driving
+                License, vehicle RC, and masked Aadhaar. Only the last 4 digits are stored.
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
+              >
+                {loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                ) : (
+                  <>
+                    <span>Submit Details for Verification</span>
+                    <ArrowRight className="w-4 h-4 text-[#D4AF6A]" />
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+
+      <RazorpayModal
+        isOpen={supplierPayOpen}
+        amount={499}
+        customerName={ownerName || "Partner Owner"}
+        customerPhone={suppPhone || "+91 98480 00000"}
+        orderSummary={{
+          itemsCount: 1,
+          subtotal: 499,
+          deliveryFee: 0,
+          shopName: shopName || "New Partner Store",
+          headline: "Supplier Shop Onboarding & Verification Fee",
+        }}
+        onClose={() => setSupplierPayOpen(false)}
+        onPaymentSuccess={completeSupplierOnboardingAfterPayment}
+      />
+    </div>
+  );
+};
