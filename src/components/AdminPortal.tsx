@@ -304,9 +304,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* Left Workspace Sidebar */}
       <aside className="lg:w-64 bg-[#0B3B2E] text-[#FAF7F2] shrink-0 flex flex-col border-r border-[#082B21]">
         <div className="px-5 py-5 border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#D4AF6A]" />
-            <span className="font-serif text-xl font-semibold tracking-tight">Omnibazaar</span>
+          <div className="inline-block bg-white rounded-xl px-3 py-2">
+            <img src="/logo-full.png" alt="Omnibazaar" className="w-32 h-auto" />
           </div>
           <p className="text-[11px] text-[#D4AF6A] mt-0.5 font-medium">Owner Control Tower</p>
         </div>
