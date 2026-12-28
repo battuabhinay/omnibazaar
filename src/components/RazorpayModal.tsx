@@ -141,6 +141,7 @@ export const RazorpayModal: React.FC<RazorpayModalProps> = ({
           amount: orderData.amountPaise,
           currency: orderData.currency || "INR",
           name: "Omnibazaar",
+          image: `${window.location.origin}/logo-mark.png`,
           description: `Prepaid Order · ${orderSummary.shopName}`,
           order_id: orderData.orderId,
           prefill: {

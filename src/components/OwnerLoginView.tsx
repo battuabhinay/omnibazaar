@@ -9,7 +9,6 @@ import {
   EyeOff,
   Loader2,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
 import { loginOwner, logoutOwnerSession } from "../lib/api";
 import type { User } from "../types/marketplace";
@@ -85,10 +84,9 @@ export const OwnerLoginView: React.FC<OwnerLoginViewProps> = ({
                 <Lock className="w-5 h-5" />
               </div>
               <div>
-                <div className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4AF6A]">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  <span>Omnibazaar</span>
-                </div>
+                <div className="inline-flex bg-white rounded-lg px-2 py-1">
+                <img src="/logo-wordmark.png" alt="Omnibazaar" className="h-3.5 w-auto" />
+              </div>
                 <h1 className="font-serif text-[26px] leading-tight font-semibold tracking-tight text-[#FAF7F2]">
                   Owner Portal
                 </h1>

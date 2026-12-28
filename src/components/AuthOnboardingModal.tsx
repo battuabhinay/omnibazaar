@@ -15,7 +15,6 @@ import {
   Loader2,
   User as UserIcon,
   AlertCircle,
-  Sparkles,
   ArrowLeft,
 } from "lucide-react";
 import { RazorpayModal } from "./RazorpayModal";
@@ -432,9 +431,8 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
           />
           <div className="relative flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4AF6A]">
-                <Sparkles className="w-3 h-3" />
-                <span>Omnibazaar</span>
+              <div className="inline-flex bg-white rounded-lg px-2 py-1">
+                <img src="/logo-wordmark.png" alt="Omnibazaar" className="h-3.5 w-auto" />
               </div>
               <h2
                 id="auth-modal-title"
