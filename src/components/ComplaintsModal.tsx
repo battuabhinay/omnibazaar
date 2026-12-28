@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { HelpCircle, Send, CheckCircle2, AlertCircle, X, Clock } from "lucide-react";
+import { HelpCircle, Send, CheckCircle2, X } from "lucide-react";
 import type { CustomerComplaint } from "../types/marketplace";
 
 interface ComplaintsModalProps {

@@ -1,6 +1,6 @@
 import { handleApiRequest } from "../../src/server/apiHandler.ts";
 import { marketplaceDb } from "../../src/server/marketplaceDb.ts";
-import type { RuntimeEnv } from "../../src/server/supabaseStore.ts";
+import type { RuntimeEnv } from "../../src/server/runtimeEnv.ts";
 
 interface CloudflarePagesContext {
   request: Request;
@@ -45,7 +45,7 @@ export async function onRequest(context: CloudflarePagesContext): Promise<Respon
     env: runtimeEnv,
   });
 
-  await marketplaceDb.flushSupabaseSync();
+  await marketplaceDb.flushPendingSave();
 
   return new Response(JSON.stringify(result.body), {
     status: result.status,

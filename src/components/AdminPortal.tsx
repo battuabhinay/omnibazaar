@@ -34,15 +34,7 @@ import {
   RIDER_REJECTION_PRESETS,
 } from "../lib/riderVerification";
 import type {
-  Order,
-  SupplierProfile,
   DeliveryPartner,
-  Category,
-  Product,
-  User,
-  ServiceArea,
-  SupplierPenalty,
-  CustomerComplaint,
   StorefrontConfig,
   RiderVerificationStatus,
 } from "../types/marketplace";
@@ -383,7 +375,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B3B2E] hover:bg-[#145241] text-[#FAF7F2] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
               <FileCode className="w-4 h-4 text-[#D4AF6A]" />
-              <span>Export Supabase SQL</span>
+                    <span>Export D1 SQL</span>
             </button>
             <button
               type="button"
@@ -450,7 +442,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     Owner Full-Access Controls Active
                   </h2>
                   <p className="text-xs text-[#7A7369] mt-1">
-                    Use the sidebar to edit homepage template images, categories, products, stores, riders, orders, users, service hubs, penalties, and support tickets. All changes sync directly to Supabase.
+                    Use the sidebar to edit homepage template images, categories, products, stores, riders, orders, users, service hubs, penalties, and support tickets. All changes sync directly to Cloudflare D1.
                   </p>
                 </div>
                 <button
@@ -1759,7 +1751,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <div className="bg-white rounded-2xl border border-[#E7E0D3] shadow-2xl max-w-sm w-full p-6 space-y-4 text-xs">
             <h3 className="font-serif text-lg font-semibold text-[#171513]">Confirm Permanent Delete</h3>
             <p className="text-[#544F48] leading-relaxed">
-              Delete {deleteTarget.label}? This action immediately updates your live storefront and Supabase database.
+              Delete {deleteTarget.label}? This action immediately updates your live storefront and Cloudflare D1 database.
             </p>
             <div className="flex justify-end gap-3 pt-2">
               <button

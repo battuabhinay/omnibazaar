@@ -222,44 +222,6 @@ export const App: React.FC = () => {
 
     const restoreSession = async () => {
       try {
-        // Handle Google OAuth callback hash (#access_token=...) cleanly
-        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-        const oauthToken = hashParams.get("access_token");
-        if (oauthToken) {
-          window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
-          const sessionRes = await fetch("/api/auth/session", {
-            method: "POST",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${oauthToken}`,
-            },
-            body: JSON.stringify({}),
-          });
-          const data = await sessionRes.json().catch(() => ({}));
-          if (!cancelled && sessionRes.ok && data.success && data.user) {
-            const resolvedRole: Exclude<UserRole, "admin"> = data.supplierProfile
-              ? "supplier"
-              : data.riderProfile
-              ? "delivery"
-              : "customer";
-            setCurrentUser({ ...data.user, role: resolvedRole });
-            if (data.supplierProfile) {
-              setSupplierProfile(data.supplierProfile);
-              setCurrentRole("supplier");
-              setLiveToast(`Welcome back, ${data.supplierProfile.shopName}!`);
-            } else if (data.riderProfile) {
-              setRiderProfile(data.riderProfile);
-              setCurrentRole("delivery");
-              setLiveToast(`Welcome back, ${data.riderProfile.fullName}!`);
-            } else {
-              setCurrentRole("customer");
-              setLiveToast(`Welcome, ${data.user.fullName}!`);
-            }
-            return;
-          }
-        }
-
         const me = await api.fetchMe();
         if (cancelled) return;
         if (me.authenticated && me.user) {
@@ -432,19 +394,20 @@ export const App: React.FC = () => {
         );
       }
 
-      // Load Rider Data for active rider
-      const activeRiderId = riderProfile?.id || "rider-101";
-      const riderJob = await api.fetchRiderActiveJob(activeRiderId);
-      if (riderJob?.rider) {
-        setRiderProfile(riderJob.rider);
-        setRiderActiveOrder(riderJob.activeOrder);
-        setRiderTotalDeliveries(riderJob.rider.totalDeliveries);
-        setRiderPendingBalance(riderJob.rider.pendingBalance);
-      }
+      // Load Rider Data only when a rider is signed in (rider endpoints require auth)
+      if (riderProfile?.id) {
+        const riderJob = await api.fetchRiderActiveJob(riderProfile.id);
+        if (riderJob?.rider) {
+          setRiderProfile(riderJob.rider);
+          setRiderActiveOrder(riderJob.activeOrder);
+          setRiderTotalDeliveries(riderJob.rider.totalDeliveries);
+          setRiderPendingBalance(riderJob.rider.pendingBalance);
+        }
 
-      const rEarnings = await api.fetchRiderEarnings(activeRiderId);
-      if (rEarnings?.earnings) {
-        setRiderEarnings(rEarnings.earnings);
+        const rEarnings = await api.fetchRiderEarnings(riderProfile.id);
+        if (rEarnings?.earnings) {
+          setRiderEarnings(rEarnings.earnings);
+        }
       }
     } catch (err) {
       console.error("Error loading marketplace data:", err);
@@ -742,11 +705,11 @@ export const App: React.FC = () => {
         onRefresh={reloadData}
         onExportSchema={async () => {
           try {
-            const blob = await api.exportSupabaseSql();
+            const blob = await api.exportSchemaSql();
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
-            link.download = "omnibazaar-supabase-schema.sql";
+            link.download = "omnibazaar-d1-schema.sql";
             document.body.appendChild(link);
             link.click();
             link.remove();

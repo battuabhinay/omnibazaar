@@ -1,8 +1,30 @@
 name = "omnibazaar"
 main = "worker/index.ts"
 compatibility_date = "2025-04-01"
+workers_dev = true
+
+# Public (browser-safe) configuration. Secrets (SESSION_SECRET, OWNER_ADMIN_PASSWORD,
+# PAYMENT/KYC/SMS credentials) are stored as Worker secrets via `wrangler secret bulk`.
+[vars]
+OWNER_ADMIN_EMAIL = "battuabhi7@gmail.com"
+
+# Cloudflare D1 — the app's single database (marketplace state + sign-in credentials).
+[[d1_databases]]
+binding = "DB"
+database_name = "omnibazaar"
+database_id = "4bcdde5a-9348-43ac-854b-1ed28e2855f9"
+migrations_dir = "migrations"
+
+# Realtime fan-out across edge isolates (WebSocket hub at /ws).
+[[durable_objects.bindings]]
+name = "REALTIME_HUB"
+class_name = "RealtimeHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RealtimeHub"]
 
 [assets]
 directory = "./dist"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/ws"]

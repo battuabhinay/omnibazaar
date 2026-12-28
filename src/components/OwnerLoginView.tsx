@@ -11,7 +11,7 @@ import {
   AlertCircle,
   Sparkles,
 } from "lucide-react";
-import { loginOwnerWithSupabase, logoutOwnerSession } from "../lib/api";
+import { loginOwner, logoutOwnerSession } from "../lib/api";
 import type { User } from "../types/marketplace";
 
 interface OwnerLoginViewProps {
@@ -34,7 +34,7 @@ export const OwnerLoginView: React.FC<OwnerLoginViewProps> = ({
     setError(null);
     setLoading(true);
     try {
-      const result = await loginOwnerWithSupabase(email.trim(), password);
+      const result = await loginOwner(email.trim(), password);
       if (!result.authorized) {
         await logoutOwnerSession().catch(() => {});
         setError(result.error || "Access denied. You are not authorized.");

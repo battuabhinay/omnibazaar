@@ -1,9 +1,5 @@
-import {
-  isSupabaseConfigured,
-  loadStateFromSupabaseWithStatus,
-  saveStateToSupabase,
-  type RuntimeEnv,
-} from "./supabaseStore.ts";
+import type { RuntimeEnv } from "./runtimeEnv.ts";
+import { loadStateRow, resolveDatabase, saveStateRow } from "./sqlDatabase.ts";
 import {
   MANDATORY_CATEGORIES,
   INITIAL_SERVICE_AREAS,
@@ -315,65 +311,77 @@ class MarketplaceDatabase {
   }
 
   public async ensureHydrated(env?: RuntimeEnv): Promise<void> {
-    if (!isSupabaseConfigured(env)) {
+    if (!resolveDatabase(env)) {
       this.hydrated = true;
       return;
     }
+    // Workers keep no durable per-isolate memory between requests, so re-read there.
     const isServerless =
+      Boolean(env?.DB) ||
       Boolean(env?.CF_PAGES) ||
       (typeof process !== "undefined" && Boolean(process.env?.VERCEL));
     if (this.hydrated && !isServerless) return;
     if (this.hydrationPromise) {
       return this.hydrationPromise;
     }
-    this.hydrationPromise = this.hydrateFromSupabase(env).finally(() => {
+    this.hydrationPromise = this.hydrateFromDatabase(env).finally(() => {
       this.hydrationPromise = null;
     });
     return this.hydrationPromise;
   }
 
-  public async hydrateFromSupabase(env?: RuntimeEnv): Promise<void> {
-    if (!isSupabaseConfigured(env)) {
+  public async hydrateFromDatabase(env?: RuntimeEnv): Promise<void> {
+    const db = resolveDatabase(env);
+    if (!db) {
       this.hydrated = true;
       return;
     }
-    const result = await loadStateFromSupabaseWithStatus<Partial<MarketplaceDatabaseState>>(env);
+    const result = await loadStateRow(db);
     if (!result.ok) {
-      // Transient read error: do NOT overwrite remote Supabase state with local defaults
+      // Transient read error: keep the in-memory state instead of overwriting with defaults.
       return;
     }
-    if (result.data && Array.isArray(result.data.products) && Array.isArray(result.data.categories)) {
-      this.state = this.normalizeLoadedState(result.data);
-      this.hydrated = true;
-    } else {
-      await saveStateToSupabase(this.state, env);
-      this.hydrated = true;
+    if (result.payload) {
+      try {
+        const parsed = JSON.parse(result.payload) as Partial<MarketplaceDatabaseState>;
+        if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
+          this.state = this.normalizeLoadedState(parsed);
+          this.hydrated = true;
+          return;
+        }
+      } catch (e) {
+        console.warn("Stored state row could not be parsed; reseeding defaults:", e);
+      }
     }
+    // First run against an empty database: persist the seed (or migrated JSON) snapshot.
+    await saveStateRow(db, JSON.stringify(this.state));
+    this.hydrated = true;
   }
 
-  public async flushSupabaseSync(): Promise<void> {
+  public async flushPendingSave(): Promise<void> {
     if (this.pendingSavePromise) {
       await this.pendingSavePromise;
     }
   }
 
   public save(env?: RuntimeEnv) {
-    if (this.fileAdapter) {
-      try {
-        this.fileAdapter.write(JSON.stringify(this.state, null, 2));
-      } catch (e) {
-        if (!isSupabaseConfigured(env)) {
-          console.error("Failed to write local database file:", e);
-        }
-      }
-    }
-    if (isSupabaseConfigured(env)) {
-      const syncPromise = saveStateToSupabase(this.state, env);
+    const db = resolveDatabase(env);
+    if (db) {
+      const syncPromise = saveStateRow(db, JSON.stringify(this.state)).then(() => undefined);
       this.pendingSavePromise = syncPromise.finally(() => {
         if (this.pendingSavePromise === syncPromise) {
           this.pendingSavePromise = null;
         }
       });
+      return;
+    }
+    // No database binding (unit tests / offline preview): fall back to the JSON snapshot file.
+    if (this.fileAdapter) {
+      try {
+        this.fileAdapter.write(JSON.stringify(this.state, null, 2));
+      } catch (e) {
+        console.error("Failed to write local database file:", e);
+      }
     }
   }
 

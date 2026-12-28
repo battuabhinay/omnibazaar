@@ -7,12 +7,15 @@ import { fileURLToPath } from "url";
 import { marketplaceDb } from "./marketplaceDb.ts";
 import { handleApiRequest } from "./apiHandler.ts";
 import { realtimeBroadcaster } from "./realtimeBroadcaster.ts";
+import { openLocalSqliteDatabase } from "./localSqlite.ts";
+import { registerLocalDatabase } from "./sqlDatabase.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = fs.existsSync(path.join(process.cwd(), "supabase-schema.sql"))
+const rootDir = fs.existsSync(path.join(process.cwd(), "migrations", "0001_omnibazaar.sql"))
   ? process.cwd()
   : path.resolve(__dirname, "../..");
+const SCHEMA_FILE = path.join(rootDir, "migrations", "0001_omnibazaar.sql");
 
 const DATA_FILE = process.env.VERCEL
   ? path.join("/tmp", "swiftbazaar_db.json")
@@ -56,21 +59,38 @@ marketplaceDb.setFileAdapter({
   },
 });
 
+// In Node the local SQLite file stands in for Cloudflare D1: same schema, same SQL.
+{
+  const sqlitePath =
+    process.env.SQLITE_PATH ||
+    (process.env.VERCEL
+      ? path.join("/tmp", "omnibazaar.sqlite")
+      : path.join(rootDir, "data/omnibazaar.sqlite"));
+  try {
+    registerLocalDatabase(openLocalSqliteDatabase(sqlitePath, SCHEMA_FILE));
+  } catch (error) {
+    console.error(
+      "Could not open the local SQLite database; using the JSON snapshot file instead:",
+      error
+    );
+  }
+}
+
 export function createApp() {
   const app = express();
   // Trust Cloudflare & reverse-proxy headers (X-Forwarded-Proto, CF-Connecting-IP)
   app.set("trust proxy", true);
   app.use(express.json({ limit: "10mb" }));
 
-  // Supabase DDL SQL exporter (Owner Admin verified via handleApiRequest before streaming file)
-  app.get("/api/export-supabase-sql", async (req, res) => {
+  // D1 migration SQL exporter (Owner Admin verified via handleApiRequest before streaming file)
+  app.get("/api/export-schema-sql", async (req, res) => {
     const headers: Record<string, string | undefined> = {};
     for (const [k, v] of Object.entries(req.headers)) {
       if (typeof v === "string") headers[k] = v;
     }
     const authResult = await handleApiRequest({
       method: "GET",
-      pathname: "/api/export-supabase-sql",
+      pathname: "/api/export-schema-sql",
       searchParams: new URLSearchParams(),
       headers,
       body: undefined,
@@ -79,11 +99,10 @@ export function createApp() {
       return res.status(authResult.status).json(authResult.body);
     }
 
-    const sqlPath = path.join(rootDir, "supabase-schema.sql");
-    if (fs.existsSync(sqlPath)) {
+    if (fs.existsSync(SCHEMA_FILE)) {
       res.setHeader("Content-Type", "application/sql");
-      res.setHeader("Content-Disposition", 'attachment; filename="omnibazaar-supabase-schema.sql"');
-      return fs.createReadStream(sqlPath).pipe(res);
+      res.setHeader("Content-Disposition", 'attachment; filename="omnibazaar-d1-schema.sql"');
+      return fs.createReadStream(SCHEMA_FILE).pipe(res);
     }
     return res.status(404).json({ error: "Schema file not found." });
   });
@@ -107,6 +126,8 @@ export function createApp() {
           realtimeBroadcaster.broadcast(msg);
         },
       });
+
+      await marketplaceDb.flushPendingSave();
 
       if (result.headers) {
         for (const [k, v] of Object.entries(result.headers)) {

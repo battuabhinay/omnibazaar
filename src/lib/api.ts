@@ -60,7 +60,7 @@ export async function switchUserRole(role: Exclude<UserRole, "admin">) {
   return await res.json();
 }
 
-export async function loginOwnerWithSupabase(email: string, password: string) {
+export async function loginOwner(email: string, password: string) {
   const res = await fetch("/api/owner/login", {
     method: "POST",
     credentials: "include",
@@ -81,15 +81,11 @@ export async function logoutOwnerSession() {
   });
 }
 
-export async function verifyOwnerAdminSession(accessToken?: string) {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (accessToken) {
-    headers.Authorization = `Bearer ${accessToken}`;
-  }
+export async function verifyOwnerAdminSession() {
   const res = await fetch("/api/owner/verify", {
     method: "POST",
     credentials: "include",
-    headers,
+    headers: { "Content-Type": "application/json" },
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.authorized) {
@@ -232,26 +228,9 @@ export async function toggleSupplierStore(supplierId: string, isOpen: boolean) {
   return (await res.json()) as SupplierProfile;
 }
 
-export async function fetchSupplierShops(params: { userId?: string; supplierId?: string }) {
-  const q = new URLSearchParams();
-  if (params.userId) q.set("userId", params.userId);
-  if (params.supplierId) q.set("supplierId", params.supplierId);
-  const res = await fetch(`/api/supplier/shops?${q.toString()}`);
-  return (await res.json()) as { shops: SupplierProfile[] };
-}
-
 export async function createSupplierShop(data: Record<string, unknown>) {
   const res = await fetch("/api/supplier/shops", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  return (await res.json()) as { success?: boolean; supplier?: SupplierProfile; error?: string };
-}
-
-export async function updateSupplierShop(id: string, data: Partial<SupplierProfile> & { userId?: string }) {
-  const res = await fetch(`/api/supplier/shops/${id}`, {
-    method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
@@ -397,10 +376,6 @@ export interface AdminTablesSnapshot {
   complaints: CustomerComplaint[];
   serviceAreas: ServiceArea[];
   riderEarnings: RiderEarning[];
-}
-
-export function fetchAdminMetrics() {
-  return adminRequest<AdminTablesSnapshot["metrics"]>("/api/admin/metrics");
 }
 
 export function fetchAdminTables() {
@@ -579,8 +554,8 @@ export function deleteAdminServiceArea(id: string) {
   return adminRequest<{ success: boolean }>(`/api/admin/service-areas/${id}`, { method: "DELETE" });
 }
 
-export async function exportSupabaseSql() {
-  const res = await fetch("/api/export-supabase-sql", { credentials: "include" });
+export async function exportSchemaSql() {
+  const res = await fetch("/api/export-schema-sql", { credentials: "include" });
   if (!res.ok) {
     throw new Error("Access Denied. You are not authorized.");
   }

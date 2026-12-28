@@ -1,4 +1,4 @@
-import type { RuntimeEnv } from "./supabaseStore.ts";
+import type { RuntimeEnv } from "./runtimeEnv.ts";
 import { validateRiderDocuments } from "../lib/riderVerification.ts";
 import type {
   DeliveryPartner,

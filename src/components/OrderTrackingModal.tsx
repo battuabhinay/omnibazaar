@@ -1,16 +1,13 @@
 import React from "react";
 import {
   CheckCircle2,
-  Clock,
   MapPin,
   Truck,
   Phone,
-  ShieldCheck,
   X,
   AlertCircle,
   Store,
   KeyRound,
-  RotateCcw,
 } from "lucide-react";
 import type { Order, OrderStatus } from "../types/marketplace";
 
@@ -23,7 +20,6 @@ interface OrderTrackingModalProps {
 export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   order,
   onClose,
-  onCancelRequest,
 }) => {
   if (!order) return null;
 

@@ -638,45 +638,48 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                     </button>
                   </form>
 
-                  {/* Divider */}
-                  <div className="relative flex items-center py-1">
-                    <div className="flex-grow border-t border-[#E3DBCC]" />
-                    <span className="flex-shrink mx-3 text-[10px] text-[#8A8275] uppercase tracking-[0.14em] font-semibold">
-                      Or continue with
-                    </span>
-                    <div className="flex-grow border-t border-[#E3DBCC]" />
-                  </div>
+                  <>
+                    {/* Divider */}
+                    <div className="relative flex items-center py-1">
+                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                      <span className="flex-shrink mx-3 text-[10px] text-[#8A8275] uppercase tracking-[0.14em] font-semibold">
+                        Or continue with
+                      </span>
+                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                    </div>
 
-                  {/* 2. Continue with Google  &  3. Continue with Phone OTP */}
-                  <div className="grid grid-cols-1 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleGoogleSignIn}
-                      disabled={loading || googleLoading}
-                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#171513] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                    >
-                      {googleLoading ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-[#0B3B2E]" />
-                      ) : (
-                        <GoogleIcon />
+                    <div className="grid grid-cols-1 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleGoogleSignIn}
+                        disabled={loading || googleLoading}
+                        className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#171513] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                      >
+                        {googleLoading ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-[#0B3B2E]" />
+                        ) : (
+                          <GoogleIcon />
+                        )}
+                        <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
+                      </button>
+
+                      {authConfig.phoneEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLoginMethod("phone");
+                            setError(null);
+                            setSuccessMessage(null);
+                          }}
+                          disabled={loading || googleLoading}
+                          className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#0B3B2E] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                        >
+                          <Smartphone className="w-4 h-4 text-[#0B3B2E]" />
+                          <span>Continue with Phone & OTP</span>
+                        </button>
                       )}
-                      <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoginMethod("phone");
-                        setError(null);
-                        setSuccessMessage(null);
-                      }}
-                      disabled={loading || googleLoading}
-                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#0B3B2E] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                    >
-                      <Smartphone className="w-4 h-4 text-[#0B3B2E]" />
-                      <span>Continue with Phone & OTP</span>
-                    </button>
-                  </div>
+                    </div>
+                  </>
                 </>
               ) : (
                 /* 3. Phone Number & OTP View */
@@ -827,27 +830,29 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                     </form>
                   )}
 
-                  {/* Quick switch to Google */}
-                  <div className="relative flex items-center py-0.5">
-                    <div className="flex-grow border-t border-[#E3DBCC]" />
-                    <span className="flex-shrink mx-3 text-[10px] text-[#8A8275] uppercase tracking-[0.14em] font-semibold">
-                      Or
-                    </span>
-                    <div className="flex-grow border-t border-[#E3DBCC]" />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleGoogleSignIn}
-                    disabled={loading || googleLoading}
-                    className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#171513] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
-                  >
-                    {googleLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-[#0B3B2E]" />
-                    ) : (
-                      <GoogleIcon />
-                    )}
-                    <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
-                  </button>
+                  <>
+                    {/* Quick switch to Google */}
+                    <div className="relative flex items-center py-0.5">
+                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                      <span className="flex-shrink mx-3 text-[10px] text-[#8A8275] uppercase tracking-[0.14em] font-semibold">
+                        Or
+                      </span>
+                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleGoogleSignIn}
+                      disabled={loading || googleLoading}
+                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#171513] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+                    >
+                      {googleLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-[#0B3B2E]" />
+                      ) : (
+                        <GoogleIcon />
+                      )}
+                      <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
+                    </button>
+                  </>
                 </div>
               )}
 

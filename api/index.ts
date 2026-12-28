@@ -13,5 +13,5 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     app(req as any, res as any);
   });
 
-  await marketplaceDb.flushSupabaseSync();
+  await marketplaceDb.flushPendingSave();
 }

@@ -98,3 +98,76 @@ git push -u origin main
    that `swiftbazaar_state` contains the `primary` row in Supabase. Then open
    `https://<your-domain>/owner-panel` and sign in with the Supabase email and
    password.
+---
+
+## 5. One-command Cloudflare Workers deploy (current setup)
+
+This repository also ships a Cloudflare Worker (`worker/index.ts`) that serves the
+built SPA from `dist/` and routes `/api/*` through the same handler as Cloudflare
+Pages Functions. The Worker is deployed at:
+
+**https://omnibazaar.battuabhi7.workers.dev**
+
+### First-time setup
+
+```bash
+npx wrangler login          # once per machine
+npm run deploy              # builds the SPA, then runs `wrangler deploy`
+```
+
+`wrangler.toml` holds the public configuration (`SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY`, `OWNER_ADMIN_EMAIL`). The two sensitive values are
+stored as Worker secrets and never committed:
+
+```bash
+npx wrangler secret put SUPABASE_SECRET_KEY
+npx wrangler secret put SESSION_SECRET
+```
+
+(`wrangler secret bulk <file.json>` also sets both at once.)
+
+### Real-time updates on Cloudflare
+
+The Worker cannot hold a long-lived WebSocket, so the app publishes events
+through **Supabase Realtime broadcast** (`/realtime/v1/api/broadcast`) and
+browsers subscribe over WSS to the public `omnibazaar` channel. The browser
+fetches `/api/realtime/config` to learn which transport to use:
+
+1. `supabase` — Supabase Realtime broadcast channel (used on Cloudflare/Vercel)
+2. `websocket` — local Node WebSocket server at `/ws` (when Supabase is not configured)
+3. `polling` — last-resort fallback, 8 second interval
+
+### Instant sign-up
+
+`POST /api/auth/email/signup` creates accounts through Supabase's Admin Auth API
+with `email_confirm: true`, so new members are signed in immediately (no
+confirmation email round-trip, works with Supabase's default SMTP limits).
+Sign-in remains email + password via Supabase Auth.
+
+### Enabling "Continue with Google"
+
+The **Continue with Google** button is always shown. It works as soon as the Google
+provider is switched on in Supabase:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services →
+   Credentials, create an **OAuth client ID** (Web application).
+2. Add this authorized redirect URI:
+   `https://<your-supabase-ref>.supabase.co/auth/v1/callback`
+3. In **Supabase → Authentication → Providers → Google**, enable the provider and
+   paste the Client ID and Client Secret.
+4. In **Supabase → Authentication → URL Configuration**, add your site to Site URL
+   and Redirect URLs, e.g. `https://omnibazaar.battuabhi7.workers.dev/**`
+   (and `http://localhost:3000/**` for local dev).
+
+Until those steps are done, clicking the button shows the exact setup instructions
+instead of failing silently. Google sign-in reuses the existing session flow: the
+browser returns from Supabase with the access token in the URL hash, and
+`POST /api/auth/session` exchanges it for the app's HttpOnly session cookie.
+
+### Updating after code changes
+
+```bash
+npm run deploy
+```
+
+Commit and push after deploying if you also use Cloudflare Pages Git integration.
