@@ -1,4 +1,4 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 import crypto from "crypto";
 import express from "express";
 import fs from "fs";
@@ -24,7 +24,7 @@ async function startServer() {
 
   // Dev-only direct source ZIP download (no UI inside the app; never deployed to Cloudflare Pages)
   if (!isProd) {
-    app.get("/__export/:token/omnibazaar-cloudflare-supabase.zip", (req, res) => {
+    app.get("/__export/:token/omnibazaar-source.zip", (req, res) => {
       const zipPath = "/tmp/omnibazaar-source.zip";
       const tokenPath = "/tmp/.zip_token";
       if (!fs.existsSync(zipPath) || !fs.existsSync(tokenPath)) {
@@ -40,7 +40,7 @@ async function startServer() {
         return res.status(403).send("Access Denied.");
       }
       res.setHeader("Content-Type", "application/zip");
-      res.setHeader("Content-Disposition", 'attachment; filename="omnibazaar-cloudflare-supabase.zip"');
+      res.setHeader("Content-Disposition", 'attachment; filename="omnibazaar-source.zip"');
       res.setHeader("Cache-Control", "no-store");
       return fs.createReadStream(zipPath).pipe(res);
     });

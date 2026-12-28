@@ -7,3 +7,10 @@ coverage/
 .env*
 !.env.example
 data/.session_secret
+
+data/
+dist-worker/
+.vscode/
+.agents/
+.claude/
+.dev.vars

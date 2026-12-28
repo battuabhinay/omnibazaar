@@ -1,11 +1,10 @@
--- Omnibazaar Cloudflare D1 schema (SQLite dialect).
+﻿-- Omnibazaar Cloudflare D1 schema (SQLite dialect).
 -- Apply to a real D1 database with:
 --   npx wrangler d1 execute omnibazaar --file=./migrations/0001_omnibazaar.sql --remote
 -- The same file is applied automatically to the local SQLite file used by `npm run dev`.
 --
 -- D1 is only reachable through the Worker's env.DB binding: there is no HTTP data
--- API and no anon key, so these tables are never exposed to browsers. (Supabase/Postgres
--- RLS policies do not apply here and "ENABLE ROW LEVEL SECURITY" is not valid SQLite.)
+-- API and no anon key, so these tables are never exposed to browsers..
 
 -- Marketplace state: one row per snapshot ("primary") holding the JSON document
 -- the app loads on boot and writes back after every mutation.
