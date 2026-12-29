@@ -473,7 +473,7 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const { email, password } = (body || {}) as { email?: string; password?: string };
     const cleanEmail = String(email || "").trim().toLowerCase();
-    const cleanPassword = String(password || "");
+    const cleanPassword = String(password || "").trim();
     if (!cleanEmail || !cleanPassword || cleanEmail !== ownerEmail) {
       return unauthorizedResponse();
     }
@@ -488,28 +488,34 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     try {
       let ownerUid = "usr-owner-admin";
       let ownerName = "Marketplace Owner";
-      if (envPassword) {
-        if (!constantTimeStringEqual(cleanPassword, envPassword)) {
-          return unauthorizedResponse();
-        }
-      } else if (db) {
+      let authenticated = false;
+      if (envPassword && constantTimeStringEqual(cleanPassword, envPassword)) {
+        authenticated = true;
+      }
+      if (!authenticated && db) {
         const credential = await findCredentialByEmail(db, ownerEmail);
-        if (!credential) {
+        if (credential) {
+          const passwordOk = await verifyPassword(cleanPassword, credential.passwordHash);
+          if (passwordOk) {
+            authenticated = true;
+            ownerUid = credential.id;
+            ownerName = credential.fullName || ownerName;
+          }
+        } else if (!envPassword) {
           return json(503, {
             authorized: false,
             error:
               "Owner sign-in is not configured for this deployment. Set OWNER_ADMIN_PASSWORD or create the owner account.",
           });
         }
-        const passwordOk = await verifyPassword(cleanPassword, credential.passwordHash);
-        if (!passwordOk) return unauthorizedResponse();
-        ownerUid = credential.id;
-        ownerName = credential.fullName || ownerName;
-      } else {
+      } else if (!authenticated && !envPassword) {
         return json(503, {
           authorized: false,
           error: "Owner sign-in is not configured for this deployment.",
         });
+      }
+      if (!authenticated) {
+        return unauthorizedResponse();
       }
       clearRateLimit(`owner-login:${cleanEmail}`);
       const ownerCookie = await createOwnerSessionCookieHeader(
