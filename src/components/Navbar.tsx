@@ -112,9 +112,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => {
             if (currentRole === "customer") onTabChange("home");
           }}
-          className="font-serif text-xl sm:text-2xl lg:text-[26px] font-semibold tracking-tight text-[#0B3B2E] hover:text-[#145241] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          aria-label="Omnibazaar home"
+        className="flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer"
         >
-          Omnibazaar
+          <img src="/logo-mark.png" alt="" className="h-7 sm:h-9 w-auto" />
+          <img src="/logo-wordmark.png" alt="Omnibazaar" className="h-4 sm:h-5 w-auto" />
         </button>
 
         {/* Zone 2: Customer Navigation Links (hidden for Delivery and Supplier views) */}
