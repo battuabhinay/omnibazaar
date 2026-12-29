@@ -6,9 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
-data/.session_secret
+/data/.session_secret
 
-data/
+/data/
 dist-worker/
 .vscode/
 .agents/

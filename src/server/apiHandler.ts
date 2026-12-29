@@ -1,3 +1,4 @@
+import { recordActivity } from "./activityLog.ts";
 import { authorize, redact } from "./accessControl.ts";
 import { marketplaceDb } from "./marketplaceDb.ts";
 import { getConfiguredOwnerEmail, readEnv, type RuntimeEnv } from "./runtimeEnv.ts";
@@ -36,6 +37,21 @@ export interface ApiResponseOutput {
   body: any;
 }
 
+async function logActivity(
+  input: ApiRequestInput,
+  caller: { uid: string | null; isOwner: boolean },
+  result: ApiResponseOutput,
+  body: unknown
+): Promise<void> {
+  const userId = caller.uid || result.body?.user?.id || null;
+  const role = caller.isOwner
+    ? "admin"
+    : marketplaceDb.getUserById(userId || "")?.role || "guest";
+  await recordActivity(input.env, {
+    userId, role, method: input.method.toUpperCase(), path: input.pathname, status: result.status, body,
+  });
+}
+
 export async function handleApiRequest(input: ApiRequestInput): Promise<ApiResponseOutput> {
   await marketplaceDb.ensureHydrated(input.env);
   const caller = {
@@ -57,12 +73,14 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
   });
   if (authResult) {
     await marketplaceDb.flushPendingSave();
+    await logActivity(input, caller, authResult, null);
     return { ...authResult, body: redact(caller, input.pathname, authResult.body) };
   }
 
   const pendingBroadcasts: Promise<void>[] = [];
   const result = await routeApiRequest({ ...input, body, searchParams, pendingBroadcasts });
   await Promise.allSettled(pendingBroadcasts);
+  await logActivity(input, caller, result, body);
   return { ...result, body: redact(caller, input.pathname, result.body) };
 }
 

@@ -36,3 +36,17 @@ CREATE TABLE IF NOT EXISTS auth_otps (
   attempts INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL
 );
+
+-- History of what signed-in customers, shopkeepers, delivery partners and the owner did.
+CREATE TABLE IF NOT EXISTS activity_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  user_id TEXT,
+  role TEXT,
+  method TEXT NOT NULL,
+  path TEXT NOT NULL,
+  status INTEGER NOT NULL,
+  details TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_activity_user ON activity_log (user_id, created_at);
