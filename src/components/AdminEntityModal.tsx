@@ -190,6 +190,7 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
           brand: target.data?.brand || "",
           description: target.data?.description || "",
           categoryId: target.data?.categoryId || categories[0]?.id || "cat-1",
+          subcategoryId: target.data?.subcategoryId || "",
           supplierId: target.data?.supplierId || suppliers[0]?.id || "supp-101",
           price: target.data?.price ?? 99,
           mrp: target.data?.mrp ?? 120,
@@ -593,6 +594,19 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={labelClass}>Subcategory</label>
+                  <select
+                    value={form.subcategoryId || ""}
+                    onChange={(e) => setForm({ ...form, subcategoryId: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="">None</option>
+                    {categories.find((c) => c.id === form.categoryId)?.subcategories.map((x) => (
+                      <option key={x} value={x}>{x}</option>
                     ))}
                   </select>
                 </div>

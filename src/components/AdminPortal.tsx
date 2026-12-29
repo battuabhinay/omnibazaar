@@ -80,6 +80,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [govDob, setGovDob] = useState("");
+  const [catFilter, setCatFilter] = useState("");
+  const [lowOnly, setLowOnly] = useState(false);
   const [govChecking, setGovChecking] = useState(false);
 
   const {
@@ -152,6 +154,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             brand: form.brand,
             description: form.description,
             categoryId: form.categoryId,
+            subcategoryId: form.subcategoryId || "",
             supplierId: form.supplierId,
             price: Number(form.price),
             mrp: Number(form.mrp),
@@ -700,6 +703,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <span>Add Product</span>
                 </button>
               </div>
+              <div className="px-5 py-3 border-b border-[#E4E7EC] flex flex-wrap items-center gap-4 text-xs">
+                <select aria-label="Filter by category" value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className="border border-[#E4E7EC] rounded-lg px-2 py-1.5">
+                  <option value="">All categories</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} />
+                  Low stock (5 or fewer)
+                </label>
+                <span className="text-[#667085]">Change a price or stock number, then press Enter.</span>
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
@@ -715,6 +731,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </thead>
                   <tbody className="divide-y divide-[#EEF0F4]">
                     {products
+                      .filter((p) => (!catFilter || p.categoryId === catFilter) && (!lowOnly || p.availableStock <= 5))
                       .filter(
                         (p) =>
                           !q ||
@@ -743,10 +760,34 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           <td className="px-4 py-3 text-[#475467]">{getCategoryName(p.categoryId)}</td>
                           <td className="px-4 py-3 text-[#475467]">{getSupplierName(p.supplierId)}</td>
                           <td className="px-4 py-3 text-right font-mono tabular-nums">
-                            <span className="font-bold text-[#111A2E]">₹{p.price}</span>
+                            ₹<input
+                              key={p.price}
+                              type="number"
+                              min={1}
+                              aria-label={`Price of ${p.name}`}
+                              defaultValue={p.price}
+                              onKeyDown={(e) => {
+                                const v = Number(e.currentTarget.value);
+                                if (e.key === "Enter" && v > 0) runProtected(() => api.saveAdminProduct({ ...p, price: v, mrp: Math.max(v, p.mrp) }), "Price updated.");
+                              }}
+                              className="w-16 border border-[#E4E7EC] rounded px-1.5 py-1 text-right font-bold"
+                            />
                             <span className="text-[#667085] ml-1 line-through">₹{p.mrp}</span>
                           </td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums">{p.availableStock}</td>
+                          <td className="px-4 py-3 text-right font-mono tabular-nums">
+                            <input
+                              key={p.availableStock}
+                              type="number"
+                              min={0}
+                              aria-label={`Stock of ${p.name}`}
+                              defaultValue={p.availableStock}
+                              onKeyDown={(e) => {
+                                const raw = e.currentTarget.value;
+                                if (e.key === "Enter" && raw !== "" && Number(raw) >= 0) runProtected(() => api.saveAdminProduct({ ...p, availableStock: Number(raw) }), "Stock updated.");
+                              }}
+                              className="w-16 border border-[#E4E7EC] rounded px-1.5 py-1 text-right"
+                            />
+                          </td>
                           <td className="px-4 py-3">
                             <span className={p.isActive ? "text-[#14284B] font-medium" : "text-rose-700 font-medium"}>
                               {p.isActive ? "Active" : "Inactive"}
