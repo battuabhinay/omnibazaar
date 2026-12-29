@@ -107,7 +107,7 @@ const ProductThumb: React.FC<{ src?: string; alt: string }> = ({ src, alt }) => 
   const [err, setErr] = useState(false);
   if (!src || err) {
     return (
-      <div className="w-10 h-10 rounded-lg bg-[#F5F1E9] border border-[#E7E0D3] flex items-center justify-center text-[#0B3B2E] shrink-0">
+      <div className="w-10 h-10 rounded-lg bg-[#F2F4F7] border border-[#E4E7EC] flex items-center justify-center text-[#14284B] shrink-0">
         <Package className="w-4 h-4 opacity-70" />
       </div>
     );
@@ -118,7 +118,7 @@ const ProductThumb: React.FC<{ src?: string; alt: string }> = ({ src, alt }) => 
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setErr(true)}
-      className="w-10 h-10 rounded-lg object-cover bg-[#F5F1E9] border border-[#E7E0D3] shrink-0 hover-touch-motion"
+      className="w-10 h-10 rounded-lg object-cover bg-[#F2F4F7] border border-[#E4E7EC] shrink-0 hover-touch-motion"
     />
   );
 };
@@ -576,13 +576,13 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 animate-fade-up">
       {/* My Shops Switcher Bar — Add or Remove by Shop Name */}
-      <div className="p-4 rounded-2xl bg-white border border-[#E7E0D3] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-white border border-[#E4E7EC] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex items-center gap-3 overflow-x-auto pb-1 lg:pb-0 scrollbar-none min-w-0">
-          <div className="shrink-0 pr-1 border-r border-[#EFEAE0]">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#7A7369] block">
+          <div className="shrink-0 pr-1 border-r border-[#EEF0F4]">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#667085] block">
               My Shops ({ownedShops.length})
             </span>
-            <span className="text-xs font-medium text-[#171513]">Select shop</span>
+            <span className="text-xs font-medium text-[#111A2E]">Select shop</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -595,13 +595,13 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   onClick={() => onSelectShop(shop.id)}
                   className={`px-3.5 py-2 rounded-xl border text-left transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-2 ${
                     isSelected
-                      ? "bg-[#0B3B2E] text-[#FAF7F2] border-[#0B3B2E] shadow-xs"
-                      : "bg-[#FAF7F2] text-[#171513] border-[#E7E0D3] hover:border-[#B5893A]"
+                      ? "bg-[#14284B] text-[#F6F7F9] border-[#14284B] shadow-xs"
+                      : "bg-[#F6F7F9] text-[#111A2E] border-[#E4E7EC] hover:border-[#D4560F]"
                   }`}
                 >
                   <Store
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      isSelected ? "text-[#D4AF6A]" : "text-[#0B3B2E]"
+                      isSelected ? "text-[#FF8A3D]" : "text-[#14284B]"
                     }`}
                   />
                   <div>
@@ -610,7 +610,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                     </span>
                     <span
                       className={`text-[10px] ${
-                        isSelected ? "text-[#E8CF96]" : "text-[#7A7369]"
+                        isSelected ? "text-[#FFC59A]" : "text-[#667085]"
                       }`}
                     >
                       {shop.isOpen ? "Online" : "Offline"}
@@ -630,7 +630,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               setNewShopName("");
               setAddShopModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-lg bg-[#D4AF6A] hover:bg-[#C39B53] active:scale-95 text-[#171513] text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
+            className="px-3.5 py-2 rounded-lg bg-[#FF8A3D] hover:bg-[#C39B53] active:scale-95 text-[#111A2E] text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Add Shop</span>
@@ -640,7 +640,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
             <button
               type="button"
               onClick={() => openRemoveShopByName("")}
-              className="px-3.5 py-2 rounded-lg bg-[#FAF7F2] hover:bg-rose-50 active:scale-95 text-rose-700 border border-[#E7E0D3] hover:border-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
+              className="px-3.5 py-2 rounded-lg bg-[#F6F7F9] hover:bg-rose-50 active:scale-95 text-rose-700 border border-[#E4E7EC] hover:border-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-all"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Remove Shop</span>
@@ -650,17 +650,17 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
       </div>
 
       {/* Active Store Header */}
-      <div className="p-5 rounded-2xl bg-white border border-[#E7E0D3] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-5 rounded-2xl bg-white border border-[#E4E7EC] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-xl bg-[#FAF7F2] border border-[#E7E0D3] text-[#0B3B2E] flex items-center justify-center shrink-0">
-            <Store className="w-6 h-6 text-[#0B3B2E]" />
+          <div className="w-12 h-12 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] text-[#14284B] flex items-center justify-center shrink-0">
+            <Store className="w-6 h-6 text-[#14284B]" />
           </div>
           <div className="min-w-0">
-            <h1 className="font-serif text-2xl font-semibold text-[#171513] truncate leading-tight">
+            <h1 className="font-serif text-2xl font-semibold text-[#111A2E] truncate leading-tight">
               {supplier.shopName}
             </h1>
-            <p className="text-xs text-[#7A7369] mt-1">
-              Owner: <span className="text-[#171513] font-medium">{supplier.ownerName}</span> · {supplier.city} · {supplier.deliveryRadiusKm} km radius
+            <p className="text-xs text-[#667085] mt-1">
+              Owner: <span className="text-[#111A2E] font-medium">{supplier.ownerName}</span> · {supplier.city} · {supplier.deliveryRadiusKm} km radius
             </p>
           </div>
         </div>
@@ -672,9 +672,9 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               setActiveTab("catalog");
               openNewProductModal();
             }}
-            className="px-4 py-2.5 rounded-lg bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
+            className="px-4 py-2.5 rounded-lg bg-[#14284B] hover:bg-[#213B6B] active:scale-95 text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
           >
-            <Plus className="w-4 h-4 text-[#D4AF6A]" />
+            <Plus className="w-4 h-4 text-[#FF8A3D]" />
             <span>Add Product</span>
           </button>
 
@@ -683,8 +683,8 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
             onClick={() => onToggleStoreStatus(!supplier.isOpen)}
             className={`px-3.5 py-2.5 rounded-lg border flex items-center gap-2 text-xs font-semibold transition-all active:scale-95 cursor-pointer ${
               supplier.isOpen
-                ? "bg-[#FAF7F2] text-[#0B3B2E] border-[#0B3B2E]/30 hover:bg-[#EFEAE0]"
-                : "bg-[#F3EDE2] text-[#544F48] border-[#E7E0D3] hover:bg-[#E7E0D3]"
+                ? "bg-[#F6F7F9] text-[#14284B] border-[#14284B]/30 hover:bg-[#EEF0F4]"
+                : "bg-[#EEF1F5] text-[#475467] border-[#E4E7EC] hover:bg-[#E4E7EC]"
             }`}
           >
             <Power className="w-3.5 h-3.5" />
@@ -695,58 +695,58 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
 
       {/* Live Daily & Monthly Revenue Snapshot */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 rounded-xl bg-white border border-[#E7E0D3]">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#7A7369] block">
+        <div className="p-4 rounded-xl bg-white border border-[#E4E7EC]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-[#667085] block">
             Today
           </span>
-          <span className="text-xl sm:text-2xl font-bold text-[#171513] font-mono tabular-nums block mt-1">
+          <span className="text-xl sm:text-2xl font-bold text-[#111A2E] font-mono tabular-nums block mt-1">
             ₹{activeShopStats.todayRev}
           </span>
-          <span className="text-[11px] text-[#0B3B2E] font-medium mt-0.5 block tabular-nums">
+          <span className="text-[11px] text-[#14284B] font-medium mt-0.5 block tabular-nums">
             {activeShopStats.todayOrders} {activeShopStats.todayOrders === 1 ? "order" : "orders"} today
           </span>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#0B3B2E] text-[#FAF7F2] border border-[#0B3B2E]">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#E8CF96] block">
+        <div className="p-4 rounded-xl bg-[#14284B] text-[#F6F7F9] border border-[#14284B]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-[#FFC59A] block">
             This Month
           </span>
           <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums block mt-1">
             ₹{activeShopStats.monthRev}
           </span>
-          <span className="text-[11px] text-[#E5DFD3] mt-0.5 block tabular-nums">
+          <span className="text-[11px] text-[#DDE1E8] mt-0.5 block tabular-nums">
             {activeShopStats.monthOrders} {activeShopStats.monthOrders === 1 ? "order" : "orders"} this month
           </span>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-[#E7E0D3]">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#7A7369] block">
+        <div className="p-4 rounded-xl bg-white border border-[#E4E7EC]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-[#667085] block">
             New / Active
           </span>
-          <span className="text-xl sm:text-2xl font-bold text-[#171513] font-mono tabular-nums block mt-1">
+          <span className="text-xl sm:text-2xl font-bold text-[#111A2E] font-mono tabular-nums block mt-1">
             {newOrders.length} / {activeTrackingOrders.length}
           </span>
-          <span className="text-[11px] text-[#7A7369] mt-0.5 block tabular-nums">
+          <span className="text-[11px] text-[#667085] mt-0.5 block tabular-nums">
             {completedOrders.length} completed total
           </span>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-[#E7E0D3]">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-[#7A7369] block">
+        <div className="p-4 rounded-xl bg-white border border-[#E4E7EC]">
+          <span className="text-[11px] font-medium uppercase tracking-wider text-[#667085] block">
             Listed Products
           </span>
-          <span className="text-xl sm:text-2xl font-bold text-[#171513] font-mono tabular-nums block mt-1">
+          <span className="text-xl sm:text-2xl font-bold text-[#111A2E] font-mono tabular-nums block mt-1">
             {products.filter((p) => p.isActive).length}
-            <span className="text-sm font-normal text-[#7A7369]"> / {products.length}</span>
+            <span className="text-sm font-normal text-[#667085]"> / {products.length}</span>
           </span>
-          <span className="text-[11px] text-[#7A7369] mt-0.5 block">
+          <span className="text-[11px] text-[#667085] mt-0.5 block">
             Active in storefront
           </span>
         </div>
       </div>
 
       {/* Portal Tabs */}
-      <div className="flex border-b border-[#E7E0D3] gap-1.5 overflow-x-auto scrollbar-none pb-px text-xs font-semibold">
+      <div className="flex border-b border-[#E4E7EC] gap-1.5 overflow-x-auto scrollbar-none pb-px text-xs font-semibold">
         {[
           { id: "orders" as const, label: "Orders & Tracking", icon: Truck, badge: newOrders.length },
           {
@@ -769,21 +769,21 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               onClick={() => setActiveTab(tab.id)}
               className={`px-3.5 py-2.5 border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 ${
                 active
-                  ? "border-[#B5893A] text-[#0B3B2E]"
-                  : "border-transparent text-[#7A7369] hover:text-[#171513]"
+                  ? "border-[#D4560F] text-[#14284B]"
+                  : "border-transparent text-[#667085] hover:text-[#111A2E]"
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${active ? "text-[#0B3B2E]" : "text-[#9C9488]"}`} />
+              <Icon className={`w-3.5 h-3.5 ${active ? "text-[#14284B]" : "text-[#98A2B3]"}`} />
               <span>{tab.label}</span>
               {typeof tab.badge === "number" && tab.badge > 0 && (
                 <span
                   key={`${tab.id}-${tab.badge}`}
                   className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold font-mono tabular-nums animate-pop ${
                     tab.id === "orders" && active
-                      ? "bg-[#0B3B2E] text-[#D4AF6A]"
+                      ? "bg-[#14284B] text-[#FF8A3D]"
                       : tab.id === "orders"
                       ? "bg-rose-600 text-white"
-                      : "bg-[#EFEAE0] text-[#0B3B2E]"
+                      : "bg-[#EEF0F4] text-[#14284B]"
                   }`}
                 >
                   {tab.badge}
@@ -798,7 +798,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
       {activeTab === "orders" && (
         <div className="space-y-4 animate-fade-up">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center p-1 bg-[#EFEAE0] rounded-xl border border-[#E7E0D3]">
+            <div className="inline-flex items-center p-1 bg-[#EEF0F4] rounded-xl border border-[#E4E7EC]">
               {[
                 { id: "all" as const, label: `All (${orders.length})` },
                 { id: "new" as const, label: `New (${newOrders.length})` },
@@ -811,8 +811,8 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   onClick={() => setOrdersFilter(f.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                     ordersFilter === f.id
-                      ? "bg-white text-[#0B3B2E] shadow-2xs"
-                      : "text-[#544F48] hover:text-[#171513]"
+                      ? "bg-white text-[#14284B] shadow-2xs"
+                      : "text-[#475467] hover:text-[#111A2E]"
                   }`}
                 >
                   {f.label}
@@ -822,10 +822,10 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
           </div>
 
           {filteredOrdersList.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-2xl border border-[#E7E0D3] space-y-2">
-              <Truck className="w-9 h-9 text-[#C8C0B4] mx-auto" />
-              <h3 className="font-serif text-lg font-semibold text-[#171513]">No orders in this view</h3>
-              <p className="text-xs text-[#7A7369]">
+            <div className="p-12 text-center bg-white rounded-2xl border border-[#E4E7EC] space-y-2">
+              <Truck className="w-9 h-9 text-[#C3C9D4] mx-auto" />
+              <h3 className="font-serif text-lg font-semibold text-[#111A2E]">No orders in this view</h3>
+              <p className="text-xs text-[#667085]">
                 New customer checkouts for {supplier.shopName} will appear here automatically.
               </p>
             </div>
@@ -842,30 +842,30 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                     key={ord.id}
                     className={`p-5 rounded-2xl border bg-white space-y-4 transition-colors ${
                       isNew
-                        ? "border-[#B5893A] bg-[#FAF7F2]/40"
-                        : "border-[#E7E0D3] hover:border-[#B5893A]/60"
+                        ? "border-[#D4560F] bg-[#F6F7F9]/40"
+                        : "border-[#E4E7EC] hover:border-[#D4560F]/60"
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#EFEAE0] pb-3.5">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#EEF0F4] pb-3.5">
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-mono font-bold text-sm text-[#171513]">
+                          <span className="font-mono font-bold text-sm text-[#111A2E]">
                             #{ord.orderNumber}
                           </span>
-                          <span aria-hidden="true" className="text-[#C8C0B4]">·</span>
+                          <span aria-hidden="true" className="text-[#C3C9D4]">·</span>
                           <span
                             className={`font-semibold ${
                               isDelivered
-                                ? "text-[#0B3B2E]"
+                                ? "text-[#14284B]"
                                 : isCancelled
                                 ? "text-rose-700"
-                                : "text-[#B5893A]"
+                                : "text-[#D4560F]"
                             }`}
                           >
                             {ord.status}
                           </span>
-                          <span aria-hidden="true" className="text-[#C8C0B4]">·</span>
-                          <span className="text-[#7A7369] tabular-nums">
+                          <span aria-hidden="true" className="text-[#C3C9D4]">·</span>
+                          <span className="text-[#667085] tabular-nums">
                             {new Date(ord.createdAt).toLocaleDateString("en-IN", {
                               day: "numeric",
                               month: "short",
@@ -876,17 +876,17 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             })}
                           </span>
                         </div>
-                        <p className="text-xs text-[#544F48]">
-                          <strong className="text-[#171513] font-semibold">{ord.customerName}</strong> ·{" "}
+                        <p className="text-xs text-[#475467]">
+                          <strong className="text-[#111A2E] font-semibold">{ord.customerName}</strong> ·{" "}
                           {ord.customerPhone} · {ord.deliveryAddress.addressLine1}
                         </p>
                         {ord.items && ord.items.length > 0 && (
-                          <p className="text-[11px] text-[#7A7369]">
+                          <p className="text-[11px] text-[#667085]">
                             {ord.items.map((i) => `${i.quantity}× ${i.productName}`).join(", ")}
                           </p>
                         )}
                         {ord.deliveryPartnerName && (
-                          <p className="text-[11px] text-[#0B3B2E] font-medium">
+                          <p className="text-[11px] text-[#14284B] font-medium">
                             Rider: {ord.deliveryPartnerName}
                             {ord.deliveryPartnerVehicle ? ` · ${ord.deliveryPartnerVehicle}` : ""}
                           </p>
@@ -894,10 +894,10 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       </div>
 
                       <div className="text-left sm:text-right shrink-0">
-                        <span className="font-mono font-bold text-base text-[#171513] tabular-nums block">
+                        <span className="font-mono font-bold text-base text-[#111A2E] tabular-nums block">
                           ₹{ord.subtotal}
                         </span>
-                        <span className="text-[11px] text-[#7A7369]">
+                        <span className="text-[11px] text-[#667085]">
                           Prepaid · Total ₹{ord.totalAmount}
                         </span>
                       </div>
@@ -913,16 +913,16 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             <div key={step.label} className="space-y-1">
                               <div
                                 className={`h-1.5 rounded-full transition-colors ${
-                                  done ? "bg-[#0B3B2E]" : "bg-[#EFEAE0]"
+                                  done ? "bg-[#14284B]" : "bg-[#EEF0F4]"
                                 }`}
                               />
                               <span
                                 className={`text-[10px] block truncate ${
                                   current
-                                    ? "font-bold text-[#0B3B2E]"
+                                    ? "font-bold text-[#14284B]"
                                     : done
-                                    ? "font-medium text-[#544F48]"
-                                    : "text-[#9C9488]"
+                                    ? "font-medium text-[#475467]"
+                                    : "text-[#98A2B3]"
                                 }`}
                               >
                                 {step.label}
@@ -941,9 +941,9 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             <button
                               type="button"
                               onClick={() => onOrderAction(ord.id, "accept")}
-                              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 text-[#FAF7F2] flex items-center gap-1.5 cursor-pointer transition-all"
+                              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#14284B] hover:bg-[#213B6B] active:scale-95 text-[#F6F7F9] flex items-center gap-1.5 cursor-pointer transition-all"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#FF8A3D]" />
                               <span>Accept Order</span>
                             </button>
                             <button
@@ -965,7 +965,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                           <button
                             type="button"
                             onClick={() => onOrderAction(ord.id, "prepare")}
-                            className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#D4AF6A] hover:bg-[#C39B53] active:scale-95 text-[#171513] cursor-pointer transition-all"
+                            className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#FF8A3D] hover:bg-[#C39B53] active:scale-95 text-[#111A2E] cursor-pointer transition-all"
                           >
                             Start Preparing
                           </button>
@@ -975,21 +975,21 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                           <button
                             type="button"
                             onClick={() => onOrderAction(ord.id, "pack")}
-                            className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 text-[#FAF7F2] cursor-pointer transition-all"
+                            className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#14284B] hover:bg-[#213B6B] active:scale-95 text-[#F6F7F9] cursor-pointer transition-all"
                           >
                             Mark as Packed
                           </button>
                         )}
 
                         {ord.status === "Packed" && (
-                          <span className="text-xs font-medium text-[#0B3B2E] flex items-center gap-1.5">
+                          <span className="text-xs font-medium text-[#14284B] flex items-center gap-1.5">
                             <Clock className="w-3.5 h-3.5" />
                             Ready for rider pickup
                           </span>
                         )}
 
                         {isDelivered && (
-                          <span className="text-xs font-semibold text-[#0B3B2E] flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-[#14284B] flex items-center gap-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Completed & revenue credited
                           </span>
@@ -1027,15 +1027,15 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
         <div className="space-y-4 animate-fade-up">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-xl font-semibold text-[#171513]">
+              <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
                 Order Notifications
               </h2>
-              <p className="text-xs text-[#7A7369]">
+              <p className="text-xs text-[#667085]">
                 Classified by New Orders awaiting confirmation and Completed Orders delivered
               </p>
             </div>
 
-            <div className="inline-flex items-center p-1 bg-[#EFEAE0] rounded-xl border border-[#E7E0D3] self-start">
+            <div className="inline-flex items-center p-1 bg-[#EEF0F4] rounded-xl border border-[#E4E7EC] self-start">
               {[
                 {
                   id: "all" as const,
@@ -1050,8 +1050,8 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   onClick={() => setNotifFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                     notifFilter === tab.id
-                      ? "bg-white text-[#0B3B2E] shadow-2xs"
-                      : "text-[#544F48] hover:text-[#171513]"
+                      ? "bg-white text-[#14284B] shadow-2xs"
+                      : "text-[#475467] hover:text-[#111A2E]"
                   }`}
                 >
                   {tab.label}
@@ -1061,12 +1061,12 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
           </div>
 
           {notificationsList.length === 0 ? (
-            <div className="p-12 text-center bg-white rounded-2xl border border-[#E7E0D3] space-y-2">
-              <Bell className="w-9 h-9 text-[#C8C0B4] mx-auto" />
-              <h3 className="font-serif text-lg font-semibold text-[#171513]">
+            <div className="p-12 text-center bg-white rounded-2xl border border-[#E4E7EC] space-y-2">
+              <Bell className="w-9 h-9 text-[#C3C9D4] mx-auto" />
+              <h3 className="font-serif text-lg font-semibold text-[#111A2E]">
                 No notifications here yet
               </h3>
-              <p className="text-xs text-[#7A7369]">
+              <p className="text-xs text-[#667085]">
                 New order alerts and completed order receipts will appear here as they happen.
               </p>
             </div>
@@ -1077,16 +1077,16 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   key={n.id}
                   className={`p-4 rounded-xl border bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                     n.type === "new"
-                      ? "border-[#B5893A]/70 bg-[#FAF7F2]/50"
-                      : "border-[#E7E0D3]"
+                      ? "border-[#D4560F]/70 bg-[#F6F7F9]/50"
+                      : "border-[#E4E7EC]"
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
                     <div
                       className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                         n.type === "new"
-                          ? "bg-[#D4AF6A]/25 text-[#8B651D]"
-                          : "bg-[#0B3B2E]/10 text-[#0B3B2E]"
+                          ? "bg-[#FF8A3D]/25 text-[#8B651D]"
+                          : "bg-[#14284B]/10 text-[#14284B]"
                       }`}
                     >
                       {n.type === "new" ? (
@@ -1099,13 +1099,13 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span
                           className={`text-[10px] font-bold uppercase tracking-wider ${
-                            n.type === "new" ? "text-[#9A6F1D]" : "text-[#0B3B2E]"
+                            n.type === "new" ? "text-[#9A6F1D]" : "text-[#14284B]"
                           }`}
                         >
                           {n.type === "new" ? "New Order" : "Completed Order"}
                         </span>
-                        <span aria-hidden="true" className="text-[#C8C0B4]">·</span>
-                        <span className="text-[11px] text-[#7A7369] tabular-nums">
+                        <span aria-hidden="true" className="text-[#C3C9D4]">·</span>
+                        <span className="text-[11px] text-[#667085] tabular-nums">
                           {new Date(n.timestamp).toLocaleDateString("en-IN", {
                             day: "numeric",
                             month: "short",
@@ -1117,10 +1117,10 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                           })}
                         </span>
                       </div>
-                      <p className="text-sm font-semibold text-[#171513] mt-0.5 truncate">
+                      <p className="text-sm font-semibold text-[#111A2E] mt-0.5 truncate">
                         {n.title}
                       </p>
-                      <p className="text-xs text-[#544F48] truncate">{n.subtitle}</p>
+                      <p className="text-xs text-[#475467] truncate">{n.subtitle}</p>
                     </div>
                   </div>
 
@@ -1130,7 +1130,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                         <button
                           type="button"
                           onClick={() => onOrderAction(n.order.id, "accept")}
-                          className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 text-[#FAF7F2] cursor-pointer transition-all"
+                          className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#14284B] hover:bg-[#213B6B] active:scale-95 text-[#F6F7F9] cursor-pointer transition-all"
                         >
                           Accept Order
                         </button>
@@ -1140,7 +1140,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             setOrdersFilter("new");
                             setActiveTab("orders");
                           }}
-                          className="px-3 py-2 rounded-lg text-xs font-medium bg-[#FAF7F2] border border-[#E7E0D3] text-[#171513] hover:bg-[#EFEAE0] cursor-pointer"
+                          className="px-3 py-2 rounded-lg text-xs font-medium bg-[#F6F7F9] border border-[#E4E7EC] text-[#111A2E] hover:bg-[#EEF0F4] cursor-pointer"
                         >
                           Track
                         </button>
@@ -1149,7 +1149,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       <button
                         type="button"
                         onClick={() => setActiveTab("revenue")}
-                        className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#FAF7F2] border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#EFEAE0] cursor-pointer"
+                        className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#F6F7F9] border border-[#E4E7EC] text-[#14284B] hover:bg-[#EEF0F4] cursor-pointer"
                       >
                         View Revenue
                       </button>
@@ -1167,37 +1167,37 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
         <div className="space-y-4 animate-fade-up">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-xl font-semibold text-[#171513]">
+              <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
                 {supplier.shopName} Inventory
               </h2>
-              <p className="text-xs text-[#7A7369]">
+              <p className="text-xs text-[#667085]">
                 Add products, update prices, and adjust live stock counts
               </p>
             </div>
             <button
               type="button"
               onClick={openNewProductModal}
-              className="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 text-[#FAF7F2] flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-all"
+              className="px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#14284B] hover:bg-[#213B6B] active:scale-95 text-[#F6F7F9] flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-all"
             >
-              <Plus className="w-4 h-4 text-[#D4AF6A]" />
+              <Plus className="w-4 h-4 text-[#FF8A3D]" />
               <span>Add Product to {supplier.shopName}</span>
             </button>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E7E0D3] overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#E4E7EC] overflow-hidden">
             {products.length === 0 ? (
               <div className="p-12 text-center space-y-3">
-                <Package className="w-9 h-9 text-[#C8C0B4] mx-auto" />
-                <h3 className="font-serif text-lg font-semibold text-[#171513]">
+                <Package className="w-9 h-9 text-[#C3C9D4] mx-auto" />
+                <h3 className="font-serif text-lg font-semibold text-[#111A2E]">
                   No products in {supplier.shopName} yet
                 </h3>
-                <p className="text-xs text-[#7A7369] max-w-xs mx-auto">
+                <p className="text-xs text-[#667085] max-w-xs mx-auto">
                   Add your first product to make it immediately available for customers to buy.
                 </p>
                 <button
                   type="button"
                   onClick={openNewProductModal}
-                  className="px-5 py-2.5 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] text-xs font-semibold cursor-pointer"
+                  className="px-5 py-2.5 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold cursor-pointer"
                 >
                   Add First Product
                 </button>
@@ -1205,7 +1205,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] uppercase tracking-wider text-[10px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="p-3.5">Product</th>
                       <th className="p-3.5">Category</th>
@@ -1215,29 +1215,29 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       <th className="p-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {products.map((prod) => (
-                      <tr key={prod.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                      <tr key={prod.id} className="hover:bg-[#F6F7F9]/60 transition-colors">
                         <td className="p-3.5">
                           <div className="flex items-center gap-3">
                             <ProductThumb src={prod.imageUrls[0]} alt={prod.name} />
                             <div className="min-w-0">
-                              <span className="font-semibold text-[#171513] block truncate">
+                              <span className="font-semibold text-[#111A2E] block truncate">
                                 {prod.name}
                               </span>
-                              <span className="text-[11px] text-[#7A7369]">
+                              <span className="text-[11px] text-[#667085]">
                                 {prod.unit} · {prod.brand}
                               </span>
                             </div>
                           </div>
                         </td>
-                        <td className="p-3.5 text-[#544F48]">
+                        <td className="p-3.5 text-[#475467]">
                           {categories.find((c) => c.id === prod.categoryId)?.name || prod.categoryId}
                         </td>
                         <td className="p-3.5 font-mono tabular-nums">
-                          <span className="font-bold text-[#171513]">₹{prod.price}</span>
+                          <span className="font-bold text-[#111A2E]">₹{prod.price}</span>
                           {prod.mrp > prod.price && (
-                            <span className="text-[10px] text-[#9C9488] line-through ml-1.5">
+                            <span className="text-[10px] text-[#98A2B3] line-through ml-1.5">
                               ₹{prod.mrp}
                             </span>
                           )}
@@ -1250,7 +1250,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             onChange={(e) =>
                               onToggleStock(prod.id, prod.isActive, Number(e.target.value))
                             }
-                            className="w-16 px-2 py-1 rounded-md border border-[#E7E0D3] font-mono text-xs tabular-nums focus:outline-none focus:border-[#0B3B2E]"
+                            className="w-16 px-2 py-1 rounded-md border border-[#E4E7EC] font-mono text-xs tabular-nums focus:outline-none focus:border-[#14284B]"
                           />
                         </td>
                         <td className="p-3.5">
@@ -1261,8 +1261,8 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             }
                             className={`px-2.5 py-1 rounded-md text-[10px] font-semibold cursor-pointer transition-colors ${
                               prod.isActive && prod.availableStock > 0
-                                ? "bg-[#0B3B2E]/10 text-[#0B3B2E]"
-                                : "bg-[#EFEAE0] text-[#544F48]"
+                                ? "bg-[#14284B]/10 text-[#14284B]"
+                                : "bg-[#EEF0F4] text-[#475467]"
                             }`}
                           >
                             {prod.isActive && prod.availableStock > 0 ? "In Stock" : "Paused"}
@@ -1273,7 +1273,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             <button
                               type="button"
                               onClick={() => openEditProductModal(prod)}
-                              className="p-1.5 rounded-lg text-[#544F48] hover:text-[#0B3B2E] hover:bg-[#EFEAE0] cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#475467] hover:text-[#14284B] hover:bg-[#EEF0F4] cursor-pointer"
                               title="Edit Product"
                             >
                               <Edit className="w-3.5 h-3.5" />
@@ -1281,7 +1281,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             <button
                               type="button"
                               onClick={() => onDeleteProduct(prod.id)}
-                              className="p-1.5 rounded-lg text-[#544F48] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                              className="p-1.5 rounded-lg text-[#475467] hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
                               title="Delete Product"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1303,10 +1303,10 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
         <div className="space-y-4 animate-fade-up">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-xl font-semibold text-[#171513]">
+              <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
                 Manage Your Shops ({ownedShops.length})
               </h2>
-              <p className="text-xs text-[#7A7369]">
+              <p className="text-xs text-[#667085]">
                 Add a new shop or remove an existing one using just the shop name
               </p>
             </div>
@@ -1318,16 +1318,16 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   setNewShopName("");
                   setAddShopModalOpen(true);
                 }}
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 text-[#FAF7F2] flex items-center gap-1.5 cursor-pointer transition-all"
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#14284B] hover:bg-[#213B6B] active:scale-95 text-[#F6F7F9] flex items-center gap-1.5 cursor-pointer transition-all"
               >
-                <Plus className="w-4 h-4 text-[#D4AF6A]" />
+                <Plus className="w-4 h-4 text-[#FF8A3D]" />
                 <span>Add New Shop</span>
               </button>
               {ownedShops.length > 1 && (
                 <button
                   type="button"
                   onClick={() => openRemoveShopByName("")}
-                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-[#E7E0D3] hover:border-rose-200 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-rose-50 text-rose-700 border border-[#E4E7EC] hover:border-rose-200 cursor-pointer"
                 >
                   Remove by Name
                 </button>
@@ -1349,45 +1349,45 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   key={shop.id}
                   className={`rounded-2xl border bg-white overflow-hidden flex flex-col justify-between transition-all ${
                     isSelected
-                      ? "border-[#0B3B2E] ring-1 ring-[#0B3B2E]/20"
-                      : "border-[#E7E0D3] hover:border-[#B5893A]"
+                      ? "border-[#14284B] ring-1 ring-[#14284B]/20"
+                      : "border-[#E4E7EC] hover:border-[#D4560F]"
                   }`}
                 >
                   <div className="p-5 space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="font-serif text-lg font-semibold text-[#171513] truncate">
+                        <h3 className="font-serif text-lg font-semibold text-[#111A2E] truncate">
                           {shop.shopName}
                         </h3>
-                        <p className="text-xs text-[#7A7369] truncate">
+                        <p className="text-xs text-[#667085] truncate">
                           {shop.city} · {shop.isOpen ? "Open" : "Offline"}
                         </p>
                       </div>
                       {isSelected && (
-                        <span className="text-[10px] font-semibold text-[#0B3B2E] shrink-0">
+                        <span className="text-[10px] font-semibold text-[#14284B] shrink-0">
                           Active
                         </span>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#EFEAE0] text-center">
+                    <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[#EEF0F4] text-center">
                       <div>
-                        <span className="font-mono font-bold text-sm text-[#171513] tabular-nums block">
+                        <span className="font-mono font-bold text-sm text-[#111A2E] tabular-nums block">
                           {shopProdCount}
                         </span>
-                        <span className="text-[10px] text-[#7A7369]">Products</span>
+                        <span className="text-[10px] text-[#667085]">Products</span>
                       </div>
                       <div>
-                        <span className="font-mono font-bold text-sm text-[#171513] tabular-nums block">
+                        <span className="font-mono font-bold text-sm text-[#111A2E] tabular-nums block">
                           {shopOrders.length}
                         </span>
-                        <span className="text-[10px] text-[#7A7369]">Orders</span>
+                        <span className="text-[10px] text-[#667085]">Orders</span>
                       </div>
                       <div>
-                        <span className="font-mono font-bold text-sm text-[#0B3B2E] tabular-nums block">
+                        <span className="font-mono font-bold text-sm text-[#14284B] tabular-nums block">
                           ₹{shopRev}
                         </span>
-                        <span className="text-[10px] text-[#7A7369]">Revenue</span>
+                        <span className="text-[10px] text-[#667085]">Revenue</span>
                       </div>
                     </div>
                   </div>
@@ -1398,8 +1398,8 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       onClick={() => onSelectShop(shop.id)}
                       className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-[#0B3B2E] text-[#FAF7F2]"
-                          : "bg-[#FAF7F2] hover:bg-[#EFEAE0] text-[#171513] border border-[#E7E0D3]"
+                          ? "bg-[#14284B] text-[#F6F7F9]"
+                          : "bg-[#F6F7F9] hover:bg-[#EEF0F4] text-[#111A2E] border border-[#E4E7EC]"
                       }`}
                     >
                       {isSelected ? "Managing" : "Manage Shop"}
@@ -1427,23 +1427,23 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
         <div className="space-y-6 animate-fade-up">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="font-serif text-xl font-semibold text-[#171513]">
+              <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
                 Daily & Monthly Revenue Report
               </h2>
-              <p className="text-xs text-[#7A7369]">
+              <p className="text-xs text-[#667085]">
                 Orders received and revenue earned per day and per month
               </p>
             </div>
 
             {ownedShops.length > 1 && (
-              <div className="inline-flex items-center p-1 bg-[#EFEAE0] rounded-xl border border-[#E7E0D3] self-start">
+              <div className="inline-flex items-center p-1 bg-[#EEF0F4] rounded-xl border border-[#E4E7EC] self-start">
                 <button
                   type="button"
                   onClick={() => setRevenueScope("active")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                     revenueScope === "active"
-                      ? "bg-white text-[#0B3B2E] shadow-2xs"
-                      : "text-[#544F48]"
+                      ? "bg-white text-[#14284B] shadow-2xs"
+                      : "text-[#475467]"
                   }`}
                 >
                   {supplier.shopName}
@@ -1453,8 +1453,8 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   onClick={() => setRevenueScope("all")}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                     revenueScope === "all"
-                      ? "bg-white text-[#0B3B2E] shadow-2xs"
-                      : "text-[#544F48]"
+                      ? "bg-white text-[#14284B] shadow-2xs"
+                      : "text-[#475467]"
                   }`}
                 >
                   All Shops ({ownedShops.length})
@@ -1465,45 +1465,45 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
 
           {/* Summary KPI Row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-white border border-[#E7E0D3] space-y-1">
-              <div className="flex items-center justify-between text-xs text-[#7A7369]">
+            <div className="p-4 rounded-xl bg-white border border-[#E4E7EC] space-y-1">
+              <div className="flex items-center justify-between text-xs text-[#667085]">
                 <span>Today&apos;s Revenue</span>
-                <Calendar className="w-3.5 h-3.5 text-[#0B3B2E]" />
+                <Calendar className="w-3.5 h-3.5 text-[#14284B]" />
               </div>
-              <span className="text-2xl font-bold text-[#171513] font-mono tabular-nums block">
+              <span className="text-2xl font-bold text-[#111A2E] font-mono tabular-nums block">
                 ₹{analytics.todayRevenue}
               </span>
-              <span className="text-[11px] text-[#0B3B2E] font-medium block tabular-nums">
+              <span className="text-[11px] text-[#14284B] font-medium block tabular-nums">
                 {analytics.todayOrdersCount} orders · {analytics.todayCompletedCount} delivered
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#0B3B2E] text-[#FAF7F2] border border-[#0B3B2E] space-y-1">
-              <div className="flex items-center justify-between text-xs text-[#E8CF96]">
+            <div className="p-4 rounded-xl bg-[#14284B] text-[#F6F7F9] border border-[#14284B] space-y-1">
+              <div className="flex items-center justify-between text-xs text-[#FFC59A]">
                 <span>This Month&apos;s Revenue</span>
-                <TrendingUp className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                <TrendingUp className="w-3.5 h-3.5 text-[#FF8A3D]" />
               </div>
               <span className="text-2xl font-bold font-mono tabular-nums block">
                 ₹{analytics.monthRevenue}
               </span>
-              <span className="text-[11px] text-[#E5DFD3] block tabular-nums">
+              <span className="text-[11px] text-[#DDE1E8] block tabular-nums">
                 {analytics.monthOrdersCount} orders · {analytics.monthCompletedCount} delivered
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-[#E7E0D3] space-y-1">
-              <span className="text-xs text-[#7A7369] block">All-Time Completed Revenue</span>
-              <span className="text-2xl font-bold text-[#171513] font-mono tabular-nums block">
+            <div className="p-4 rounded-xl bg-white border border-[#E4E7EC] space-y-1">
+              <span className="text-xs text-[#667085] block">All-Time Completed Revenue</span>
+              <span className="text-2xl font-bold text-[#111A2E] font-mono tabular-nums block">
                 ₹{analytics.totalRevenue}
               </span>
-              <span className="text-[11px] text-[#7A7369] block tabular-nums">
+              <span className="text-[11px] text-[#667085] block tabular-nums">
                 {analytics.deliveredCount} completed orders
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E7E0D3] space-y-1">
-              <span className="text-xs text-[#7A7369] block">Estimated Net Payout</span>
-              <span className="text-2xl font-bold text-[#0B3B2E] font-mono tabular-nums block">
+            <div className="p-4 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] space-y-1">
+              <span className="text-xs text-[#667085] block">Estimated Net Payout</span>
+              <span className="text-2xl font-bold text-[#14284B] font-mono tabular-nums block">
                 ₹{Math.max(0, analytics.totalRevenue - totalPenaltiesAmount)}
               </span>
               <span className="text-[11px] text-rose-700 block tabular-nums">
@@ -1515,16 +1515,16 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
           {/* Daily & Monthly Breakdown Side by Side */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Per Day Breakdown */}
-            <div className="bg-white rounded-2xl border border-[#E7E0D3] overflow-hidden">
-              <div className="p-4 border-b border-[#EFEAE0] flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#171513]">
+            <div className="bg-white rounded-2xl border border-[#E4E7EC] overflow-hidden">
+              <div className="p-4 border-b border-[#EEF0F4] flex items-center justify-between">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111A2E]">
                   Orders & Revenue Per Day
                 </h3>
-                <span className="text-[11px] text-[#7A7369]">Recent days</span>
+                <span className="text-[11px] text-[#667085]">Recent days</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#EFEAE0] text-[#7A7369] uppercase tracking-wider text-[10px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#EEF0F4] text-[#667085] uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="p-3">Day</th>
                       <th className="p-3 text-right">Orders</th>
@@ -1532,29 +1532,29 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       <th className="p-3 text-right">Revenue</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {analytics.dailySeries.map((day) => {
                       const pct = Math.round((day.revenue / analytics.maxDailyRev) * 100);
                       return (
-                        <tr key={day.dayKey} className="hover:bg-[#FAF7F2]/60">
-                          <td className="p-3 font-medium text-[#171513]">
+                        <tr key={day.dayKey} className="hover:bg-[#F6F7F9]/60">
+                          <td className="p-3 font-medium text-[#111A2E]">
                             <div className="flex flex-col gap-1">
                               <span>{formatDayLabel(day.dayKey)}</span>
-                              <div className="w-24 h-1 rounded-full bg-[#EFEAE0] overflow-hidden">
+                              <div className="w-24 h-1 rounded-full bg-[#EEF0F4] overflow-hidden">
                                 <div
-                                  className="h-full bg-[#0B3B2E] rounded-full transition-all duration-300"
+                                  className="h-full bg-[#14284B] rounded-full transition-all duration-300"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
                             </div>
                           </td>
-                          <td className="p-3 text-right font-mono tabular-nums text-[#544F48]">
+                          <td className="p-3 text-right font-mono tabular-nums text-[#475467]">
                             {day.totalOrders}
                           </td>
-                          <td className="p-3 text-right font-mono tabular-nums text-[#544F48]">
+                          <td className="p-3 text-right font-mono tabular-nums text-[#475467]">
                             {day.completedOrders}
                           </td>
-                          <td className="p-3 text-right font-mono font-bold tabular-nums text-[#0B3B2E]">
+                          <td className="p-3 text-right font-mono font-bold tabular-nums text-[#14284B]">
                             ₹{day.revenue}
                           </td>
                         </tr>
@@ -1566,16 +1566,16 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
             </div>
 
             {/* Per Month Breakdown */}
-            <div className="bg-white rounded-2xl border border-[#E7E0D3] overflow-hidden">
-              <div className="p-4 border-b border-[#EFEAE0] flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#171513]">
+            <div className="bg-white rounded-2xl border border-[#E4E7EC] overflow-hidden">
+              <div className="p-4 border-b border-[#EEF0F4] flex items-center justify-between">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111A2E]">
                   Orders & Revenue Per Month
                 </h3>
-                <span className="text-[11px] text-[#7A7369]">Monthly summary</span>
+                <span className="text-[11px] text-[#667085]">Monthly summary</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#EFEAE0] text-[#7A7369] uppercase tracking-wider text-[10px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#EEF0F4] text-[#667085] uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="p-3">Month</th>
                       <th className="p-3 text-right">Orders</th>
@@ -1583,29 +1583,29 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       <th className="p-3 text-right">Revenue</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {analytics.monthlySeries.map((month) => {
                       const pct = Math.round((month.revenue / analytics.maxMonthlyRev) * 100);
                       return (
-                        <tr key={month.monthKey} className="hover:bg-[#FAF7F2]/60">
-                          <td className="p-3 font-medium text-[#171513]">
+                        <tr key={month.monthKey} className="hover:bg-[#F6F7F9]/60">
+                          <td className="p-3 font-medium text-[#111A2E]">
                             <div className="flex flex-col gap-1">
                               <span>{formatMonthLabel(month.monthKey)}</span>
-                              <div className="w-28 h-1 rounded-full bg-[#EFEAE0] overflow-hidden">
+                              <div className="w-28 h-1 rounded-full bg-[#EEF0F4] overflow-hidden">
                                 <div
-                                  className="h-full bg-[#B5893A] rounded-full transition-all duration-300"
+                                  className="h-full bg-[#D4560F] rounded-full transition-all duration-300"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
                             </div>
                           </td>
-                          <td className="p-3 text-right font-mono tabular-nums text-[#544F48]">
+                          <td className="p-3 text-right font-mono tabular-nums text-[#475467]">
                             {month.totalOrders}
                           </td>
-                          <td className="p-3 text-right font-mono tabular-nums text-[#544F48]">
+                          <td className="p-3 text-right font-mono tabular-nums text-[#475467]">
                             {month.completedOrders}
                           </td>
-                          <td className="p-3 text-right font-mono font-bold tabular-nums text-[#0B3B2E]">
+                          <td className="p-3 text-right font-mono font-bold tabular-nums text-[#14284B]">
                             ₹{month.revenue}
                           </td>
                         </tr>
@@ -1618,23 +1618,23 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
           </div>
 
           {/* Order-by-Order Statement */}
-          <div className="bg-white rounded-2xl border border-[#E7E0D3] overflow-hidden">
-            <div className="p-4 border-b border-[#EFEAE0] flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#171513]">
+          <div className="bg-white rounded-2xl border border-[#E4E7EC] overflow-hidden">
+            <div className="p-4 border-b border-[#EEF0F4] flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#111A2E]">
                 Completed Order Revenue Statement
               </h3>
-              <span className="text-[11px] text-[#7A7369]">
+              <span className="text-[11px] text-[#667085]">
                 100% of product subtotal goes to your shop
               </span>
             </div>
             {analyticsOrders.filter((o) => o.status === "Delivered").length === 0 ? (
-              <div className="p-8 text-center text-[#7A7369] text-xs">
+              <div className="p-8 text-center text-[#667085] text-xs">
                 No completed orders yet. Delivered order revenue will be listed here.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#EFEAE0] text-[#7A7369] uppercase tracking-wider text-[10px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#EEF0F4] text-[#667085] uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="p-3.5">Order #</th>
                       <th className="p-3.5">Date</th>
@@ -1643,28 +1643,28 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       <th className="p-3.5 text-right">Shop Revenue</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {analyticsOrders
                       .filter((o) => o.status === "Delivered")
                       .map((ord) => (
-                        <tr key={ord.id} className="hover:bg-[#FAF7F2]/60">
-                          <td className="p-3.5 font-mono font-bold text-[#171513]">
+                        <tr key={ord.id} className="hover:bg-[#F6F7F9]/60">
+                          <td className="p-3.5 font-mono font-bold text-[#111A2E]">
                             #{ord.orderNumber}
                           </td>
-                          <td className="p-3.5 text-[#7A7369] tabular-nums">
+                          <td className="p-3.5 text-[#667085] tabular-nums">
                             {new Date(ord.updatedAt || ord.createdAt).toLocaleDateString("en-IN", {
                               day: "numeric",
                               month: "short",
                               year: "numeric",
                             })}
                           </td>
-                          <td className="p-3.5 text-[#544F48]">{ord.customerName}</td>
-                          <td className="p-3.5 text-[#544F48]">
+                          <td className="p-3.5 text-[#475467]">{ord.customerName}</td>
+                          <td className="p-3.5 text-[#475467]">
                             {ord.items && ord.items.length > 0
                               ? ord.items.map((i) => `${i.quantity}× ${i.productName}`).join(", ")
                               : "Completed Basket"}
                           </td>
-                          <td className="p-3.5 text-right font-mono font-bold text-[#0B3B2E] tabular-nums">
+                          <td className="p-3.5 text-right font-mono font-bold text-[#14284B] tabular-nums">
                             ₹{ord.subtotal}
                           </td>
                         </tr>
@@ -1680,9 +1680,9 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
       {/* TAB 6: PENALTY LEDGER */}
       {activeTab === "penalties" && (
         <div className="space-y-4 animate-fade-up">
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E7E0D3] text-xs text-[#544F48] space-y-1">
-            <h3 className="font-semibold flex items-center gap-1.5 text-sm text-[#171513]">
-              <Scale className="w-4 h-4 text-[#B5893A]" />
+          <div className="p-4 rounded-2xl bg-[#F6F7F9] border border-[#E4E7EC] text-xs text-[#475467] space-y-1">
+            <h3 className="font-semibold flex items-center gap-1.5 text-sm text-[#111A2E]">
+              <Scale className="w-4 h-4 text-[#D4560F]" />
               Cancellation Penalty Policy (₹20 Deductions)
             </h3>
             <p className="leading-relaxed">
@@ -1690,9 +1690,9 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E7E0D3] overflow-hidden">
-            <div className="p-4 border-b border-[#EFEAE0] flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[#171513] uppercase tracking-wider">
+          <div className="bg-white rounded-2xl border border-[#E4E7EC] overflow-hidden">
+            <div className="p-4 border-b border-[#EEF0F4] flex items-center justify-between">
+              <h3 className="text-xs font-semibold text-[#111A2E] uppercase tracking-wider">
                 Penalty Ledger ({penalties.length})
               </h3>
               <span className="text-xs font-bold text-rose-700 font-mono tabular-nums">
@@ -1701,13 +1701,13 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
             </div>
 
             {penalties.length === 0 ? (
-              <div className="p-8 text-center text-[#7A7369] text-xs">
+              <div className="p-8 text-center text-[#667085] text-xs">
                 No cancellation penalties on record for {supplier.shopName}.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#EFEAE0] text-[#7A7369] uppercase tracking-wider text-[10px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#EEF0F4] text-[#667085] uppercase tracking-wider text-[10px]">
                     <tr>
                       <th className="p-3">Order Ref</th>
                       <th className="p-3">Date</th>
@@ -1717,20 +1717,20 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       <th className="p-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {penalties.map((pen) => (
-                      <tr key={pen.id} className="hover:bg-[#FAF7F2]/60">
-                        <td className="p-3 font-mono font-bold text-[#171513]">
+                      <tr key={pen.id} className="hover:bg-[#F6F7F9]/60">
+                        <td className="p-3 font-mono font-bold text-[#111A2E]">
                           #{pen.orderNumber}
                         </td>
-                        <td className="p-3 text-[#7A7369]">
+                        <td className="p-3 text-[#667085]">
                           {new Date(pen.createdAt).toLocaleDateString()}
                         </td>
-                        <td className="p-3 text-[#544F48] max-w-xs">{pen.reason}</td>
+                        <td className="p-3 text-[#475467] max-w-xs">{pen.reason}</td>
                         <td className="p-3 font-mono font-bold text-rose-700 tabular-nums">
                           ₹{pen.amount}
                         </td>
-                        <td className="p-3 capitalize font-medium text-[#544F48]">{pen.status}</td>
+                        <td className="p-3 capitalize font-medium text-[#475467]">{pen.status}</td>
                         <td className="p-3 text-right">
                           {pen.status === "applied" ? (
                             <button
@@ -1740,12 +1740,12 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                                 setDisputeReason("");
                                 setDisputeModalOpen(true);
                               }}
-                              className="px-2.5 py-1 rounded-md text-[11px] font-semibold text-[#0B3B2E] bg-[#FAF7F2] hover:bg-[#EFEAE0] border border-[#E7E0D3] cursor-pointer"
+                              className="px-2.5 py-1 rounded-md text-[11px] font-semibold text-[#14284B] bg-[#F6F7F9] hover:bg-[#EEF0F4] border border-[#E4E7EC] cursor-pointer"
                             >
                               Dispute
                             </button>
                           ) : (
-                            <span className="text-[11px] text-[#7A7369] italic">
+                            <span className="text-[11px] text-[#667085] italic">
                               {pen.status === "disputed" ? "Under review" : "Resolved"}
                             </span>
                           )}
@@ -1762,17 +1762,17 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
 
       {/* MODAL: ADD NEW SHOP (JUST SHOP NAME) */}
       {addShopModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121614]/70 backdrop-blur-xs animate-backdrop-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-[#E7E0D3] animate-modal-in">
-            <div className="p-4 sm:p-5 bg-[#0B3B2E] text-[#FAF7F2] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101B33]/70 backdrop-blur-xs animate-backdrop-in">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-[#E4E7EC] animate-modal-in">
+            <div className="p-4 sm:p-5 bg-[#14284B] text-[#F6F7F9] flex items-center justify-between">
               <div>
                 <h3 className="font-serif text-lg font-semibold leading-tight">Add New Shop</h3>
-                <p className="text-[11px] text-[#E8CF96]/90">Just enter your shop name</p>
+                <p className="text-[11px] text-[#FFC59A]/90">Just enter your shop name</p>
               </div>
               <button
                 type="button"
                 onClick={() => setAddShopModalOpen(false)}
-                className="text-[#FAF7F2]/70 hover:text-white p-1 rounded-lg cursor-pointer"
+                className="text-[#F6F7F9]/70 hover:text-white p-1 rounded-lg cursor-pointer"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -1787,7 +1787,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               )}
 
               <div>
-                <label className="block text-[#171513] font-semibold mb-1.5">Shop Name *</label>
+                <label className="block text-[#111A2E] font-semibold mb-1.5">Shop Name *</label>
                 <input
                   type="text"
                   required
@@ -1795,7 +1795,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   value={newShopName}
                   onChange={(e) => setNewShopName(e.target.value)}
                   placeholder="e.g. FreshBasket Jubilee Hills"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E7E0D3] bg-[#FAF7F2] focus:outline-none focus:border-[#0B3B2E]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] focus:outline-none focus:border-[#14284B]"
                 />
               </div>
 
@@ -1803,14 +1803,14 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => setAddShopModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-lg bg-[#FAF7F2] hover:bg-[#EFEAE0] text-[#544F48] font-medium border border-[#E7E0D3] cursor-pointer"
+                  className="flex-1 py-2.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF0F4] text-[#475467] font-medium border border-[#E4E7EC] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={shopSaving}
-                  className="flex-1 py-2.5 rounded-lg bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 text-[#FAF7F2] font-semibold cursor-pointer transition-all disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-lg bg-[#14284B] hover:bg-[#213B6B] active:scale-95 text-[#F6F7F9] font-semibold cursor-pointer transition-all disabled:opacity-60"
                 >
                   {shopSaving ? "Adding..." : "Add Shop"}
                 </button>
@@ -1822,8 +1822,8 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
 
       {/* MODAL: REMOVE SHOP (BY SHOP NAME) */}
       {removeShopModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121614]/70 backdrop-blur-xs animate-backdrop-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-[#E7E0D3] animate-modal-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101B33]/70 backdrop-blur-xs animate-backdrop-in">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-[#E4E7EC] animate-modal-in">
             <div className="p-4 sm:p-5 bg-rose-950 text-white flex items-center justify-between">
               <div>
                 <h3 className="font-serif text-lg font-semibold leading-tight">Remove Shop</h3>
@@ -1847,7 +1847,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               )}
 
               <div>
-                <label className="block text-[#171513] font-semibold mb-1.5">
+                <label className="block text-[#111A2E] font-semibold mb-1.5">
                   Shop Name to Remove *
                 </label>
                 <input
@@ -1858,7 +1858,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   value={removeTargetName}
                   onChange={(e) => setRemoveTargetName(e.target.value)}
                   placeholder="Type exact shop name"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E7E0D3] bg-[#FAF7F2] focus:outline-none focus:border-rose-600"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] focus:outline-none focus:border-rose-600"
                 />
                 <datalist id="owned-shop-names">
                   {ownedShops.map((s) => (
@@ -1876,7 +1876,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                     className={`px-2.5 py-1 rounded-md text-[11px] border cursor-pointer transition-colors ${
                       removeTargetName.toLowerCase() === s.shopName.toLowerCase()
                         ? "bg-rose-50 border-rose-300 text-rose-800 font-semibold"
-                        : "bg-[#FAF7F2] border-[#E7E0D3] text-[#544F48] hover:border-rose-300"
+                        : "bg-[#F6F7F9] border-[#E4E7EC] text-[#475467] hover:border-rose-300"
                     }`}
                   >
                     {s.shopName}
@@ -1888,7 +1888,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => setRemoveShopModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-lg bg-[#FAF7F2] hover:bg-[#EFEAE0] text-[#544F48] font-medium border border-[#E7E0D3] cursor-pointer"
+                  className="flex-1 py-2.5 rounded-lg bg-[#F6F7F9] hover:bg-[#EEF0F4] text-[#475467] font-medium border border-[#E4E7EC] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1907,16 +1907,16 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
 
       {/* MODAL: ADD / EDIT PRODUCT */}
       {productModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121614]/70 backdrop-blur-xs animate-backdrop-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#E7E0D3] max-h-[90vh] flex flex-col animate-modal-in">
-            <div className="p-4 sm:p-5 bg-[#0B3B2E] text-[#FAF7F2] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101B33]/70 backdrop-blur-xs animate-backdrop-in">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#E4E7EC] max-h-[90vh] flex flex-col animate-modal-in">
+            <div className="p-4 sm:p-5 bg-[#14284B] text-[#F6F7F9] flex items-center justify-between">
               <h3 className="font-serif text-lg font-semibold">
                 {editingProduct ? "Edit Product" : "Add New Product"}
               </h3>
               <button
                 type="button"
                 onClick={() => setProductModalOpen(false)}
-                className="text-[#FAF7F2]/70 hover:text-white p-1 rounded-lg cursor-pointer"
+                className="text-[#F6F7F9]/70 hover:text-white p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1924,24 +1924,24 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
 
             <form onSubmit={handleProductSubmit} className="p-5 overflow-y-auto space-y-3.5 text-xs">
               <div>
-                <label className="block text-[#171513] font-medium mb-1">Product Name *</label>
+                <label className="block text-[#111A2E] font-medium mb-1">Product Name *</label>
                 <input
                   type="text"
                   required
                   value={pName}
                   onChange={(e) => setPName(e.target.value)}
                   placeholder="e.g. Organic Alphonso Mangoes"
-                  className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] focus:outline-none focus:border-[#0B3B2E]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] focus:outline-none focus:border-[#14284B]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[#171513] font-medium mb-1">Shop *</label>
+                  <label className="block text-[#111A2E] font-medium mb-1">Shop *</label>
                   <select
                     value={pShopId}
                     onChange={(e) => setPShopId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] bg-white focus:outline-none focus:border-[#0B3B2E]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] bg-white focus:outline-none focus:border-[#14284B]"
                   >
                     {ownedShops.map((shop) => (
                       <option key={shop.id} value={shop.id}>
@@ -1951,11 +1951,11 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#171513] font-medium mb-1">Category *</label>
+                  <label className="block text-[#111A2E] font-medium mb-1">Category *</label>
                   <select
                     value={pCategory}
                     onChange={(e) => setPCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] bg-white focus:outline-none focus:border-[#0B3B2E]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] bg-white focus:outline-none focus:border-[#14284B]"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -1965,71 +1965,71 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#171513] font-medium mb-1">Brand</label>
+                  <label className="block text-[#111A2E] font-medium mb-1">Brand</label>
                   <input
                     type="text"
                     value={pBrand}
                     onChange={(e) => setPBrand(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] focus:outline-none focus:border-[#0B3B2E]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] focus:outline-none focus:border-[#14284B]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[#171513] font-medium mb-1">Price (₹) *</label>
+                  <label className="block text-[#111A2E] font-medium mb-1">Price (₹) *</label>
                   <input
                     type="number"
                     required
                     min="1"
                     value={pPrice}
                     onChange={(e) => setPPrice(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] font-mono tabular-nums focus:outline-none focus:border-[#0B3B2E]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] font-mono tabular-nums focus:outline-none focus:border-[#14284B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#171513] font-medium mb-1">MRP (₹) *</label>
+                  <label className="block text-[#111A2E] font-medium mb-1">MRP (₹) *</label>
                   <input
                     type="number"
                     required
                     min="1"
                     value={pMrp}
                     onChange={(e) => setPMrp(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] font-mono tabular-nums focus:outline-none focus:border-[#0B3B2E]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] font-mono tabular-nums focus:outline-none focus:border-[#14284B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#171513] font-medium mb-1">Stock *</label>
+                  <label className="block text-[#111A2E] font-medium mb-1">Stock *</label>
                   <input
                     type="number"
                     required
                     min="0"
                     value={pStock}
                     onChange={(e) => setPStock(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] font-mono tabular-nums focus:outline-none focus:border-[#0B3B2E]"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] font-mono tabular-nums focus:outline-none focus:border-[#14284B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[#171513] font-medium mb-1">Unit / Net Wt *</label>
+                <label className="block text-[#111A2E] font-medium mb-1">Unit / Net Wt *</label>
                 <input
                   type="text"
                   required
                   value={pUnit}
                   onChange={(e) => setPUnit(e.target.value)}
                   placeholder="e.g. 1 kg, 500 ml, 1 pack"
-                  className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] focus:outline-none focus:border-[#0B3B2E]"
+                  className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] focus:outline-none focus:border-[#14284B]"
                 />
               </div>
 
               <div>
-                <label className="block text-[#171513] font-medium mb-1">
+                <label className="block text-[#111A2E] font-medium mb-1">
                   Product Photos (Upload or paste URL)
                 </label>
                 <div className="space-y-2">
                   <div className="flex flex-wrap gap-2 items-center">
-                    <label className="px-3 py-2 rounded-lg border border-dashed border-[#0B3B2E]/40 bg-[#FAF7F2] hover:bg-[#EFEAE0] text-[#0B3B2E] font-semibold flex items-center gap-1.5 cursor-pointer">
+                    <label className="px-3 py-2 rounded-lg border border-dashed border-[#14284B]/40 bg-[#F6F7F9] hover:bg-[#EEF0F4] text-[#14284B] font-semibold flex items-center gap-1.5 cursor-pointer">
                       <ImagePlus className="w-4 h-4" />
                       <span>Upload Photo(s)</span>
                       <input
@@ -2046,12 +2046,12 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                         value={pImageUrlInput}
                         onChange={(e) => setPImageUrlInput(e.target.value)}
                         placeholder="Or paste https://... image URL"
-                        className="flex-1 px-2.5 py-2 rounded-lg border border-[#E7E0D3] focus:outline-none focus:border-[#0B3B2E]"
+                        className="flex-1 px-2.5 py-2 rounded-lg border border-[#E4E7EC] focus:outline-none focus:border-[#14284B]"
                       />
                       <button
                         type="button"
                         onClick={handleAddImageUrl}
-                        className="px-3 py-2 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] font-semibold cursor-pointer"
+                        className="px-3 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] font-semibold cursor-pointer"
                       >
                         Add
                       </button>
@@ -2063,7 +2063,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                       {pImages.map((imgUrl, idx) => (
                         <div
                           key={`${idx}-${imgUrl.slice(0, 24)}`}
-                          className="relative w-16 h-16 rounded-lg border border-[#E7E0D3] overflow-hidden bg-[#FAF7F2]"
+                          className="relative w-16 h-16 rounded-lg border border-[#E4E7EC] overflow-hidden bg-[#F6F7F9]"
                         >
                           <img
                             src={imgUrl}
@@ -2075,7 +2075,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                             onClick={() =>
                               setPImages((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#171513]/80 text-white flex items-center justify-center cursor-pointer"
+                            className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#111A2E]/80 text-white flex items-center justify-center cursor-pointer"
                             title="Remove image"
                           >
                             <X className="w-3 h-3" />
@@ -2088,13 +2088,13 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[#171513] font-medium mb-1">Description</label>
+                <label className="block text-[#111A2E] font-medium mb-1">Description</label>
                 <textarea
                   rows={3}
                   value={pDesc}
                   onChange={(e) => setPDesc(e.target.value)}
                   placeholder="Quality details, storage instructions, pack contents..."
-                  className="w-full p-2.5 rounded-lg border border-[#E7E0D3] focus:outline-none focus:border-[#0B3B2E]"
+                  className="w-full p-2.5 rounded-lg border border-[#E4E7EC] focus:outline-none focus:border-[#14284B]"
                 />
               </div>
 
@@ -2102,13 +2102,13 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => setProductModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-lg text-[#544F48] bg-[#FAF7F2] hover:bg-[#EFEAE0] border border-[#E7E0D3] font-medium cursor-pointer"
+                  className="flex-1 py-2.5 rounded-lg text-[#475467] bg-[#F6F7F9] hover:bg-[#EEF0F4] border border-[#E4E7EC] font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-lg text-[#FAF7F2] font-semibold bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 transition-all cursor-pointer"
+                  className="flex-1 py-2.5 rounded-lg text-[#F6F7F9] font-semibold bg-[#14284B] hover:bg-[#213B6B] active:scale-95 transition-all cursor-pointer"
                 >
                   Save Product
                 </button>
@@ -2120,13 +2120,13 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
 
       {/* MODAL: DISPUTE PENALTY */}
       {disputeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121614]/70 backdrop-blur-xs animate-backdrop-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 text-xs border border-[#E7E0D3] animate-modal-in">
-            <h3 className="font-serif text-lg font-semibold text-[#171513] flex items-center gap-2">
-              <Scale className="w-4 h-4 text-[#B5893A]" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101B33]/70 backdrop-blur-xs animate-backdrop-in">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4 text-xs border border-[#E4E7EC] animate-modal-in">
+            <h3 className="font-serif text-lg font-semibold text-[#111A2E] flex items-center gap-2">
+              <Scale className="w-4 h-4 text-[#D4560F]" />
               <span>Dispute ₹20 Penalty</span>
             </h3>
-            <p className="text-[#544F48] leading-relaxed">
+            <p className="text-[#475467] leading-relaxed">
               Explain why this cancellation occurred due to unforeseen circumstances.
             </p>
             <textarea
@@ -2135,13 +2135,13 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               value={disputeReason}
               onChange={(e) => setDisputeReason(e.target.value)}
               placeholder="e.g. Customer provided unreachable address..."
-              className="w-full p-3 rounded-lg border border-[#E7E0D3] focus:outline-none focus:border-[#0B3B2E]"
+              className="w-full p-3 rounded-lg border border-[#E4E7EC] focus:outline-none focus:border-[#14284B]"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setDisputeModalOpen(false)}
-                className="flex-1 py-2 rounded-lg bg-[#FAF7F2] text-[#544F48] border border-[#E7E0D3] cursor-pointer"
+                className="flex-1 py-2 rounded-lg bg-[#F6F7F9] text-[#475467] border border-[#E4E7EC] cursor-pointer"
               >
                 Cancel
               </button>
@@ -2153,7 +2153,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
                     setDisputeModalOpen(false);
                   }
                 }}
-                className="flex-1 py-2 rounded-lg bg-[#0B3B2E] hover:bg-[#145241] text-[#FAF7F2] font-semibold cursor-pointer"
+                className="flex-1 py-2 rounded-lg bg-[#14284B] hover:bg-[#213B6B] text-[#F6F7F9] font-semibold cursor-pointer"
               >
                 Submit Dispute
               </button>
@@ -2164,8 +2164,8 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
 
       {/* MODAL: REJECT / CANCEL ORDER */}
       {cancelModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121614]/70 backdrop-blur-xs animate-backdrop-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-3.5 text-xs border border-[#E7E0D3] animate-modal-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101B33]/70 backdrop-blur-xs animate-backdrop-in">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-3.5 text-xs border border-[#E4E7EC] animate-modal-in">
             <div className="flex items-center gap-2 text-rose-700 font-semibold text-sm">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <span>
@@ -2175,21 +2175,21 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               </span>
             </div>
 
-            <p className="text-[#544F48] leading-relaxed">
+            <p className="text-[#475467] leading-relaxed">
               {cancelActionType === "reject_before_accept"
                 ? "The customer receives a full refund and zero penalty applies to your shop."
                 : "Since this order was already accepted, cancelling now incurs a ₹20 deduction and refunds the customer."}
             </p>
 
             <div>
-              <label className="block text-[#171513] font-medium mb-1">Reason *</label>
+              <label className="block text-[#111A2E] font-medium mb-1">Reason *</label>
               <input
                 type="text"
                 required
                 value={cancelReasonText}
                 onChange={(e) => setCancelReasonText(e.target.value)}
                 placeholder="e.g. Out of fresh stock"
-                className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] focus:outline-none focus:border-rose-600"
+                className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] focus:outline-none focus:border-rose-600"
               />
             </div>
 
@@ -2197,7 +2197,7 @@ export const SupplierPortal: React.FC<SupplierPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setCancelModalOpen(false)}
-                className="flex-1 py-2 rounded-lg bg-[#FAF7F2] text-[#544F48] border border-[#E7E0D3] font-medium cursor-pointer"
+                className="flex-1 py-2 rounded-lg bg-[#F6F7F9] text-[#475467] border border-[#E4E7EC] font-medium cursor-pointer"
               >
                 Keep Order
               </button>

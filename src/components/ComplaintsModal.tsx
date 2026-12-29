@@ -51,36 +51,36 @@ export const ComplaintsModal: React.FC<ComplaintsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#121614]/70 backdrop-blur-xs animate-backdrop-in">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#E7E0D3] max-h-[90vh] flex flex-col animate-modal-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101B33]/70 backdrop-blur-xs animate-backdrop-in">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#E4E7EC] max-h-[90vh] flex flex-col animate-modal-in">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-[#145241] flex items-center justify-between bg-[#0B3B2E] text-[#FAF7F2]">
+        <div className="p-4 sm:p-5 border-b border-[#213B6B] flex items-center justify-between bg-[#14284B] text-[#F6F7F9]">
           <div className="flex items-center gap-2.5">
-            <HelpCircle className="w-5 h-5 text-[#D4AF6A] shrink-0" />
+            <HelpCircle className="w-5 h-5 text-[#FF8A3D] shrink-0" />
             <div>
               <h2 className="font-serif text-lg font-semibold leading-tight">Customer Grievance & Support Desk</h2>
-              <p className="text-[11px] text-[#E8CF96]/90">Consumer Protection Redressal System</p>
+              <p className="text-[11px] text-[#FFC59A]/90">Consumer Protection Redressal System</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close support desk"
-            className="text-[#FAF7F2]/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+            className="text-[#F6F7F9]/70 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-[#E7E0D3] bg-[#FAF7F2] px-4 pt-2">
+        <div className="flex border-b border-[#E4E7EC] bg-[#F6F7F9] px-4 pt-2">
           <button
             type="button"
             onClick={() => setActiveTab("new")}
             className={`py-2 px-4 text-xs font-semibold border-b-2 cursor-pointer transition-colors ${
               activeTab === "new"
-                ? "border-[#B5893A] text-[#0B3B2E]"
-                : "border-transparent text-[#7A7369] hover:text-[#171513]"
+                ? "border-[#D4560F] text-[#14284B]"
+                : "border-transparent text-[#667085] hover:text-[#111A2E]"
             }`}
           >
             Raise New Grievance
@@ -90,13 +90,13 @@ export const ComplaintsModal: React.FC<ComplaintsModalProps> = ({
             onClick={() => setActiveTab("history")}
             className={`py-2 px-4 text-xs font-semibold border-b-2 cursor-pointer transition-colors flex items-center gap-1.5 ${
               activeTab === "history"
-                ? "border-[#B5893A] text-[#0B3B2E]"
-                : "border-transparent text-[#7A7369] hover:text-[#171513]"
+                ? "border-[#D4560F] text-[#14284B]"
+                : "border-transparent text-[#667085] hover:text-[#111A2E]"
             }`}
           >
             <span>My Support Tickets</span>
             {complaints.length > 0 && (
-              <span className="bg-[#EFEAE0] text-[#0B3B2E] text-[10px] px-1.5 py-0.5 rounded-full font-mono tabular-nums">
+              <span className="bg-[#EEF0F4] text-[#14284B] text-[10px] px-1.5 py-0.5 rounded-full font-mono tabular-nums">
                 {complaints.length}
               </span>
             )}
@@ -109,11 +109,11 @@ export const ComplaintsModal: React.FC<ComplaintsModalProps> = ({
             submitted ? (
               <div className="p-8 text-center space-y-2.5 animate-fade-up">
                 <div className="relative w-14 h-14 mx-auto flex items-center justify-center">
-                  <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#0B3B2E]/15 animate-success-ring" />
-                  <CheckCircle2 className="relative w-12 h-12 text-[#0B3B2E] animate-check-pop" />
+                  <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#14284B]/15 animate-success-ring" />
+                  <CheckCircle2 className="relative w-12 h-12 text-[#14284B] animate-check-pop" />
                 </div>
-                <h3 className="font-serif text-xl font-semibold text-[#171513]">Grievance Ticket Registered</h3>
-                <p className="text-xs text-[#7A7369] max-w-xs mx-auto leading-relaxed">
+                <h3 className="font-serif text-xl font-semibold text-[#111A2E]">Grievance Ticket Registered</h3>
+                <p className="text-xs text-[#667085] max-w-xs mx-auto leading-relaxed">
                   Your ticket has been logged into our audit system. Our designated Grievance Officer will review within 24 hours.
                 </p>
               </div>
@@ -180,9 +180,9 @@ export const ComplaintsModal: React.FC<ComplaintsModalProps> = ({
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-[#FAF7F2] bg-[#0B3B2E] hover:bg-[#145241] active:scale-[0.98] transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-[#F6F7F9] bg-[#14284B] hover:bg-[#213B6B] active:scale-[0.98] transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Send className="w-4 h-4 text-[#D4AF6A]" />
+                  <Send className="w-4 h-4 text-[#FF8A3D]" />
                   <span>Submit Ticket to Grievance Desk</span>
                 </button>
               </form>

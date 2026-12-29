@@ -300,15 +300,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const getSupplierName = (id: string) => suppliers.find((s) => s.id === id)?.shopName || id;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#171513] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111A2E] flex flex-col lg:flex-row">
       {/* Left Workspace Sidebar */}
-      <aside className="lg:w-64 bg-[#0B3B2E] text-[#FAF7F2] shrink-0 flex flex-col border-r border-[#082B21]">
+      <aside className="lg:w-64 bg-[#14284B] text-[#F6F7F9] shrink-0 flex flex-col border-r border-[#082B21]">
         <div className="px-5 py-5 border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#D4AF6A]" />
-            <span className="font-serif text-xl font-semibold tracking-tight">Omnibazaar</span>
+          <div className="inline-block bg-white rounded-xl px-3 py-2">
+            <img src="/logo-full.png" alt="Omnibazaar" className="w-32 h-auto" />
           </div>
-          <p className="text-[11px] text-[#D4AF6A] mt-0.5 font-medium">Owner Control Tower</p>
+          <p className="text-[11px] text-[#FF8A3D] mt-0.5 font-medium">Owner Control Tower</p>
         </div>
 
         <nav className="flex lg:flex-col gap-1 p-3 overflow-x-auto lg:overflow-visible">
@@ -325,8 +324,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 }}
                 className={`px-3.5 py-2.5 rounded-lg text-xs font-medium flex items-center justify-between gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? "bg-[#FAF7F2] text-[#0B3B2E] font-semibold"
-                    : "text-[#E5DFD3] hover:bg-white/10"
+                    ? "bg-[#F6F7F9] text-[#14284B] font-semibold"
+                    : "text-[#DDE1E8] hover:bg-white/10"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
@@ -335,14 +334,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </span>
                 <span className="flex items-center gap-2">
                   {item.badgeCount !== undefined && (
-                    <span className="px-1.5 py-0.5 rounded bg-[#D4AF6A] text-[#0B3B2E] font-mono text-[10px] font-bold tabular-nums">
+                    <span className="px-1.5 py-0.5 rounded bg-[#FF8A3D] text-[#14284B] font-mono text-[10px] font-bold tabular-nums">
                       {item.badgeCount} KYC
                     </span>
                   )}
                   {item.count !== undefined && (
                     <span
                       className={`font-mono text-[11px] tabular-nums ${
-                        active ? "text-[#0B3B2E]" : "text-[#D4AF6A]"
+                        active ? "text-[#14284B]" : "text-[#FF8A3D]"
                       }`}
                     >
                       {item.count}
@@ -358,12 +357,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* Main Content Viewport */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar Contract */}
-        <header className="bg-white border-b border-[#E7E0D3] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <header className="bg-white border-b border-[#E4E7EC] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs text-[#7A7369]">
-              Owner Console / <span className="text-[#171513] font-medium">{navItems.find((n) => n.id === activeTab)?.label}</span>
+            <p className="text-xs text-[#667085]">
+              Owner Console / <span className="text-[#111A2E] font-medium">{navItems.find((n) => n.id === activeTab)?.label}</span>
             </p>
-            <h1 className="font-serif text-2xl font-semibold text-[#171513]">
+            <h1 className="font-serif text-2xl font-semibold text-[#111A2E]">
               Full Marketplace & Database Control
             </h1>
           </div>
@@ -372,15 +371,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <button
               type="button"
               onClick={onExportSchema}
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B3B2E] hover:bg-[#145241] text-[#FAF7F2] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#14284B] hover:bg-[#213B6B] text-[#F6F7F9] flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <FileCode className="w-4 h-4 text-[#D4AF6A]" />
+              <FileCode className="w-4 h-4 text-[#FF8A3D]" />
                     <span>Export D1 SQL</span>
             </button>
             <button
               type="button"
               onClick={onSignOut}
-              className="px-4 py-2 rounded-lg text-xs font-semibold border border-[#E7E0D3] bg-white hover:bg-[#FAF7F2] text-[#171513] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="px-4 py-2 rounded-lg text-xs font-semibold border border-[#E4E7EC] bg-white hover:bg-[#F6F7F9] text-[#111A2E] flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
@@ -389,9 +388,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         </header>
 
         {statusNotice && (
-          <div className="mx-6 mt-4 px-4 py-2.5 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] text-xs font-medium flex items-center justify-between">
+          <div className="mx-6 mt-4 px-4 py-2.5 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-medium flex items-center justify-between">
             <span>{statusNotice}</span>
-            <button onClick={() => setStatusNotice(null)} className="text-[#D4AF6A] cursor-pointer">
+            <button onClick={() => setStatusNotice(null)} className="text-[#FF8A3D] cursor-pointer">
               ✕
             </button>
           </div>
@@ -401,13 +400,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           {/* Global Table Search (shown on table tabs) */}
           {activeTab !== "overview" && (
             <div className="relative max-w-md">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7369]" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#667085]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter rows by name, phone, ID, or city..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E7E0D3] bg-white text-xs text-[#171513] focus:outline-none focus:border-[#0B3B2E]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E4E7EC] bg-white text-xs text-[#111A2E] focus:outline-none focus:border-[#14284B]"
               />
             </div>
           )}
@@ -426,29 +425,29 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   { label: "Partner Stores", val: String(suppliers.length), note: `${serviceAreas.length} delivery hubs` },
                   { label: "Registered Users", val: String(users.length), note: `${riders.length} delivery riders` },
                 ].map((kpi) => (
-                  <div key={kpi.label} className="p-4 rounded-xl bg-white border border-[#E7E0D3]">
-                    <span className="text-xs text-[#7A7369] block">{kpi.label}</span>
-                    <span className="text-2xl font-bold font-mono tabular-nums text-[#171513] block mt-1">
+                  <div key={kpi.label} className="p-4 rounded-xl bg-white border border-[#E4E7EC]">
+                    <span className="text-xs text-[#667085] block">{kpi.label}</span>
+                    <span className="text-2xl font-bold font-mono tabular-nums text-[#111A2E] block mt-1">
                       {kpi.val}
                     </span>
-                    <span className="text-[11px] text-[#0B3B2E] font-medium mt-1 block">{kpi.note}</span>
+                    <span className="text-[11px] text-[#14284B] font-medium mt-1 block">{kpi.note}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="p-5 rounded-xl bg-white border border-[#E7E0D3] flex flex-wrap items-center justify-between gap-4">
+              <div className="p-5 rounded-xl bg-white border border-[#E4E7EC] flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-serif text-lg font-semibold text-[#171513]">
+                  <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                     Owner Full-Access Controls Active
                   </h2>
-                  <p className="text-xs text-[#7A7369] mt-1">
+                  <p className="text-xs text-[#667085] mt-1">
                     Use the sidebar to edit homepage template images, categories, products, stores, riders, orders, users, service hubs, penalties, and support tickets. All changes sync directly to Cloudflare D1.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab("templates")}
-                  className="px-4 py-2 rounded-lg bg-[#D4AF6A] hover:bg-[#C39B53] text-[#171513] text-xs font-semibold cursor-pointer whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg bg-[#FF8A3D] hover:bg-[#C39B53] text-[#111A2E] text-xs font-semibold cursor-pointer whitespace-nowrap"
                 >
                   Edit Templates & Images
                 </button>
@@ -460,9 +459,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           {activeTab === "templates" && (
             <div className="space-y-6">
               {/* Storefront Global Template Card */}
-              <div className="p-5 rounded-xl bg-white border border-[#E7E0D3] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-5 rounded-xl bg-white border border-[#E4E7EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-24 h-16 rounded-lg overflow-hidden border border-[#E7E0D3] bg-[#F5F1E9] shrink-0">
+                  <div className="w-24 h-16 rounded-lg overflow-hidden border border-[#E4E7EC] bg-[#F2F4F7] shrink-0">
                     <img
                       src={storefront.allEssentialsImageUrl}
                       alt="All Essentials Cover"
@@ -471,19 +470,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#B5893A]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#D4560F]">
                       Global Storefront Template
                     </p>
-                    <h2 className="font-serif text-xl font-semibold text-[#171513]">
+                    <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
                       {storefront.brandName} · "{storefront.deliveryPromiseText}"
                     </h2>
-                    <p className="text-xs text-[#7A7369] mt-0.5">{storefront.footerBrandText}</p>
+                    <p className="text-xs text-[#667085] mt-0.5">{storefront.footerBrandText}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setEditTarget({ type: "storefront", data: storefront })}
-                  className="px-4 py-2 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                  className="px-4 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <Edit className="w-3.5 h-3.5" />
                   <span>Edit Global Template</span>
@@ -493,10 +492,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               {/* Hero Showcase Slides */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-serif text-xl font-semibold text-[#171513]">
+                  <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
                     Hero Showcase Templates & Images ({storefront.heroSlides.length})
                   </h2>
-                  <p className="text-xs text-[#7A7369]">
+                  <p className="text-xs text-[#667085]">
                     Slides rotate automatically on the customer home banner. Add, edit images/titles, reorder, or delete any slide.
                   </p>
                 </div>
@@ -506,7 +505,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     onClick={() =>
                       runProtected(() => api.resetAdminStorefront(), "Restored default hero showcase slides.")
                     }
-                    className="px-3.5 py-2 rounded-lg border border-[#E7E0D3] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#544F48] flex items-center gap-1.5 cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg border border-[#E4E7EC] bg-white hover:bg-[#F6F7F9] text-xs font-semibold text-[#475467] flex items-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset Defaults</span>
@@ -514,7 +513,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <button
                     type="button"
                     onClick={() => setEditTarget({ type: "heroSlide", data: null })}
-                    className="px-4 py-2 rounded-lg bg-[#0B3B2E] hover:bg-[#145241] text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-[#14284B] hover:bg-[#213B6B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Showcase Slide</span>
@@ -534,9 +533,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   .map((slide) => (
                     <div
                       key={slide.id}
-                      className="rounded-xl border border-[#E7E0D3] bg-white overflow-hidden flex flex-col"
+                      className="rounded-xl border border-[#E4E7EC] bg-white overflow-hidden flex flex-col"
                     >
-                      <div className="aspect-video w-full relative overflow-hidden bg-[#171513]">
+                      <div className="aspect-video w-full relative overflow-hidden bg-[#111A2E]">
                         <img
                           src={slide.imageUrl}
                           alt={slide.title}
@@ -544,27 +543,27 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                        <span className="absolute bottom-2.5 left-3 text-[11px] font-medium text-[#D4AF6A]">
+                        <span className="absolute bottom-2.5 left-3 text-[11px] font-medium text-[#FF8A3D]">
                           #{slide.displayOrder} · {slide.label} · {slide.isActive ? "Visible" : "Hidden"}
                         </span>
                       </div>
                       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                          <p className="text-[11px] text-[#7A7369]">{slide.eyebrow}</p>
-                          <h3 className="font-semibold text-sm text-[#171513] mt-0.5 line-clamp-2">
+                          <p className="text-[11px] text-[#667085]">{slide.eyebrow}</p>
+                          <h3 className="font-semibold text-sm text-[#111A2E] mt-0.5 line-clamp-2">
                             {slide.title}
                           </h3>
-                          <p className="text-xs text-[#7A7369] mt-1 line-clamp-2">{slide.subtitle}</p>
+                          <p className="text-xs text-[#667085] mt-1 line-clamp-2">{slide.subtitle}</p>
                         </div>
-                        <div className="pt-3 border-t border-[#EFEAE0] flex items-center justify-between text-xs">
-                          <span className="text-[#544F48]">
-                            Links to: <strong className="text-[#171513]">{slide.categoryId ? getCategoryName(slide.categoryId) : "All Essentials"}</strong>
+                        <div className="pt-3 border-t border-[#EEF0F4] flex items-center justify-between text-xs">
+                          <span className="text-[#475467]">
+                            Links to: <strong className="text-[#111A2E]">{slide.categoryId ? getCategoryName(slide.categoryId) : "All Essentials"}</strong>
                           </span>
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => setEditTarget({ type: "heroSlide", data: slide })}
-                              className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#FAF7F2] cursor-pointer"
+                              className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
                               title="Edit Slide"
                             >
                               <Edit className="w-3.5 h-3.5" />
@@ -581,7 +580,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                     ),
                                 })
                               }
-                              className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                              className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
                               title="Delete Slide"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -599,13 +598,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           {activeTab === "categories" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-serif text-xl font-semibold text-[#171513]">
+                <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
                   All Categories ({categories.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setEditTarget({ type: "category", data: null })}
-                  className="px-4 py-2 rounded-lg bg-[#0B3B2E] hover:bg-[#145241] text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#14284B] hover:bg-[#213B6B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Category</span>
@@ -623,9 +622,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   .map((c) => (
                     <div
                       key={c.id}
-                      className="rounded-xl border border-[#E7E0D3] bg-white overflow-hidden flex flex-col"
+                      className="rounded-xl border border-[#E4E7EC] bg-white overflow-hidden flex flex-col"
                     >
-                      <div className="h-28 w-full bg-[#F5F1E9] overflow-hidden">
+                      <div className="h-28 w-full bg-[#F2F4F7] overflow-hidden">
                         {c.imageUrl && (
                           <img
                             src={c.imageUrl}
@@ -638,23 +637,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-sm text-[#171513] truncate">{c.name}</span>
-                            <span className="text-[11px] font-mono text-[#7A7369]">#{c.displayOrder}</span>
+                            <span className="font-semibold text-sm text-[#111A2E] truncate">{c.name}</span>
+                            <span className="text-[11px] font-mono text-[#667085]">#{c.displayOrder}</span>
                           </div>
-                          <p className="text-[11px] font-mono text-[#7A7369] truncate">/{c.slug}</p>
-                          <p className="text-[11px] text-[#544F48] mt-1 line-clamp-1">
+                          <p className="text-[11px] font-mono text-[#667085] truncate">/{c.slug}</p>
+                          <p className="text-[11px] text-[#475467] mt-1 line-clamp-1">
                             {c.subcategories.join(" · ")}
                           </p>
                         </div>
-                        <div className="pt-2 border-t border-[#EFEAE0] flex items-center justify-between text-xs">
-                          <span className={c.isActive ? "text-[#0B3B2E] font-medium" : "text-[#7A7369]"}>
+                        <div className="pt-2 border-t border-[#EEF0F4] flex items-center justify-between text-xs">
+                          <span className={c.isActive ? "text-[#14284B] font-medium" : "text-[#667085]"}>
                             {c.isActive ? "Active" : "Hidden"}
                           </span>
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => setEditTarget({ type: "category", data: c })}
-                              className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#FAF7F2] cursor-pointer"
+                              className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
                               title="Edit Category"
                             >
                               <Edit className="w-3.5 h-3.5" />
@@ -671,7 +670,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                     ),
                                 })
                               }
-                              className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                              className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
                               title="Delete Category"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -687,15 +686,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           {/* 4. PRODUCTS TABLE */}
           {activeTab === "products" && (
-            <div className="bg-white rounded-xl border border-[#E7E0D3] overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E7E0D3] flex items-center justify-between">
-                <h2 className="font-serif text-lg font-semibold text-[#171513]">
+            <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between">
+                <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                   Products Table ({products.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setEditTarget({ type: "product", data: null })}
-                  className="px-3.5 py-2 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Product</span>
@@ -703,7 +702,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] text-[11px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
                     <tr>
                       <th className="px-4 py-3">Item</th>
                       <th className="px-4 py-3">Category</th>
@@ -714,7 +713,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {products
                       .filter(
                         (p) =>
@@ -724,32 +723,32 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           p.id.toLowerCase().includes(q)
                       )
                       .map((p) => (
-                        <tr key={p.id} className="hover:bg-[#FAF7F2]/60">
+                        <tr key={p.id} className="hover:bg-[#F6F7F9]/60">
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
                               <img
                                 src={p.imageUrls[0]}
                                 alt={p.name}
                                 referrerPolicy="no-referrer"
-                                className="w-10 h-10 rounded-lg object-cover border border-[#E7E0D3] shrink-0"
+                                className="w-10 h-10 rounded-lg object-cover border border-[#E4E7EC] shrink-0"
                               />
                               <div>
-                                <span className="font-semibold text-[#171513] block">{p.name}</span>
-                                <span className="text-[11px] text-[#7A7369]">
+                                <span className="font-semibold text-[#111A2E] block">{p.name}</span>
+                                <span className="text-[11px] text-[#667085]">
                                   {p.brand} · {p.unit}
                                 </span>
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-[#544F48]">{getCategoryName(p.categoryId)}</td>
-                          <td className="px-4 py-3 text-[#544F48]">{getSupplierName(p.supplierId)}</td>
+                          <td className="px-4 py-3 text-[#475467]">{getCategoryName(p.categoryId)}</td>
+                          <td className="px-4 py-3 text-[#475467]">{getSupplierName(p.supplierId)}</td>
                           <td className="px-4 py-3 text-right font-mono tabular-nums">
-                            <span className="font-bold text-[#171513]">₹{p.price}</span>
-                            <span className="text-[#7A7369] ml-1 line-through">₹{p.mrp}</span>
+                            <span className="font-bold text-[#111A2E]">₹{p.price}</span>
+                            <span className="text-[#667085] ml-1 line-through">₹{p.mrp}</span>
                           </td>
                           <td className="px-4 py-3 text-right font-mono tabular-nums">{p.availableStock}</td>
                           <td className="px-4 py-3">
-                            <span className={p.isActive ? "text-[#0B3B2E] font-medium" : "text-rose-700 font-medium"}>
+                            <span className={p.isActive ? "text-[#14284B] font-medium" : "text-rose-700 font-medium"}>
                               {p.isActive ? "Active" : "Inactive"}
                             </span>
                           </td>
@@ -758,7 +757,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setEditTarget({ type: "product", data: p })}
-                                className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#FAF7F2] cursor-pointer"
+                                className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
@@ -774,7 +773,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                       ),
                                   })
                                 }
-                                className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -790,15 +789,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           {/* 5. SUPPLIERS / STORES TABLE */}
           {activeTab === "suppliers" && (
-            <div className="bg-white rounded-xl border border-[#E7E0D3] overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E7E0D3] flex items-center justify-between">
-                <h2 className="font-serif text-lg font-semibold text-[#171513]">
+            <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between">
+                <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                   Merchant Stores Table ({suppliers.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setEditTarget({ type: "supplier", data: null })}
-                  className="px-3.5 py-2 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Store</span>
@@ -806,7 +805,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] text-[11px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
                     <tr>
                       <th className="px-4 py-3">Store & Owner</th>
                       <th className="px-4 py-3">City / PIN</th>
@@ -816,7 +815,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {suppliers
                       .filter(
                         (s) =>
@@ -830,22 +829,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           (o) => o.supplierId === s.id && o.status === "Delivered"
                         ).length;
                         return (
-                          <tr key={s.id} className="hover:bg-[#FAF7F2]/60">
+                          <tr key={s.id} className="hover:bg-[#F6F7F9]/60">
                             <td className="px-4 py-3">
-                              <span className="font-semibold text-[#171513] block">{s.shopName}</span>
-                              <span className="text-[11px] text-[#7A7369]">
+                              <span className="font-semibold text-[#111A2E] block">{s.shopName}</span>
+                              <span className="text-[11px] text-[#667085]">
                                 {s.ownerName} · {s.phone}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-[#544F48]">
+                            <td className="px-4 py-3 text-[#475467]">
                               {s.city} ({s.pinCode})
                             </td>
-                            <td className="px-4 py-3 font-mono text-[11px] text-[#544F48]">
+                            <td className="px-4 py-3 font-mono text-[11px] text-[#475467]">
                               {s.fssaiNumber}
                             </td>
                             <td className="px-4 py-3 text-right font-mono tabular-nums">{deliveredCount}</td>
                             <td className="px-4 py-3">
-                              <span className={s.isOpen ? "text-[#0B3B2E] font-medium" : "text-[#7A7369]"}>
+                              <span className={s.isOpen ? "text-[#14284B] font-medium" : "text-[#667085]"}>
                                 {s.isOpen ? "Open" : "Closed"}
                               </span>
                             </td>
@@ -854,7 +853,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setEditTarget({ type: "supplier", data: s })}
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#FAF7F2] cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
                                 </button>
@@ -870,7 +869,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                         ),
                                     })
                                   }
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -887,20 +886,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           {/* 6. ORDERS TABLE */}
           {activeTab === "orders" && (
-            <div className="bg-white rounded-xl border border-[#E7E0D3] overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E7E0D3] flex items-center justify-between">
-                <h2 className="font-serif text-lg font-semibold text-[#171513]">
+            <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between">
+                <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                   Orders Table ({orders.length})
                 </h2>
               </div>
               {orders.length === 0 ? (
-                <div className="p-10 text-center text-xs text-[#7A7369]">
+                <div className="p-10 text-center text-xs text-[#667085]">
                   No orders have been placed yet.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] text-[11px]">
+                    <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
                       <tr>
                         <th className="px-4 py-3">Order #</th>
                         <th className="px-4 py-3">Customer</th>
@@ -911,7 +910,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EFEAE0]">
+                    <tbody className="divide-y divide-[#EEF0F4]">
                       {orders
                         .filter(
                           (o) =>
@@ -921,24 +920,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                             o.supplierName.toLowerCase().includes(q)
                         )
                         .map((o) => (
-                          <tr key={o.id} className="hover:bg-[#FAF7F2]/60">
+                          <tr key={o.id} className="hover:bg-[#F6F7F9]/60">
                             <td className="px-4 py-3 font-mono font-bold">#{o.orderNumber}</td>
                             <td className="px-4 py-3">
                               <span className="font-semibold block">{o.customerName}</span>
-                              <span className="text-[11px] text-[#7A7369]">{o.customerPhone}</span>
+                              <span className="text-[11px] text-[#667085]">{o.customerPhone}</span>
                             </td>
-                            <td className="px-4 py-3 text-[#544F48]">{o.supplierName}</td>
-                            <td className="px-4 py-3 text-[#544F48]">{o.deliveryPartnerName || "Unassigned"}</td>
+                            <td className="px-4 py-3 text-[#475467]">{o.supplierName}</td>
+                            <td className="px-4 py-3 text-[#475467]">{o.deliveryPartnerName || "Unassigned"}</td>
                             <td className="px-4 py-3 text-right font-mono tabular-nums font-bold">
                               ₹{o.totalAmount}
                             </td>
-                            <td className="px-4 py-3 font-medium text-[#0B3B2E]">{o.status}</td>
+                            <td className="px-4 py-3 font-medium text-[#14284B]">{o.status}</td>
                             <td className="px-4 py-3 text-right">
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => setEditTarget({ type: "order", data: o })}
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#FAF7F2] cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
                                 </button>
@@ -954,7 +953,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                         ),
                                     })
                                   }
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -971,20 +970,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           {/* 7. RIDERS TABLE */}
           {activeTab === "riders" && (
-            <div className="bg-white rounded-xl border border-[#E7E0D3] overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E7E0D3] flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E4E7EC] flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-serif text-lg font-semibold text-[#171513]">
+                  <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                     Delivery Riders & KYC Verification ({riders.length})
                   </h2>
-                  <p className="text-[11px] text-[#7A7369] mt-0.5">
+                  <p className="text-[11px] text-[#667085] mt-0.5">
                     Review DL, vehicle RC, and masked Aadhaar before allowing riders to go online.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setEditTarget({ type: "rider", data: null })}
-                  className="px-3.5 py-2 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Rider</span>
@@ -992,7 +991,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
 
               {/* Filter Tabs */}
-              <div className="px-5 py-3 border-b border-[#EFEAE0] bg-[#FAF7F2]/60 flex flex-wrap items-center gap-2 text-xs font-medium">
+              <div className="px-5 py-3 border-b border-[#EEF0F4] bg-[#F6F7F9]/60 flex flex-wrap items-center gap-2 text-xs font-medium">
                 {(
                   [
                     { id: "all", label: `All (${riders.length})` },
@@ -1007,8 +1006,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     onClick={() => setRiderFilter(tab.id)}
                     className={`px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
                       riderFilter === tab.id
-                        ? "bg-[#0B3B2E] text-[#FAF7F2] border-[#0B3B2E]"
-                        : "bg-white text-[#544F48] border-[#E7E0D3] hover:bg-[#F3EDE2]"
+                        ? "bg-[#14284B] text-[#F6F7F9] border-[#14284B]"
+                        : "bg-white text-[#475467] border-[#E4E7EC] hover:bg-[#EEF1F5]"
                     }`}
                   >
                     {tab.label}
@@ -1018,7 +1017,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] text-[11px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
                     <tr>
                       <th className="px-4 py-3">Name & Phone</th>
                       <th className="px-4 py-3">KYC Documents</th>
@@ -1029,7 +1028,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {riders
                       .filter((r) => {
                         const status = getEffectiveRiderStatus(r);
@@ -1045,24 +1044,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       .map((r) => {
                         const status = getEffectiveRiderStatus(r);
                         return (
-                          <tr key={r.id} className="hover:bg-[#FAF7F2]/60">
+                          <tr key={r.id} className="hover:bg-[#F6F7F9]/60">
                             <td className="px-4 py-3">
                               <span className="font-semibold block">{r.fullName}</span>
-                              <span className="text-[11px] text-[#7A7369]">{r.phone}</span>
+                              <span className="text-[11px] text-[#667085]">{r.phone}</span>
                             </td>
                             <td className="px-4 py-3 font-mono text-[11px] space-y-0.5">
-                              <div className="text-[#171513]">
+                              <div className="text-[#111A2E]">
                                 {r.vehicleNumber}{" "}
-                                <span className="text-[#7A7369] font-sans">
+                                <span className="text-[#667085] font-sans">
                                   ({r.vehicleType.replace("_", " ")})
                                 </span>
                               </div>
-                              <div className="text-[#544F48]">DL: {r.drivingLicense}</div>
-                              <div className="text-[#7A7369]">ID: {r.aadhaarNumber}</div>
+                              <div className="text-[#475467]">DL: {r.drivingLicense}</div>
+                              <div className="text-[#667085]">ID: {r.aadhaarNumber}</div>
                             </td>
                             <td className="px-4 py-3">
                               {status === "approved" && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-[#0B3B2E] border border-emerald-200 font-semibold text-[11px]">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-[#14284B] border border-emerald-200 font-semibold text-[11px]">
                                   <CheckCircle2 className="w-3 h-3" />
                                   <span>Approved</span>
                                 </span>
@@ -1090,7 +1089,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                             <td className="px-4 py-3 text-right font-mono tabular-nums">{r.totalDeliveries}</td>
                             <td className="px-4 py-3 text-right font-mono tabular-nums">₹{r.pendingBalance}</td>
                             <td className="px-4 py-3">
-                              <span className={r.isOnline ? "text-[#0B3B2E] font-medium" : "text-[#7A7369]"}>
+                              <span className={r.isOnline ? "text-[#14284B] font-medium" : "text-[#667085]"}>
                                 {r.isOnline ? "Online" : "Offline"}
                               </span>
                             </td>
@@ -1099,14 +1098,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => openRiderReview(r)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#0B3B2E]/25 text-[#0B3B2E] hover:bg-[#0B3B2E] hover:text-[#FAF7F2] text-[11px] font-semibold transition-colors cursor-pointer"
+                                  className="px-2.5 py-1.5 rounded-lg bg-[#F6F7F9] border border-[#14284B]/25 text-[#14284B] hover:bg-[#14284B] hover:text-[#F6F7F9] text-[11px] font-semibold transition-colors cursor-pointer"
                                 >
                                   Review
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setEditTarget({ type: "rider", data: r })}
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#FAF7F2] cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
                                   title="Edit rider"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
@@ -1120,7 +1119,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                         runProtected(() => api.deleteAdminRider(r.id), "Rider deleted."),
                                     })
                                   }
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
                                   title="Delete rider"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1142,7 +1141,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       );
                     }).length === 0 && (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-[#7A7369]">
+                        <td colSpan={7} className="px-4 py-8 text-center text-[#667085]">
                           No delivery riders match this filter.
                         </td>
                       </tr>
@@ -1155,15 +1154,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           {/* 8. USERS TABLE */}
           {activeTab === "users" && (
-            <div className="bg-white rounded-xl border border-[#E7E0D3] overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E7E0D3] flex items-center justify-between">
-                <h2 className="font-serif text-lg font-semibold text-[#171513]">
+            <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between">
+                <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                   Users Table ({users.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setEditTarget({ type: "user", data: null })}
-                  className="px-3.5 py-2 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add User</span>
@@ -1171,7 +1170,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] text-[11px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
                     <tr>
                       <th className="px-4 py-3">Name</th>
                       <th className="px-4 py-3">Phone / Email</th>
@@ -1180,7 +1179,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {users
                       .filter(
                         (u) =>
@@ -1190,14 +1189,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           u.phone.toLowerCase().includes(q)
                       )
                       .map((u) => (
-                        <tr key={u.id} className="hover:bg-[#FAF7F2]/60">
+                        <tr key={u.id} className="hover:bg-[#F6F7F9]/60">
                           <td className="px-4 py-3 font-semibold">{u.fullName}</td>
-                          <td className="px-4 py-3 text-[#544F48]">
+                          <td className="px-4 py-3 text-[#475467]">
                             {u.phone} {u.email ? `· ${u.email}` : ""}
                           </td>
                           <td className="px-4 py-3 font-mono">{u.role}</td>
                           <td className="px-4 py-3">
-                            <span className={u.status === "active" ? "text-[#0B3B2E] font-medium" : "text-rose-700 font-medium"}>
+                            <span className={u.status === "active" ? "text-[#14284B] font-medium" : "text-rose-700 font-medium"}>
                               {u.status}
                             </span>
                           </td>
@@ -1206,7 +1205,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setEditTarget({ type: "user", data: u })}
-                                className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#FAF7F2] cursor-pointer"
+                                className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
@@ -1219,7 +1218,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                       runProtected(() => api.deleteAdminUser(u.id), "User deleted."),
                                   })
                                 }
-                                className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1235,15 +1234,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           {/* 9. SERVICE AREAS TABLE */}
           {activeTab === "serviceAreas" && (
-            <div className="bg-white rounded-xl border border-[#E7E0D3] overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E7E0D3] flex items-center justify-between">
-                <h2 className="font-serif text-lg font-semibold text-[#171513]">
+            <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between">
+                <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                   Service Areas Table ({serviceAreas.length})
                 </h2>
                 <button
                   type="button"
                   onClick={() => setEditTarget({ type: "serviceArea", data: null })}
-                  className="px-3.5 py-2 rounded-lg bg-[#0B3B2E] text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Zone</span>
@@ -1251,7 +1250,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] text-[11px]">
+                  <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
                     <tr>
                       <th className="px-4 py-3">Hub Name</th>
                       <th className="px-4 py-3">City & PIN</th>
@@ -1261,7 +1260,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEAE0]">
+                  <tbody className="divide-y divide-[#EEF0F4]">
                     {serviceAreas
                       .filter(
                         (a) =>
@@ -1271,15 +1270,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           a.pinCode.includes(q)
                       )
                       .map((a) => (
-                        <tr key={a.id} className="hover:bg-[#FAF7F2]/60">
+                        <tr key={a.id} className="hover:bg-[#F6F7F9]/60">
                           <td className="px-4 py-3 font-semibold">{a.name}</td>
-                          <td className="px-4 py-3 text-[#544F48]">
+                          <td className="px-4 py-3 text-[#475467]">
                             {a.city}, {a.state} · {a.pinCode}
                           </td>
                           <td className="px-4 py-3 text-right font-mono">{a.radiusKm} km</td>
                           <td className="px-4 py-3 text-right font-mono">{a.maxDeliveryMins} mins</td>
                           <td className="px-4 py-3">
-                            <span className={a.isActive ? "text-[#0B3B2E] font-medium" : "text-[#7A7369]"}>
+                            <span className={a.isActive ? "text-[#14284B] font-medium" : "text-[#667085]"}>
                               {a.isActive ? "Active" : "Paused"}
                             </span>
                           </td>
@@ -1288,7 +1287,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setEditTarget({ type: "serviceArea", data: a })}
-                                className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] hover:bg-[#FAF7F2] cursor-pointer"
+                                className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
@@ -1304,7 +1303,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                       ),
                                   })
                                 }
-                                className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1321,18 +1320,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           {/* 10. PENALTIES & COMPLAINTS */}
           {activeTab === "governance" && (
             <div className="space-y-6">
-              <div className="bg-white rounded-xl border border-[#E7E0D3] overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#E7E0D3]">
-                  <h2 className="font-serif text-lg font-semibold text-[#171513]">
+              <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
+                <div className="px-5 py-4 border-b border-[#E4E7EC]">
+                  <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                     Supplier Penalties ({penalties.length})
                   </h2>
                 </div>
                 {penalties.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#7A7369]">No supplier penalties recorded.</div>
+                  <div className="p-8 text-center text-xs text-[#667085]">No supplier penalties recorded.</div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] text-[11px]">
+                      <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
                         <tr>
                           <th className="px-4 py-3">Order #</th>
                           <th className="px-4 py-3">Reason</th>
@@ -1341,11 +1340,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EFEAE0]">
+                      <tbody className="divide-y divide-[#EEF0F4]">
                         {penalties.map((pen) => (
                           <tr key={pen.id}>
                             <td className="px-4 py-3 font-mono font-bold">#{pen.orderNumber}</td>
-                            <td className="px-4 py-3 text-[#544F48]">{pen.reason}</td>
+                            <td className="px-4 py-3 text-[#475467]">{pen.reason}</td>
                             <td className="px-4 py-3 text-right font-mono">₹{pen.amount}</td>
                             <td className="px-4 py-3 font-medium">{pen.status}</td>
                             <td className="px-4 py-3 text-right">
@@ -1353,7 +1352,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setEditTarget({ type: "penalty", data: pen })}
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] cursor-pointer"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
                                 </button>
@@ -1369,7 +1368,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                         ),
                                     })
                                   }
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1383,18 +1382,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 )}
               </div>
 
-              <div className="bg-white rounded-xl border border-[#E7E0D3] overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#E7E0D3]">
-                  <h2 className="font-serif text-lg font-semibold text-[#171513]">
+              <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
+                <div className="px-5 py-4 border-b border-[#E4E7EC]">
+                  <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
                     Customer Complaints ({complaints.length})
                   </h2>
                 </div>
                 {complaints.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#7A7369]">No customer complaints filed.</div>
+                  <div className="p-8 text-center text-xs text-[#667085]">No customer complaints filed.</div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#FAF7F2] border-b border-[#E7E0D3] text-[#7A7369] text-[11px]">
+                      <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
                         <tr>
                           <th className="px-4 py-3">Customer</th>
                           <th className="px-4 py-3">Subject</th>
@@ -1402,18 +1401,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EFEAE0]">
+                      <tbody className="divide-y divide-[#EEF0F4]">
                         {complaints.map((c) => (
                           <tr key={c.id}>
                             <td className="px-4 py-3 font-semibold">{c.userName}</td>
-                            <td className="px-4 py-3 text-[#544F48]">{c.subject}</td>
+                            <td className="px-4 py-3 text-[#475467]">{c.subject}</td>
                             <td className="px-4 py-3 font-medium">{c.status}</td>
                             <td className="px-4 py-3 text-right">
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => setEditTarget({ type: "complaint", data: c })}
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-[#0B3B2E] cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] cursor-pointer"
                                 >
                                   <Edit className="w-3.5 h-3.5" />
                                 </button>
@@ -1429,7 +1428,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                         ),
                                     })
                                   }
-                                  className="p-1.5 rounded-lg border border-[#E7E0D3] text-rose-600 cursor-pointer"
+                                  className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1469,14 +1468,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         });
         const currentStatus = getEffectiveRiderStatus(reviewRider);
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0E1311]/75 backdrop-blur-xs">
-            <div className="bg-white rounded-2xl border border-[#E7E0D3] shadow-2xl max-w-lg w-full overflow-hidden max-h-[92vh] flex flex-col">
-              <div className="px-5 py-4 bg-[#0B3B2E] text-[#FAF7F2] flex items-center justify-between">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0C1528]/75 backdrop-blur-xs">
+            <div className="bg-white rounded-2xl border border-[#E4E7EC] shadow-2xl max-w-lg w-full overflow-hidden max-h-[92vh] flex flex-col">
+              <div className="px-5 py-4 bg-[#14284B] text-[#F6F7F9] flex items-center justify-between">
                 <div>
                   <h3 className="font-serif text-lg font-semibold leading-tight">
                     Verify Delivery Partner
                   </h3>
-                  <p className="text-[11px] text-[#D4AF6A] mt-0.5">
+                  <p className="text-[11px] text-[#FF8A3D] mt-0.5">
                     {reviewRider.fullName} · {reviewRider.vehicleType.replace("_", " ")} · Status:{" "}
                     <span className="capitalize font-semibold">{currentStatus}</span>
                   </p>
@@ -1494,12 +1493,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 {/* Automated Format Checks */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#171513] uppercase tracking-wider text-[10px]">
+                    <span className="font-semibold text-[#111A2E] uppercase tracking-wider text-[10px]">
                       Document Format Checks
                     </span>
                     <span
                       className={`text-[11px] font-semibold ${
-                        validation.valid ? "text-[#0B3B2E]" : "text-rose-700"
+                        validation.valid ? "text-[#14284B]" : "text-rose-700"
                       }`}
                     >
                       {validation.valid ? "All formats valid" : `${validation.issues.length} issue(s) detected`}
@@ -1511,23 +1510,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         key={check.key}
                         className={`p-2.5 rounded-lg border flex items-start gap-2.5 ${
                           check.valid
-                            ? "bg-[#FAF7F2] border-[#E7E0D3]"
+                            ? "bg-[#F6F7F9] border-[#E4E7EC]"
                             : "bg-rose-50 border-rose-200"
                         }`}
                       >
                         {check.valid ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#0B3B2E] shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#14284B] shrink-0 mt-0.5" />
                         ) : (
                           <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-[#171513]">{check.label}</span>
-                            <span className="font-mono text-[11px] text-[#544F48] truncate">
+                            <span className="font-semibold text-[#111A2E]">{check.label}</span>
+                            <span className="font-mono text-[11px] text-[#475467] truncate">
                               {check.value}
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#7A7369] mt-0.5">{check.detail}</p>
+                          <p className="text-[11px] text-[#667085] mt-0.5">{check.detail}</p>
                         </div>
                       </div>
                     ))}
@@ -1535,13 +1534,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </div>
 
                 {/* Government Platform Verification */}
-                <div className="space-y-2.5 p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E7E0D3]">
+                <div className="space-y-2.5 p-3.5 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="font-semibold text-[#171513] uppercase tracking-wider text-[10px] block">
+                      <span className="font-semibold text-[#111A2E] uppercase tracking-wider text-[10px] block">
                         Government Platform Verification
                       </span>
-                      <span className="text-[11px] text-[#7A7369]">
+                      <span className="text-[11px] text-[#667085]">
                         Auto-approves if all pass; auto-rejects if any check fails.
                       </span>
                     </div>
@@ -1549,22 +1548,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       type="button"
                       disabled={govChecking || reviewSubmitting}
                       onClick={handleRunGovCheck}
-                      className="px-3 py-1.5 rounded-lg bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
+                      className="px-3 py-1.5 rounded-lg bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-[#F6F7F9] text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
                     >
-                      <RefreshCw className={`w-3 h-3 text-[#D4AF6A] ${govChecking ? "animate-spin" : ""}`} />
+                      <RefreshCw className={`w-3 h-3 text-[#FF8A3D] ${govChecking ? "animate-spin" : ""}`} />
                       <span>{govChecking ? "Checking..." : "Check Gov Platforms"}</span>
                     </button>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className="text-[11px] text-[#544F48] shrink-0">
+                    <label className="text-[11px] text-[#475467] shrink-0">
                       DOB (optional, for Sarathi DL):
                     </label>
                     <input
                       type="date"
                       value={govDob}
                       onChange={(e) => setGovDob(e.target.value)}
-                      className="px-2 py-1 rounded border border-[#E7E0D3] bg-white text-[11px] font-mono"
+                      className="px-2 py-1 rounded border border-[#E4E7EC] bg-white text-[11px] font-mono"
                     />
                   </div>
 
@@ -1572,10 +1571,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <div
                       className={`p-2.5 rounded-lg border text-[11px] leading-relaxed ${
                         reviewRider.govVerification.overallStatus === "approved"
-                          ? "bg-emerald-50 border-emerald-200 text-[#0B3B2E]"
+                          ? "bg-emerald-50 border-emerald-200 text-[#14284B]"
                           : reviewRider.govVerification.overallStatus === "rejected"
                           ? "bg-rose-50 border-rose-200 text-rose-800"
-                          : "bg-white border-[#E7E0D3] text-[#544F48]"
+                          : "bg-white border-[#E4E7EC] text-[#475467]"
                       }`}
                     >
                       <strong className="block mb-0.5 capitalize">
@@ -1626,20 +1625,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     ]).map((gc) => (
                       <div
                         key={gc.key}
-                        className="p-2.5 rounded-lg bg-white border border-[#E7E0D3] flex items-start justify-between gap-2"
+                        className="p-2.5 rounded-lg bg-white border border-[#E4E7EC] flex items-start justify-between gap-2"
                       >
                         <div className="min-w-0 space-y-0.5">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-semibold text-[#171513]">{gc.label}</span>
+                            <span className="font-semibold text-[#111A2E]">{gc.label}</span>
                             <span
                               className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border capitalize ${
                                 gc.status === "verified"
-                                  ? "bg-emerald-50 text-[#0B3B2E] border-emerald-200"
+                                  ? "bg-emerald-50 text-[#14284B] border-emerald-200"
                                   : gc.status === "failed"
                                   ? "bg-rose-50 text-rose-700 border-rose-200"
                                   : gc.status === "error"
                                   ? "bg-amber-50 text-amber-800 border-amber-200"
-                                  : "bg-[#FAF7F2] text-[#7A7369] border-[#E7E0D3]"
+                                  : "bg-[#F6F7F9] text-[#667085] border-[#E4E7EC]"
                               }`}
                             >
                               {gc.status === "unconfigured"
@@ -1649,13 +1648,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 : gc.status}
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#7A7369]">{gc.detail}</p>
+                          <p className="text-[11px] text-[#667085]">{gc.detail}</p>
                         </div>
                         <a
                           href={gc.officialUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-[10px] font-semibold text-[#0B3B2E] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap mt-0.5"
+                          className="text-[10px] font-semibold text-[#14284B] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap mt-0.5"
                         >
                           <span>{gc.platform.split(" ")[0]}</span>
                           <ExternalLink className="w-3 h-3" />
@@ -1667,7 +1666,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                 {/* Rejection Issue Presets */}
                 <div className="space-y-2">
-                  <label className="font-semibold text-[#171513] uppercase tracking-wider text-[10px] block">
+                  <label className="font-semibold text-[#111A2E] uppercase tracking-wider text-[10px] block">
                     Issue / Notes (Required when rejecting)
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -1682,7 +1681,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         className={`px-2.5 py-1 rounded border text-[11px] cursor-pointer transition-colors ${
                           reviewNotes === preset
                             ? "bg-rose-50 border-rose-300 text-rose-800 font-semibold"
-                            : "bg-white border-[#E7E0D3] text-[#544F48] hover:bg-[#FAF7F2]"
+                            : "bg-white border-[#E4E7EC] text-[#475467] hover:bg-[#F6F7F9]"
                         }`}
                       >
                         {preset}
@@ -1697,7 +1696,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       if (reviewError) setReviewError(null);
                     }}
                     placeholder="Explain the exact issue if rejecting (e.g. Driving license invalid or expired), or add an optional approval note..."
-                    className="w-full px-3 py-2 rounded-lg border border-[#E7E0D3] bg-white focus:outline-none focus:border-[#0B3B2E] text-xs"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E4E7EC] bg-white focus:outline-none focus:border-[#14284B] text-xs"
                   />
                   {reviewError && (
                     <p className="text-[11px] text-rose-700 font-medium">{reviewError}</p>
@@ -1705,19 +1704,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </div>
 
                 {reviewRider.verifiedAt && (
-                  <p className="text-[11px] text-[#7A7369]">
+                  <p className="text-[11px] text-[#667085]">
                     Last reviewed {new Date(reviewRider.verifiedAt).toLocaleString()}
                     {reviewRider.verifiedBy ? ` by ${reviewRider.verifiedBy}` : ""}
                   </p>
                 )}
               </div>
 
-              <div className="px-5 py-3.5 border-t border-[#E7E0D3] bg-[#FAF7F2] flex flex-wrap items-center justify-end gap-2">
+              <div className="px-5 py-3.5 border-t border-[#E4E7EC] bg-[#F6F7F9] flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   disabled={reviewSubmitting}
                   onClick={() => setReviewRider(null)}
-                  className="px-3.5 py-2 rounded-lg border border-[#E7E0D3] bg-white text-[#544F48] text-xs font-medium cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg border border-[#E4E7EC] bg-white text-[#475467] text-xs font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -1734,9 +1733,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   type="button"
                   disabled={reviewSubmitting}
                   onClick={() => handleRiderDecision("approved")}
-                  className="px-4 py-2 rounded-lg bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF6A]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#FF8A3D]" />
                   <span>Approve Partner</span>
                 </button>
               </div>
@@ -1747,17 +1746,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
       {/* Safe Delete Confirmation Dialog */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0E1311]/75 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl border border-[#E7E0D3] shadow-2xl max-w-sm w-full p-6 space-y-4 text-xs">
-            <h3 className="font-serif text-lg font-semibold text-[#171513]">Confirm Permanent Delete</h3>
-            <p className="text-[#544F48] leading-relaxed">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0C1528]/75 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl border border-[#E4E7EC] shadow-2xl max-w-sm w-full p-6 space-y-4 text-xs">
+            <h3 className="font-serif text-lg font-semibold text-[#111A2E]">Confirm Permanent Delete</h3>
+            <p className="text-[#475467] leading-relaxed">
               Delete {deleteTarget.label}? This action immediately updates your live storefront and Cloudflare D1 database.
             </p>
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-lg border border-[#E7E0D3] bg-white text-[#544F48] font-medium cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-[#E4E7EC] bg-white text-[#475467] font-medium cursor-pointer"
               >
                 Cancel
               </button>

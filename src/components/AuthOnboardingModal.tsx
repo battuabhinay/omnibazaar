@@ -15,7 +15,6 @@ import {
   Loader2,
   User as UserIcon,
   AlertCircle,
-  Sparkles,
   ArrowLeft,
 } from "lucide-react";
 import { RazorpayModal } from "./RazorpayModal";
@@ -63,10 +62,10 @@ const GoogleIcon: React.FC = () => (
 );
 
 const INPUT_CLASS =
-  "w-full px-3.5 py-2.5 rounded-xl border border-[#DED6C8] bg-white text-[#171513] placeholder:text-[#9A9286] text-[13px] transition-colors focus:outline-none focus:border-[#0B3B2E] focus:ring-2 focus:ring-[#0B3B2E]/10";
+  "w-full px-3.5 py-2.5 rounded-xl border border-[#DED6C8] bg-white text-[#111A2E] placeholder:text-[#98A2B3] text-[13px] transition-colors focus:outline-none focus:border-[#14284B] focus:ring-2 focus:ring-[#14284B]/10";
 
 const LABEL_CLASS =
-  "block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#544F48] mb-1.5";
+  "block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#475467] mb-1.5";
 
 export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
   isOpen,
@@ -423,22 +422,21 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="bg-[#FAF7F2] rounded-3xl shadow-[0_28px_80px_rgba(7,20,16,0.45)] max-w-[460px] w-full overflow-hidden border border-[#E7E0D3] max-h-[92vh] flex flex-col animate-modal-in">
+      <div className="bg-[#F6F7F9] rounded-3xl shadow-[0_28px_80px_rgba(7,20,16,0.45)] max-w-[460px] w-full overflow-hidden border border-[#E4E7EC] max-h-[92vh] flex flex-col animate-modal-in">
         {/* Classic Heritage Header */}
-        <div className="relative px-6 pt-6 pb-5 bg-[#0B3B2E] text-[#FAF7F2] border-b border-[#D4AF6A]/35 overflow-hidden">
+        <div className="relative px-6 pt-6 pb-5 bg-[#14284B] text-[#F6F7F9] border-b border-[#FF8A3D]/35 overflow-hidden">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#D4AF6A]/15 blur-2xl"
+            className="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#FF8A3D]/15 blur-2xl"
           />
           <div className="relative flex items-start justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4AF6A]">
-                <Sparkles className="w-3 h-3" />
-                <span>Omnibazaar</span>
+              <div className="inline-flex bg-white rounded-lg px-2 py-1">
+                <img src="/logo-wordmark.png" alt="Omnibazaar" className="h-3.5 w-auto" />
               </div>
               <h2
                 id="auth-modal-title"
-                className="font-serif text-[26px] leading-tight font-semibold tracking-tight text-[#FAF7F2]"
+                className="font-serif text-[26px] leading-tight font-semibold tracking-tight text-[#F6F7F9]"
               >
                 {tab === "login"
                   ? emailMode === "signup"
@@ -448,13 +446,13 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                   ? "Partner Store"
                   : "Delivery Fleet"}
               </h2>
-              <p className="text-[12px] text-[#CBD6D0] leading-relaxed">{headerSubtitle}</p>
+              <p className="text-[12px] text-[#CBD2DE] leading-relaxed">{headerSubtitle}</p>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close sign-in dialog"
-              className="p-2 rounded-full text-[#CBD6D0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-full text-[#CBD2DE] hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -462,15 +460,15 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
         </div>
 
         {/* Classic Segmented Tab Switcher */}
-        <div className="px-5 pt-4 bg-[#FAF7F2]">
-          <div className="grid grid-cols-3 p-1 rounded-2xl bg-[#EFE9DD] border border-[#E3DBCC] gap-1 text-[11px] font-semibold">
+        <div className="px-5 pt-4 bg-[#F6F7F9]">
+          <div className="grid grid-cols-3 p-1 rounded-2xl bg-[#EFE9DD] border border-[#DDE1E8] gap-1 text-[11px] font-semibold">
             <button
               type="button"
               onClick={() => switchTab("login")}
               className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                 tab === "login"
-                  ? "bg-white text-[#0B3B2E] shadow-sm border border-[#E3DBCC]"
-                  : "text-[#6B645A] hover:text-[#171513]"
+                  ? "bg-white text-[#14284B] shadow-sm border border-[#DDE1E8]"
+                  : "text-[#6B645A] hover:text-[#111A2E]"
               }`}
             >
               <UserCheck className="w-3.5 h-3.5" />
@@ -481,8 +479,8 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               onClick={() => switchTab("supplier")}
               className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                 tab === "supplier"
-                  ? "bg-white text-[#0B3B2E] shadow-sm border border-[#E3DBCC]"
-                  : "text-[#6B645A] hover:text-[#171513]"
+                  ? "bg-white text-[#14284B] shadow-sm border border-[#DDE1E8]"
+                  : "text-[#6B645A] hover:text-[#111A2E]"
               }`}
             >
               <Store className="w-3.5 h-3.5" />
@@ -493,8 +491,8 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               onClick={() => switchTab("rider")}
               className={`py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                 tab === "rider"
-                  ? "bg-white text-[#0B3B2E] shadow-sm border border-[#E3DBCC]"
-                  : "text-[#6B645A] hover:text-[#171513]"
+                  ? "bg-white text-[#14284B] shadow-sm border border-[#DDE1E8]"
+                  : "text-[#6B645A] hover:text-[#111A2E]"
               }`}
             >
               <Truck className="w-3.5 h-3.5" />
@@ -518,7 +516,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
           {successMessage && (
             <div
               role="status"
-              className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[#0B3B2E] text-[12px] font-medium leading-relaxed"
+              className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-[#14284B] text-[12px] font-medium leading-relaxed"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
               <span>{successMessage}</span>
@@ -532,8 +530,8 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                   {/* 1. Email & Password */}
                   <form onSubmit={handleEmailAuth} className="space-y-3.5">
                     {authConfig.signupEnabled && (
-                      <div className="flex items-center justify-between border-b border-[#E7E0D3] pb-2.5">
-                        <span className="text-[12px] font-semibold text-[#171513]">
+                      <div className="flex items-center justify-between border-b border-[#E4E7EC] pb-2.5">
+                        <span className="text-[12px] font-semibold text-[#111A2E]">
                           {emailMode === "signin" ? "Sign in with email" : "Create customer account"}
                         </span>
                         <button
@@ -543,7 +541,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                             setError(null);
                             setSuccessMessage(null);
                           }}
-                          className="text-[12px] font-semibold text-[#0B3B2E] hover:text-[#145241] underline underline-offset-4 decoration-[#D4AF6A] cursor-pointer transition-colors"
+                          className="text-[12px] font-semibold text-[#14284B] hover:text-[#213B6B] underline underline-offset-4 decoration-[#FF8A3D] cursor-pointer transition-colors"
                         >
                           {emailMode === "signin" ? "Create account" : "Already have an account?"}
                         </button>
@@ -556,7 +554,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                           Full Name
                         </label>
                         <div className="relative">
-                          <UserIcon className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <UserIcon className="w-4 h-4 text-[#98A2B3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             id="auth-fullname"
                             type="text"
@@ -575,7 +573,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                         Email Address
                       </label>
                       <div className="relative">
-                        <Mail className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Mail className="w-4 h-4 text-[#98A2B3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="auth-email"
                           type="email"
@@ -594,7 +592,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                         Password
                       </label>
                       <div className="relative">
-                        <KeyRound className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <KeyRound className="w-4 h-4 text-[#98A2B3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="auth-password"
                           type={showPassword ? "text" : "password"}
@@ -612,7 +610,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
                           aria-label={showPassword ? "Hide password" : "Show password"}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A7369] hover:text-[#171513] p-1 rounded-md cursor-pointer transition-colors"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#667085] hover:text-[#111A2E] p-1 rounded-md cursor-pointer transition-colors"
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -622,17 +620,17 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                     <button
                       type="submit"
                       disabled={loading || googleLoading}
-                      className="w-full py-3 px-4 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm hover:shadow"
+                      className="w-full py-3 px-4 rounded-xl bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-[#F6F7F9] text-[13px] font-semibold tracking-wide flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm hover:shadow"
                     >
                       {loading ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                          <Loader2 className="w-4 h-4 animate-spin text-[#FF8A3D]" />
                           <span>{emailMode === "signin" ? "Signing in..." : "Creating account..."}</span>
                         </>
                       ) : (
                         <>
                           <span>{emailMode === "signin" ? "Continue with Email" : "Create Account"}</span>
-                          <ArrowRight className="w-4 h-4 text-[#D4AF6A]" />
+                          <ArrowRight className="w-4 h-4 text-[#FF8A3D]" />
                         </>
                       )}
                     </button>
@@ -641,11 +639,11 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                   <>
                     {/* Divider */}
                     <div className="relative flex items-center py-1">
-                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                      <div className="flex-grow border-t border-[#DDE1E8]" />
                       <span className="flex-shrink mx-3 text-[10px] text-[#8A8275] uppercase tracking-[0.14em] font-semibold">
                         Or continue with
                       </span>
-                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                      <div className="flex-grow border-t border-[#DDE1E8]" />
                     </div>
 
                     <div className="grid grid-cols-1 gap-2.5">
@@ -653,10 +651,10 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                         type="button"
                         onClick={handleGoogleSignIn}
                         disabled={loading || googleLoading}
-                        className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#171513] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                        className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D0D5DD] text-[#111A2E] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
                       >
                         {googleLoading ? (
-                          <Loader2 className="w-4 h-4 animate-spin text-[#0B3B2E]" />
+                          <Loader2 className="w-4 h-4 animate-spin text-[#14284B]" />
                         ) : (
                           <GoogleIcon />
                         )}
@@ -672,9 +670,9 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                             setSuccessMessage(null);
                           }}
                           disabled={loading || googleLoading}
-                          className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#0B3B2E] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                          className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D0D5DD] text-[#14284B] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
                         >
-                          <Smartphone className="w-4 h-4 text-[#0B3B2E]" />
+                          <Smartphone className="w-4 h-4 text-[#14284B]" />
                           <span>Continue with Phone & OTP</span>
                         </button>
                       )}
@@ -684,9 +682,9 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               ) : (
                 /* 3. Phone Number & OTP View */
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#E7E0D3] pb-2.5">
-                    <span className="text-[12px] font-semibold text-[#171513] flex items-center gap-1.5">
-                      <Smartphone className="w-3.5 h-3.5 text-[#0B3B2E]" />
+                  <div className="flex items-center justify-between border-b border-[#E4E7EC] pb-2.5">
+                    <span className="text-[12px] font-semibold text-[#111A2E] flex items-center gap-1.5">
+                      <Smartphone className="w-3.5 h-3.5 text-[#14284B]" />
                       <span>Sign in with Phone & OTP</span>
                     </span>
                     <button
@@ -698,7 +696,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                         setError(null);
                         setSuccessMessage(null);
                       }}
-                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#0B3B2E] hover:text-[#145241] cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#14284B] hover:text-[#213B6B] cursor-pointer transition-colors"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>All options</span>
@@ -715,7 +713,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                           setError(null);
                           setSuccessMessage(null);
                         }}
-                        className="font-semibold underline underline-offset-2 text-[#0B3B2E] cursor-pointer"
+                        className="font-semibold underline underline-offset-2 text-[#14284B] cursor-pointer"
                       >
                         Email & Password
                       </button>
@@ -730,7 +728,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                           Full Name (Optional)
                         </label>
                         <div className="relative">
-                          <UserIcon className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <UserIcon className="w-4 h-4 text-[#98A2B3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             id="auth-phone-name"
                             type="text"
@@ -747,7 +745,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                           10-Digit Mobile Number
                         </label>
                         <div className="relative">
-                          <Smartphone className="w-4 h-4 text-[#9A9286] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <Smartphone className="w-4 h-4 text-[#98A2B3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
                             id="auth-phone"
                             type="tel"
@@ -763,26 +761,26 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                       <button
                         type="submit"
                         disabled={loading}
-                        className="w-full py-3 px-4 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
+                        className="w-full py-3 px-4 rounded-xl bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-[#F6F7F9] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
                       >
                         {loading ? (
                           <>
-                            <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-[#FF8A3D]" />
                             <span>Sending OTP...</span>
                           </>
                         ) : (
                           <>
                             <span>Send Verification OTP</span>
-                            <ArrowRight className="w-4 h-4 text-[#D4AF6A]" />
+                            <ArrowRight className="w-4 h-4 text-[#FF8A3D]" />
                           </>
                         )}
                       </button>
                     </form>
                   ) : (
                     <form onSubmit={handleVerifyOtp} className="space-y-3.5">
-                      <div className="p-3 rounded-xl bg-white border border-[#E3DBCC] text-[12px] text-[#544F48]">
+                      <div className="p-3 rounded-xl bg-white border border-[#DDE1E8] text-[12px] text-[#475467]">
                         Enter the code sent to{" "}
-                        <strong className="font-mono text-[#171513]">{phone}</strong>.
+                        <strong className="font-mono text-[#111A2E]">{phone}</strong>.
                       </div>
                       <div>
                         <label htmlFor="auth-otp" className={LABEL_CLASS}>
@@ -810,19 +808,19 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                             setError(null);
                             setSuccessMessage(null);
                           }}
-                          className="px-3.5 py-2.5 rounded-xl border border-[#D7CEBE] bg-white hover:bg-[#F3EDE2] text-[#544F48] text-[12px] font-semibold cursor-pointer transition-colors"
+                          className="px-3.5 py-2.5 rounded-xl border border-[#D0D5DD] bg-white hover:bg-[#EEF1F5] text-[#475467] text-[12px] font-semibold cursor-pointer transition-colors"
                         >
                           Change Number
                         </button>
                         <button
                           type="submit"
                           disabled={loading}
-                          className="flex-1 py-2.5 px-4 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-white text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                          className="flex-1 py-2.5 px-4 rounded-xl bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-white text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors"
                         >
                           {loading ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-[#FF8A3D]" />
                           ) : (
-                            <CheckCircle2 className="w-4 h-4 text-[#D4AF6A]" />
+                            <CheckCircle2 className="w-4 h-4 text-[#FF8A3D]" />
                           )}
                           <span>Verify & Sign In</span>
                         </button>
@@ -833,20 +831,20 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                   <>
                     {/* Quick switch to Google */}
                     <div className="relative flex items-center py-0.5">
-                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                      <div className="flex-grow border-t border-[#DDE1E8]" />
                       <span className="flex-shrink mx-3 text-[10px] text-[#8A8275] uppercase tracking-[0.14em] font-semibold">
                         Or
                       </span>
-                      <div className="flex-grow border-t border-[#E3DBCC]" />
+                      <div className="flex-grow border-t border-[#DDE1E8]" />
                     </div>
                     <button
                       type="button"
                       onClick={handleGoogleSignIn}
                       disabled={loading || googleLoading}
-                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D7CEBE] text-[#171513] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
+                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D0D5DD] text-[#111A2E] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
                     >
                       {googleLoading ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-[#0B3B2E]" />
+                        <Loader2 className="w-4 h-4 animate-spin text-[#14284B]" />
                       ) : (
                         <GoogleIcon />
                       )}
@@ -858,7 +856,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
 
               {/* Subtle Trust Footer */}
               <div className="pt-3 border-t border-[#EAE3D5] flex items-center gap-2.5 text-[11px] text-[#6B645A]">
-                <ShieldCheck className="w-4 h-4 text-[#0B3B2E] shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#14284B] shrink-0" />
                 <span>
                   Your session stays securely active on this device until you sign out.
                 </span>
@@ -1019,14 +1017,14 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
+                className="w-full py-3 rounded-xl bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-[#F6F7F9] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
               >
                 {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#FF8A3D]" />
                 ) : (
                   <>
                     <span>Pay ₹499 & Activate My Shop</span>
-                    <ArrowRight className="w-4 h-4 text-[#D4AF6A]" />
+                    <ArrowRight className="w-4 h-4 text-[#FF8A3D]" />
                   </>
                 )}
               </button>
@@ -1138,14 +1136,14 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
+                className="w-full py-3 rounded-xl bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-[#F6F7F9] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-sm"
               >
                 {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#FF8A3D]" />
                 ) : (
                   <>
                     <span>Submit Details for Verification</span>
-                    <ArrowRight className="w-4 h-4 text-[#D4AF6A]" />
+                    <ArrowRight className="w-4 h-4 text-[#FF8A3D]" />
                   </>
                 )}
               </button>

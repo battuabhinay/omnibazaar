@@ -218,12 +218,12 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
 
           {/* Multi-Store Pickup Route (shown when primary store lacked items) */}
           {order.pickupStops && order.pickupStops.length > 1 && !isCancelled && (
-            <div className="p-4 rounded-xl border border-[#E7E0D3] bg-[#FAF7F2] space-y-2.5 text-xs">
+            <div className="p-4 rounded-xl border border-[#E4E7EC] bg-[#F6F7F9] space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-[#171513]">
+                <span className="font-semibold text-[#111A2E]">
                   Multi-Store Pickup Route ({order.pickupStops.length} Stops)
                 </span>
-                <span className="font-mono font-semibold text-[#0B3B2E] tabular-nums">
+                <span className="font-mono font-semibold text-[#14284B] tabular-nums">
                   {order.pickupStops.filter((s) => s.status === "picked_up").length}/
                   {order.pickupStops.length} Collected
                 </span>
@@ -232,22 +232,22 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                 {order.pickupStops.map((stop, idx) => (
                   <div
                     key={stop.id}
-                    className="p-2.5 rounded-lg bg-white border border-[#EFEAE0] flex items-start justify-between gap-2"
+                    className="p-2.5 rounded-lg bg-white border border-[#EEF0F4] flex items-start justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <span className="font-semibold text-[#171513] block truncate">
+                      <span className="font-semibold text-[#111A2E] block truncate">
                         Stop {idx + 1}: {stop.supplierName}{" "}
-                        <span className="text-[10px] font-normal text-[#7A7369]">
+                        <span className="text-[10px] font-normal text-[#667085]">
                           ({stop.isPrimary ? "Primary" : "Additional"})
                         </span>
                       </span>
-                      <span className="text-[11px] text-[#7A7369] block truncate">
+                      <span className="text-[11px] text-[#667085] block truncate">
                         {stop.items.map((i) => `${i.quantity}× ${i.productName}`).join(", ")}
                       </span>
                     </div>
                     <span
                       className={`text-[10px] font-semibold shrink-0 ${
-                        stop.status === "picked_up" ? "text-[#0B3B2E]" : "text-[#B5893A]"
+                        stop.status === "picked_up" ? "text-[#14284B]" : "text-[#D4560F]"
                       }`}
                     >
                       {stop.status === "picked_up" ? "Collected" : "Pending"}

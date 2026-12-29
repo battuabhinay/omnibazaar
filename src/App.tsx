@@ -732,7 +732,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#171513] font-sans flex flex-col">
+    <div className="min-h-screen bg-[#F6F7F9] text-[#111A2E] font-sans flex flex-col">
       {/* Top Navbar */}
       <Navbar
         currentRole={effectiveRole}
@@ -752,12 +752,12 @@ export const App: React.FC = () => {
 
       {/* Notification Banner */}
       {liveToast && (
-        <div className="bg-[#0B3B2E] text-[#FAF7F2] px-4 py-2 text-xs font-medium border-b border-[#B5893A]/40">
+        <div className="bg-[#14284B] text-[#F6F7F9] px-4 py-2 text-xs font-medium border-b border-[#D4560F]/40">
           <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
             <span>{liveToast}</span>
             <button
               onClick={() => setLiveToast(null)}
-              className="text-[#D4AF6A] hover:text-white text-xs cursor-pointer ml-3 font-mono"
+              className="text-[#FF8A3D] hover:text-white text-xs cursor-pointer ml-3 font-mono"
             >
               ✕
             </button>
@@ -916,7 +916,7 @@ export const App: React.FC = () => {
         )}
 
         {effectiveRole === "delivery" && !riderProfile && (
-          <div className="max-w-3xl mx-auto px-4 py-16 text-center text-sm text-[#544F48]">
+          <div className="max-w-3xl mx-auto px-4 py-16 text-center text-sm text-[#475467]">
             Loading your delivery partner dashboard...
           </div>
         )}
@@ -1162,18 +1162,18 @@ export const App: React.FC = () => {
 
       {/* Bottom Sticky Bar for Mobile Quick Checkout if Cart has items */}
       {effectiveRole === "customer" && cartItems.length > 0 && !cartOpen && !razorpayOpen && (
-        <div className="fixed bottom-0 left-0 right-0 p-3 bg-[#FAF7F2] border-t border-[#E7E0D3] shadow-lg z-30 md:hidden flex items-center justify-between">
+        <div className="fixed bottom-0 left-0 right-0 p-3 bg-[#F6F7F9] border-t border-[#E4E7EC] shadow-lg z-30 md:hidden flex items-center justify-between">
           <div>
-            <span className="text-xs text-[#7A7369] block">
+            <span className="text-xs text-[#667085] block">
               {cartItems.reduce((acc, i) => acc + i.quantity, 0)} items in Basket
             </span>
-            <span className="text-sm font-bold font-mono text-[#171513] tabular-nums">
+            <span className="text-sm font-bold font-mono text-[#111A2E] tabular-nums">
               ₹{cartItems.reduce((acc, i) => acc + i.product.price * i.quantity, 0) + 20} (incl. ₹20 Delivery)
             </span>
           </div>
           <button
             onClick={() => setCartOpen(true)}
-            className="px-4 py-2 rounded-lg text-xs font-semibold text-[#FAF7F2] bg-[#0B3B2E] hover:bg-[#145241] cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-semibold text-[#F6F7F9] bg-[#14284B] hover:bg-[#213B6B] cursor-pointer"
           >
             View Basket
           </button>
@@ -1181,32 +1181,32 @@ export const App: React.FC = () => {
       )}
 
       {/* Royal Classic Footer */}
-      <footer className="mt-16 bg-[#101815] text-[#C8C0B4] py-10 px-4 sm:px-6 lg:px-8 border-t border-[#26302B] text-xs">
+      <footer className="mt-16 bg-[#101815] text-[#C3C9D4] py-10 px-4 sm:px-6 lg:px-8 border-t border-[#26302B] text-xs">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <span className="font-serif text-[#FAF7F2] font-semibold text-base tracking-tight">
+            <span className="font-serif text-[#F6F7F9] font-semibold text-base tracking-tight">
               {storefront.footerBrandText || "Omnibazaar Technologies India Pvt. Ltd."}
             </span>
-            <span aria-hidden="true" className="text-[#544F48]">·</span>
-            <span className="text-[#9C9488] font-mono">FSSAI 10024011009821</span>
+            <span aria-hidden="true" className="text-[#475467]">·</span>
+            <span className="text-[#98A2B3] font-mono">FSSAI 10024011009821</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-5 text-[11px]">
-            <button onClick={() => setLegalOpen(true)} className="hover:text-[#D4AF6A] transition-colors cursor-pointer">
+            <button onClick={() => setLegalOpen(true)} className="hover:text-[#FF8A3D] transition-colors cursor-pointer">
               Consumer Protection 2020 Rules
             </button>
-            <button onClick={() => setLegalOpen(true)} className="hover:text-[#D4AF6A] transition-colors cursor-pointer">
+            <button onClick={() => setLegalOpen(true)} className="hover:text-[#FF8A3D] transition-colors cursor-pointer">
               FSSAI & Metrology
             </button>
-            <button onClick={() => setLegalOpen(true)} className="hover:text-[#D4AF6A] transition-colors cursor-pointer">
+            <button onClick={() => setLegalOpen(true)} className="hover:text-[#FF8A3D] transition-colors cursor-pointer">
               ₹20 Delivery & Penalty Terms
             </button>
-            <button onClick={() => setComplaintsOpen(true)} className="hover:text-[#D4AF6A] transition-colors cursor-pointer">
+            <button onClick={() => setComplaintsOpen(true)} className="hover:text-[#FF8A3D] transition-colors cursor-pointer">
               Grievance Officer
             </button>
           </div>
 
-          <p className="text-[11px] text-[#7A7369]">
+          <p className="text-[11px] text-[#667085]">
             © {new Date().getFullYear()} Omnibazaar. All rights reserved.
           </p>
         </div>

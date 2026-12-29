@@ -164,11 +164,11 @@ export const LocationBar: React.FC<LocationBarProps> = ({
 
   return (
     <>
-      <div className="bg-[#0B3B2E] text-[#EFEAE0] py-2 px-4 sm:px-6 lg:px-8 border-b border-[#194E3E]">
+      <div className="bg-[#14284B] text-[#EEF0F4] py-2 px-4 sm:px-6 lg:px-8 border-b border-[#194E3E]">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
           {/* Location Selector Trigger */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[#D4AF6A] font-medium flex items-center gap-1.5 shrink-0">
+            <span className="text-[#FF8A3D] font-medium flex items-center gap-1.5 shrink-0">
               <MapPin className="w-3.5 h-3.5" />
               Delivering to
             </span>
@@ -177,22 +177,22 @@ export const LocationBar: React.FC<LocationBarProps> = ({
               className="flex items-center gap-1.5 font-medium text-white hover:text-[#E5C98B] transition-colors text-left cursor-pointer"
             >
               <span className="font-semibold">{currentAddress.label}</span>
-              <span className="text-[#D4AF6A]/70">·</span>
-              <span className="truncate max-w-[240px] sm:max-w-xs md:max-w-md text-[#EFEAE0]/90">
+              <span className="text-[#FF8A3D]/70">·</span>
+              <span className="truncate max-w-[240px] sm:max-w-xs md:max-w-md text-[#EEF0F4]/90">
                 {currentAddress.addressLine1}, {currentAddress.city} ({currentAddress.pinCode})
               </span>
-              <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#D4AF6A]" />
+              <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[#FF8A3D]" />
             </button>
           </div>
 
           {/* Unboxed Delivery Promise */}
-          <div className="flex items-center gap-3 text-[#EFEAE0]/90 shrink-0">
+          <div className="flex items-center gap-3 text-[#EEF0F4]/90 shrink-0">
             <span className="flex items-center gap-1.5 font-medium">
-              <Clock className="w-3.5 h-3.5 text-[#D4AF6A]" />
+              <Clock className="w-3.5 h-3.5 text-[#FF8A3D]" />
               5–10 Min Concierge Delivery
             </span>
-            <span className="text-[#D4AF6A]/60 hidden lg:inline" aria-hidden="true">·</span>
-            <span className="hidden lg:inline text-[#EFEAE0]/80">
+            <span className="text-[#FF8A3D]/60 hidden lg:inline" aria-hidden="true">·</span>
+            <span className="hidden lg:inline text-[#EEF0F4]/80">
               Flat ₹20 Prepaid Delivery
             </span>
           </div>
@@ -235,12 +235,12 @@ export const LocationBar: React.FC<LocationBarProps> = ({
                     type="button"
                     onClick={() => void fetchCurrentLocation(true)}
                     disabled={locating}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#0B3B2E] hover:bg-[#145241] active:scale-[0.99] text-[#FAF7F2] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#14284B] hover:bg-[#213B6B] active:scale-[0.99] text-[#F6F7F9] text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
                   >
                     {locating ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-[#D4AF6A]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-[#FF8A3D]" />
                     ) : (
-                      <Navigation className="w-4 h-4 text-[#D4AF6A]" />
+                      <Navigation className="w-4 h-4 text-[#FF8A3D]" />
                     )}
                     <span>{locating ? "Detecting Your Current Location..." : "Use Current Location (GPS)"}</span>
                   </button>
@@ -353,7 +353,7 @@ export const LocationBar: React.FC<LocationBarProps> = ({
                     type="button"
                     onClick={() => void fetchCurrentLocation(false)}
                     disabled={locating}
-                    className="w-full py-2.5 px-3.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F3EDE2] border border-[#0B3B2E]/30 text-[#0B3B2E] text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                    className="w-full py-2.5 px-3.5 rounded-xl bg-[#F6F7F9] hover:bg-[#EEF1F5] border border-[#14284B]/30 text-[#14284B] text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
                   >
                     {locating ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -364,7 +364,7 @@ export const LocationBar: React.FC<LocationBarProps> = ({
                   </button>
 
                   {detectedCoords && (
-                    <p className="text-[11px] text-[#0B3B2E] bg-[#FAF7F2] border border-[#0B3B2E]/20 rounded-lg px-3 py-1.5 font-mono">
+                    <p className="text-[11px] text-[#14284B] bg-[#F6F7F9] border border-[#14284B]/20 rounded-lg px-3 py-1.5 font-mono">
                       GPS locked: {detectedCoords.lat.toFixed(5)}, {detectedCoords.lng.toFixed(5)}
                     </p>
                   )}

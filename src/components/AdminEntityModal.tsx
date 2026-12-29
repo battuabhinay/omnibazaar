@@ -66,11 +66,11 @@ const ImageFieldWithPicker: React.FC<{
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="block text-xs font-semibold text-[#171513]">{label}</label>
+        <label className="block text-xs font-semibold text-[#111A2E]">{label}</label>
         <button
           type="button"
           onClick={() => setGalleryOpen((prev) => !prev)}
-          className="text-[11px] font-semibold text-[#0B3B2E] hover:text-[#B5893A] flex items-center gap-1 cursor-pointer"
+          className="text-[11px] font-semibold text-[#14284B] hover:text-[#D4560F] flex items-center gap-1 cursor-pointer"
         >
           <ImageIcon className="w-3.5 h-3.5" />
           <span>{galleryOpen ? "Hide Gallery" : "Choose Studio Image"}</span>
@@ -78,7 +78,7 @@ const ImageFieldWithPicker: React.FC<{
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="w-20 h-14 rounded-lg border border-[#E7E0D3] overflow-hidden bg-[#F5F1E9] shrink-0">
+        <div className="w-20 h-14 rounded-lg border border-[#E4E7EC] overflow-hidden bg-[#F2F4F7] shrink-0">
           {value ? (
             <img
               src={value}
@@ -93,12 +93,12 @@ const ImageFieldWithPicker: React.FC<{
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="https://... or /src/assets/images/..."
-          className="flex-1 px-3 py-2 rounded-lg border border-[#E7E0D3] bg-white text-xs font-mono text-[#171513] focus:outline-none focus:border-[#0B3B2E]"
+          className="flex-1 px-3 py-2 rounded-lg border border-[#E4E7EC] bg-white text-xs font-mono text-[#111A2E] focus:outline-none focus:border-[#14284B]"
         />
       </div>
 
       {galleryOpen && (
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#FAF7F2] border border-[#E7E0D3] max-h-48 overflow-y-auto">
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 p-2.5 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] max-h-48 overflow-y-auto">
           {CURATED_IMAGE_GALLERY.map((item) => {
             const active = value === item.url;
             return (
@@ -110,10 +110,10 @@ const ImageFieldWithPicker: React.FC<{
                   setGalleryOpen(false);
                 }}
                 className={`group rounded-lg overflow-hidden border text-left transition-all cursor-pointer bg-white ${
-                  active ? "border-[#0B3B2E] ring-1 ring-[#0B3B2E]" : "border-[#E7E0D3] hover:border-[#B5893A]"
+                  active ? "border-[#14284B] ring-1 ring-[#14284B]" : "border-[#E4E7EC] hover:border-[#D4560F]"
                 }`}
               >
-                <div className="h-12 w-full relative overflow-hidden bg-[#F5F1E9]">
+                <div className="h-12 w-full relative overflow-hidden bg-[#F2F4F7]">
                   <img
                     src={item.url}
                     alt={item.label}
@@ -121,12 +121,12 @@ const ImageFieldWithPicker: React.FC<{
                     className="w-full h-full object-cover"
                   />
                   {active && (
-                    <span className="absolute top-1 right-1 bg-[#0B3B2E] text-white rounded-full p-0.5">
+                    <span className="absolute top-1 right-1 bg-[#14284B] text-white rounded-full p-0.5">
                       <Check className="w-2.5 h-2.5" />
                     </span>
                   )}
                 </div>
-                <span className="block px-1.5 py-1 text-[10px] font-medium text-[#171513] truncate">
+                <span className="block px-1.5 py-1 text-[10px] font-medium text-[#111A2E] truncate">
                   {item.label}
                 </span>
               </button>
@@ -332,18 +332,18 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
   };
 
   const inputClass =
-    "w-full px-3 py-2 rounded-lg border border-[#E7E0D3] bg-white text-xs text-[#171513] focus:outline-none focus:border-[#0B3B2E]";
-  const labelClass = "block text-xs font-semibold text-[#171513] mb-1";
+    "w-full px-3 py-2 rounded-lg border border-[#E4E7EC] bg-white text-xs text-[#111A2E] focus:outline-none focus:border-[#14284B]";
+  const labelClass = "block text-xs font-semibold text-[#111A2E] mb-1";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0E1311]/75 backdrop-blur-xs">
-      <div className="bg-[#FAF7F2] rounded-2xl border border-[#E7E0D3] shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="px-6 py-4 bg-white border-b border-[#E7E0D3] flex items-center justify-between">
-          <h3 className="font-serif text-lg font-semibold text-[#171513]">{headingMap[target.type]}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0C1528]/75 backdrop-blur-xs">
+      <div className="bg-[#F6F7F9] rounded-2xl border border-[#E4E7EC] shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="px-6 py-4 bg-white border-b border-[#E4E7EC] flex items-center justify-between">
+          <h3 className="font-serif text-lg font-semibold text-[#111A2E]">{headingMap[target.type]}</h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#7A7369] hover:text-[#171513] hover:bg-[#FAF7F2] cursor-pointer"
+            className="p-1.5 rounded-lg text-[#667085] hover:text-[#111A2E] hover:bg-[#F6F7F9] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -475,7 +475,7 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 font-medium text-[#171513] cursor-pointer">
+              <label className="flex items-center gap-2 font-medium text-[#111A2E] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(form.isActive)}
@@ -545,7 +545,7 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
                     className={inputClass}
                   />
                 </div>
-                <label className="flex items-center gap-2 font-medium text-[#171513] pt-5 cursor-pointer">
+                <label className="flex items-center gap-2 font-medium text-[#111A2E] pt-5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={Boolean(form.isActive)}
@@ -1245,18 +1245,18 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
             </>
           )}
 
-          <div className="pt-3 border-t border-[#E7E0D3] flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-[#E4E7EC] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-[#E7E0D3] bg-white text-[#544F48] font-medium hover:bg-[#FAF7F2] cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[#E4E7EC] bg-white text-[#475467] font-medium hover:bg-[#F6F7F9] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg bg-[#0B3B2E] hover:bg-[#145241] disabled:opacity-60 text-[#FAF7F2] font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-[#F6F7F9] font-semibold cursor-pointer"
             >
               {saving ? "Saving..." : "Save Changes"}
             </button>

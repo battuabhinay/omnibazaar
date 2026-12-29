@@ -8,6 +8,7 @@ import {
   CROSS_STORE_COMPARISON_PRODUCTS,
   INITIAL_STOREFRONT_CONFIG,
 } from "../data/marketplaceCatalog.ts";
+import { CATALOG_PRODUCTS } from "../data/catalogProducts.ts";
 import type {
   User,
   CustomerAddress,
@@ -50,6 +51,7 @@ export interface MarketplaceDatabaseState {
   customerFavoritesByUser?: Record<string, { productIds: string[]; supplierIds: string[] }>;
   catalogBootstrapped?: boolean;
   multiStoreComparisonSeeded?: boolean;
+  catalogV2Seeded?: boolean;
 }
 
 export interface LocalFilePersistenceAdapter {
@@ -241,7 +243,7 @@ class MarketplaceDatabase {
       suppliers: INITIAL_SUPPLIERS.map((s) => ({ ...s })),
       riders: defaultRiders,
       categories: MANDATORY_CATEGORIES.map((c) => ({ ...c, subcategories: [...c.subcategories] })),
-      products: [...INITIAL_PRODUCTS, ...CROSS_STORE_COMPARISON_PRODUCTS].map((p) => ({
+      products: [...INITIAL_PRODUCTS, ...CROSS_STORE_COMPARISON_PRODUCTS, ...CATALOG_PRODUCTS].map((p) => ({
         ...p,
         imageUrls: [...p.imageUrls],
       })),
@@ -256,6 +258,7 @@ class MarketplaceDatabase {
       customerFavoritesByUser: {},
       catalogBootstrapped: true,
       multiStoreComparisonSeeded: true,
+      catalogV2Seeded: true,
     };
   }
 
@@ -286,7 +289,15 @@ class MarketplaceDatabase {
           : {},
       catalogBootstrapped: Boolean(parsed.catalogBootstrapped),
       multiStoreComparisonSeeded: Boolean(parsed.multiStoreComparisonSeeded),
+      catalogV2Seeded: Boolean(parsed.catalogV2Seeded),
     };
+
+    // Add the expanded catalogue once, so later Admin edits and deletes are kept
+    if (!state.catalogV2Seeded) {
+      const known = new Set(state.products.map((p) => p.id));
+      state.products.push(...CATALOG_PRODUCTS.filter((p) => !known.has(p.id)).map((p) => ({ ...p })));
+      state.catalogV2Seeded = true;
+    }
 
     // Migrate pre-bootstrap snapshots once without overwriting subsequent Admin edits/deletes
     if (!state.catalogBootstrapped) {

@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Cormorant Garamond", Georgia, Cambria, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Figtree", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #faf7f2;
-    color: #171513;
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: #F6F7F9;
+    color: #111A2E;
+    font-family: "Figtree", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
   body {
     margin: 0;
-    background-color: #faf7f2;
-    color: #171513;
+    background-color: #F6F7F9;
+    color: #111A2E;
     overflow-x: hidden;
   }
 
   ::selection {
-    background-color: #0b3b2e;
+    background-color: #14284B;
     color: #f6efe2;
   }
 }
@@ -64,7 +64,7 @@
 
 @layer base {
   :focus-visible {
-    outline: 2px solid #b5893a;
+    outline: 2px solid #D4560F;
     outline-offset: 2px;
   }
 }

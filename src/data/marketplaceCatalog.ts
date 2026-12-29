@@ -156,8 +156,8 @@ const heroSlides: HeroTemplateSlide[] = [
   {
     id: "slide-fresh-local",
     label: "Fresh Finds",
-    eyebrow: "Your neighbourhood, thoughtfully stocked",
-    title: "Freshness, closer to home",
+    eyebrow: "From shops near you",
+    title: "Fruit and vegetables for today",
     subtitle: "Discover everyday essentials from trusted local stores.",
     imageUrl: image("hero_marketplace_showcase_1798112285958.jpg"),
     ctaLabel: "Shop fresh",
@@ -168,8 +168,8 @@ const heroSlides: HeroTemplateSlide[] = [
   {
     id: "slide-quick-delivery",
     label: "Quick Commerce",
-    eyebrow: "Local stores, at your door",
-    title: "Good things are just around the corner",
+    eyebrow: "Order from local stores",
+    title: "Milk, bread and daily needs",
     subtitle: "Browse local favourites and get them delivered.",
     imageUrl: image("hero_quickcommerce_fresh_1798106519841.jpg"),
     ctaLabel: "Explore collections",

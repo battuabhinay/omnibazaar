@@ -58,12 +58,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         <button
           type="button"
           onClick={() => setRoleDropdownOpen((prev) => !prev)}
-          className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 text-xs font-medium text-[#36322D] bg-white hover:bg-[#F3EDE2] rounded-lg transition-colors border border-[#E7E0D3] cursor-pointer whitespace-nowrap shrink-0"
+          className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 text-xs font-medium text-[#36322D] bg-white hover:bg-[#EEF1F5] rounded-lg transition-colors border border-[#E4E7EC] cursor-pointer whitespace-nowrap shrink-0"
           title="Switch portal view"
         >
           {roleLabels[currentRole].icon}
           <span>{roleLabels[currentRole].label}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-[#7A7369] shrink-0" />
+          <ChevronDown className="w-3.5 h-3.5 text-[#667085] shrink-0" />
         </button>
 
         {roleDropdownOpen && (
@@ -74,7 +74,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               aria-hidden="true"
             />
             <div
-              className={`absolute ${alignRight ? "right-0" : "left-0"} mt-2 w-48 bg-white rounded-xl shadow-lg border border-[#E7E0D3] py-1.5 z-50 animate-modal-in`}
+              className={`absolute ${alignRight ? "right-0" : "left-0"} mt-2 w-48 bg-white rounded-xl shadow-lg border border-[#E4E7EC] py-1.5 z-50 animate-modal-in`}
             >
               {(["customer", "supplier", "delivery"] as const).map((role) => (
                 <button
@@ -86,8 +86,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-3.5 py-2 text-xs text-left cursor-pointer transition-colors ${
                     currentRole === role
-                      ? "bg-[#FAF7F2] text-[#0B3B2E] font-semibold"
-                      : "text-[#49443E] hover:bg-[#FAF7F2]"
+                      ? "bg-[#F6F7F9] text-[#14284B] font-semibold"
+                      : "text-[#49443E] hover:bg-[#F6F7F9]"
                   }`}
                 >
                   <div className="flex items-center gap-2">
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7E0D3]">
+    <header className="sticky top-0 z-40 bg-[#F6F7F9]/95 backdrop-blur-md border-b border-[#E4E7EC]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Zone 1: Brand Wordmark */}
         <button
@@ -112,14 +112,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => {
             if (currentRole === "customer") onTabChange("home");
           }}
-          className="font-serif text-xl sm:text-2xl lg:text-[26px] font-semibold tracking-tight text-[#0B3B2E] hover:text-[#145241] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          aria-label="Omnibazaar home"
+        className="flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer"
         >
-          Omnibazaar
+          <img src="/logo-mark.png" alt="" className="h-7 sm:h-9 w-auto" />
+          <img src="/logo-wordmark.png" alt="Omnibazaar" className="h-4 sm:h-5 w-auto" />
         </button>
 
         {/* Zone 2: Customer Navigation Links (hidden for Delivery and Supplier views) */}
         {currentRole === "customer" && (
-          <nav className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#544F48]">
+          <nav className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#475467]">
             {[
               { id: "home", label: "Storefront" },
               { id: "categories", label: "Categories" },
@@ -133,8 +135,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onTabChange(item.id)}
                 className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer py-1 ${
                   activeTab === item.id
-                    ? "text-[#0B3B2E] font-semibold border-b border-[#B5893A]"
-                    : "hover:text-[#171513]"
+                    ? "text-[#14284B] font-semibold border-b border-[#D4560F]"
+                    : "hover:text-[#111A2E]"
                 }`}
               >
                 {item.label}
@@ -143,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenComplaints}
-              className="whitespace-nowrap shrink-0 hover:text-[#171513] transition-colors cursor-pointer py-1"
+              className="whitespace-nowrap shrink-0 hover:text-[#111A2E] transition-colors cursor-pointer py-1"
             >
               Support
             </button>
@@ -151,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         )}
 
         {currentRole === "delivery" && (
-          <span className="hidden sm:inline text-xs font-semibold tracking-wide text-[#0B3B2E]">
+          <span className="hidden sm:inline text-xs font-semibold tracking-wide text-[#14284B]">
             Delivery Partner Portal
           </span>
         )}
@@ -166,15 +168,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenCart}
-              className="flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3.5 text-xs font-semibold text-[#FAF7F2] bg-[#0B3B2E] hover:bg-[#145241] active:scale-95 rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3.5 text-xs font-semibold text-[#F6F7F9] bg-[#14284B] hover:bg-[#213B6B] active:scale-95 rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0"
               aria-label="Open Basket"
             >
-              <ShoppingBag className="w-4 h-4 text-[#D4AF6A] shrink-0" />
+              <ShoppingBag className="w-4 h-4 text-[#FF8A3D] shrink-0" />
               <span className="hidden sm:inline">Basket</span>
               {totalCartCount > 0 && (
                 <span
                   key={totalCartCount}
-                  className="bg-[#D4AF6A] text-[#171513] px-1.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums leading-none animate-pop"
+                  className="bg-[#FF8A3D] text-[#111A2E] px-1.5 py-0.5 rounded-full text-[11px] font-bold tabular-nums leading-none animate-pop"
                 >
                   {totalCartCount}
                 </span>
@@ -185,8 +187,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Post-login Account Label & Functional Sign Out Button */}
           {currentUser ? (
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <span className="hidden md:flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-[#171513] bg-white rounded-lg border border-[#E7E0D3] whitespace-nowrap max-w-[140px] truncate">
-                <UserCheck className="w-3.5 h-3.5 text-[#0B3B2E] shrink-0" />
+              <span className="hidden md:flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-[#111A2E] bg-white rounded-lg border border-[#E4E7EC] whitespace-nowrap max-w-[140px] truncate">
+                <UserCheck className="w-3.5 h-3.5 text-[#14284B] shrink-0" />
                 <span className="truncate">{currentUser.fullName.split(" ")[0]}</span>
               </span>
               <button
@@ -203,10 +205,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="flex items-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-semibold text-[#0B3B2E] bg-white hover:bg-[#F3EDE2] active:scale-95 rounded-lg border border-[#0B3B2E]/25 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="flex items-center gap-1.5 h-9 px-3 sm:px-3.5 text-xs font-semibold text-[#14284B] bg-white hover:bg-[#EEF1F5] active:scale-95 rounded-lg border border-[#14284B]/25 transition-all cursor-pointer whitespace-nowrap shrink-0"
               title="Sign in or register as Customer, Supplier, or Delivery Partner"
             >
-              <LogIn className="w-3.5 h-3.5 text-[#0B3B2E] shrink-0" />
+              <LogIn className="w-3.5 h-3.5 text-[#14284B] shrink-0" />
               <span>Sign In</span>
             </button>
           )}
@@ -215,9 +217,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Secondary Navigation Row (Mobile & Tablet) */}
       {(currentRole === "customer" || canSwitchPortals) && (
-        <div className="lg:hidden border-t border-[#EFEAE0] px-3 sm:px-6 py-2 flex items-center justify-between gap-3">
+        <div className="lg:hidden border-t border-[#EEF0F4] px-3 sm:px-6 py-2 flex items-center justify-between gap-3">
           {currentRole === "customer" ? (
-            <div className="flex items-center gap-4 overflow-x-auto scrollbar-none text-xs font-medium text-[#544F48] min-w-0">
+            <div className="flex items-center gap-4 overflow-x-auto scrollbar-none text-xs font-medium text-[#475467] min-w-0">
               {[
                 { id: "home", label: "Storefront" },
                 { id: "categories", label: "Categories" },
@@ -231,8 +233,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => onTabChange(item.id)}
                   className={`whitespace-nowrap shrink-0 py-0.5 cursor-pointer ${
                     activeTab === item.id
-                      ? "text-[#0B3B2E] font-semibold border-b border-[#B5893A]"
-                      : "hover:text-[#171513]"
+                      ? "text-[#14284B] font-semibold border-b border-[#D4560F]"
+                      : "hover:text-[#111A2E]"
                   }`}
                 >
                   {item.label}
@@ -241,13 +243,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenLegal}
-                className="whitespace-nowrap shrink-0 py-0.5 hover:text-[#171513] cursor-pointer"
+                className="whitespace-nowrap shrink-0 py-0.5 hover:text-[#111A2E] cursor-pointer"
               >
                 Policies
               </button>
             </div>
           ) : (
-            <span className="text-xs font-semibold text-[#0B3B2E] truncate">
+            <span className="text-xs font-semibold text-[#14284B] truncate">
               {roleLabels[currentRole].label} Portal
             </span>
           )}

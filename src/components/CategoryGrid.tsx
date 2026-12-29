@@ -24,15 +24,15 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
     <section className="py-1">
       <div className="flex items-baseline justify-between mb-4">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="font-serif text-2xl sm:text-[26px] font-semibold text-[#171513] tracking-tight">
+          <h2 className="font-serif text-2xl sm:text-[26px] font-semibold text-[#111A2E] tracking-tight">
             Curated Departments
           </h2>
-          <span className="text-xs text-[#7A7369]">· {activeCategories.length} collections</span>
+          <span className="text-xs text-[#667085]">· {activeCategories.length} collections</span>
         </div>
         {selectedCategoryId && (
           <button
             onClick={() => onSelectCategory(null)}
-            className="text-xs font-medium text-[#0B3B2E] hover:text-[#B5893A] underline underline-offset-4 cursor-pointer transition-colors"
+            className="text-xs font-medium text-[#14284B] hover:text-[#D4560F] underline underline-offset-4 cursor-pointer transition-colors"
           >
             View All Departments
           </button>
@@ -53,11 +53,11 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
             layout === "grid" ? "w-full" : "w-36 shrink-0 snap-start"
           } group rounded-xl overflow-hidden border text-left transition-all duration-200 cursor-pointer flex flex-col bg-white ${
             selectedCategoryId === null
-              ? "border-[#0B3B2E] ring-1 ring-[#0B3B2E]/20"
-              : "border-[#E7E0D3] hover:border-[#B5893A]/70"
+              ? "border-[#14284B] ring-1 ring-[#14284B]/20"
+              : "border-[#E4E7EC] hover:border-[#D4560F]/70"
           }`}
         >
-          <div className="h-24 w-full overflow-hidden relative bg-[#171513]">
+          <div className="h-24 w-full overflow-hidden relative bg-[#111A2E]">
             <img
               src={allEssentialsImageUrl}
               alt="All Departments"
@@ -70,7 +70,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
             </div>
           </div>
           <div className="p-3 flex-1 flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#171513] leading-tight">
+            <span className="text-xs font-semibold text-[#111A2E] leading-tight">
               All Essentials
             </span>
           </div>
@@ -89,11 +89,11 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
                 layout === "grid" ? "w-full" : "w-36 shrink-0 snap-start"
               } group rounded-xl overflow-hidden border text-left transition-all duration-200 cursor-pointer flex flex-col bg-white ${
                 isSelected
-                  ? "border-[#0B3B2E] ring-1 ring-[#0B3B2E]/20"
-                  : "border-[#E7E0D3] hover:border-[#B5893A]/70"
+                  ? "border-[#14284B] ring-1 ring-[#14284B]/20"
+                  : "border-[#E4E7EC] hover:border-[#D4560F]/70"
               }`}
             >
-              <div className="h-24 w-full overflow-hidden relative bg-[#F5F1E9]">
+              <div className="h-24 w-full overflow-hidden relative bg-[#F2F4F7]">
                 {!imgFailed && cat.imageUrl ? (
                   <img
                     src={cat.imageUrl}
@@ -105,7 +105,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-[#F5F1E9] text-[#0B3B2E]">
+                  <div className="w-full h-full flex items-center justify-center bg-[#F2F4F7] text-[#14284B]">
                     <ShoppingBag className="w-5 h-5" />
                   </div>
                 )}
@@ -113,13 +113,13 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
               <div className="p-3 flex-1 flex flex-col justify-between gap-1">
                 <span
                   className={`text-xs leading-snug line-clamp-1 ${
-                    isSelected ? "font-semibold text-[#0B3B2E]" : "font-medium text-[#171513]"
+                    isSelected ? "font-semibold text-[#14284B]" : "font-medium text-[#111A2E]"
                   }`}
                 >
                   {cat.name}
                 </span>
                 {layout === "grid" && cat.subcategories && cat.subcategories.length > 0 && (
-                  <span className="text-[11px] text-[#7A7369] truncate">
+                  <span className="text-[11px] text-[#667085] truncate">
                     {cat.subcategories.slice(0, 2).join(" · ")}
                   </span>
                 )}
