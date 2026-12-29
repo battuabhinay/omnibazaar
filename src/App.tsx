@@ -446,8 +446,18 @@ export const App: React.FC = () => {
     setTimeout(() => setLiveToast(null), 3500);
   };
 
+  // Require sign-in before any interactive customer action
+  const requireSignIn = (actionLabel = "continue"): boolean => {
+    if (currentUser) return true;
+    setAuthModalOpen(true);
+    setLiveToast(`Please sign in to ${actionLabel}.`);
+    setTimeout(() => setLiveToast(null), 4000);
+    return false;
+  };
+
   // Cart operations
   const handleAddToCart = (product: Product) => {
+    if (!requireSignIn("add items to your basket")) return;
     setCartItems((prev) => {
       const existing = prev.find((i) => i.productId === product.id);
       if (existing) {
@@ -469,6 +479,7 @@ export const App: React.FC = () => {
   };
 
   const handleUpdateQuantity = (productId: string, quantity: number) => {
+    if (!requireSignIn("update your basket")) return;
     if (quantity <= 0) {
       handleRemoveItem(productId);
       return;
@@ -479,11 +490,13 @@ export const App: React.FC = () => {
   };
 
   const handleRemoveItem = (productId: string) => {
+    if (!requireSignIn("update your basket")) return;
     setCartItems((prev) => prev.filter((i) => i.productId !== productId));
   };
 
   const handleToggleFavoriteProduct = async (productId: string) => {
-    const activeCustId = currentUser?.id || "usr-cust-1";
+    if (!requireSignIn("save favorite items")) return;
+    const activeCustId = currentUser!.id;
     setFavoriteProductIds((prev) =>
       prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
     );
@@ -498,7 +511,8 @@ export const App: React.FC = () => {
   };
 
   const handleToggleFavoriteSupplier = async (supplierId: string) => {
-    const activeCustId = currentUser?.id || "usr-cust-1";
+    if (!requireSignIn("save favorite shops")) return;
+    const activeCustId = currentUser!.id;
     setFavoriteSupplierIds((prev) =>
       prev.includes(supplierId) ? prev.filter((id) => id !== supplierId) : [...prev, supplierId]
     );
@@ -513,6 +527,7 @@ export const App: React.FC = () => {
   };
 
   const handleApplyBestShopOrder = (supplierId: string, matchedProducts: Product[]) => {
+    if (!requireSignIn("add items to your basket")) return;
     if (matchedProducts.length === 0) return;
     const involvedSupplierIds = new Set(matchedProducts.map((p) => p.supplierId));
     involvedSupplierIds.add(supplierId);
@@ -543,6 +558,7 @@ export const App: React.FC = () => {
 
   // Checkout Initiation
   const handleProceedToPayment = (supplierId: string, combined = false) => {
+    if (!requireSignIn("proceed to checkout")) return;
     setActiveCheckoutSupplierId(supplierId);
     setActiveCheckoutCombined(Boolean(combined));
     setCartOpen(false);
@@ -739,11 +755,22 @@ export const App: React.FC = () => {
         canSwitchPortals={canSwitchPortals}
         onRoleChange={handleRoleChange}
         cartItems={cartItems}
-        onOpenCart={() => setCartOpen(true)}
+        onOpenCart={() => {
+          if (!requireSignIn("view your basket")) return;
+          setCartOpen(true);
+        }}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(tab) => {
+          if ((tab === "orders" || tab === "favorites") && !requireSignIn(`view your ${tab}`)) {
+            return;
+          }
+          setActiveTab(tab);
+        }}
         onOpenLegal={() => setLegalOpen(true)}
-        onOpenComplaints={() => setComplaintsOpen(true)}
+        onOpenComplaints={() => {
+          if (!requireSignIn("contact support")) return;
+          setComplaintsOpen(true);
+        }}
         isRealtimeConnected={isRealtimeConnected}
         currentUser={currentUser}
         onOpenAuth={() => setAuthModalOpen(true)}
@@ -773,6 +800,7 @@ export const App: React.FC = () => {
           serviceAreas={serviceAreas}
           onSelectAddress={(addr) => setCurrentAddress(addr)}
           onAddNewAddress={async (newAddr) => {
+            if (!requireSignIn("save a delivery address")) return;
             const saved = await api.createAddress(newAddr);
             setCurrentAddress(saved);
             reloadData();
@@ -801,8 +829,16 @@ export const App: React.FC = () => {
             onViewProductDetails={(prod) => setSelectedProduct(prod)}
             onTrackOrder={(ord) => setSelectedOrderForTracking(ord)}
             activeViewTab={activeTab}
-            onNavigateTab={setActiveTab}
-            onOpenComplaints={() => setComplaintsOpen(true)}
+            onNavigateTab={(tab) => {
+              if ((tab === "orders" || tab === "favorites") && !requireSignIn(`view your ${tab}`)) {
+                return;
+              }
+              setActiveTab(tab);
+            }}
+            onOpenComplaints={() => {
+              if (!requireSignIn("contact support")) return;
+              setComplaintsOpen(true);
+            }}
           />
         )}
 
