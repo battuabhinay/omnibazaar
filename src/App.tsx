@@ -180,12 +180,6 @@ export const App: React.FC = () => {
     let cancelled = false;
     setOwnerChecking(true);
 
-    // Non-admin authenticated users (Customers/Suppliers/Riders) are immediately redirected home
-    if (currentUser && currentUser.role !== "admin") {
-      redirectToHome("Access Denied. You are not authorized.");
-      return;
-    }
-
     const checkOwnerSession = async () => {
       try {
         const check = await api.verifyOwnerAdminSession();
@@ -212,7 +206,7 @@ export const App: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [isOwnerRoute, currentUser]);
+  }, [isOwnerRoute]);
 
   // Restore persistent 30-day HttpOnly session cookie on public storefront mount
   useEffect(() => {
