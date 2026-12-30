@@ -80,20 +80,38 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
         {activeCategories.map((cat) => {
           const isSelected = selectedCategoryId === cat.id;
           const imgFailed = Boolean(failedImages[cat.id]);
+          const size = cat.buttonSize || "md";
+          const widthClass =
+            layout === "grid"
+              ? "w-full"
+              : size === "sm"
+              ? "w-28 shrink-0 snap-start"
+              : size === "lg"
+              ? "w-44 shrink-0 snap-start"
+              : "w-36 shrink-0 snap-start";
+          const imgHeightClass =
+            size === "sm" ? "h-16" : size === "lg" ? "h-32" : "h-24";
+          const padClass = size === "sm" ? "p-2" : size === "lg" ? "p-3.5" : "p-3";
+          const customCardStyle: React.CSSProperties = {
+            ...(cat.bgColor ? { backgroundColor: cat.bgColor } : {}),
+            ...(cat.borderColor && !isSelected ? { borderColor: cat.borderColor } : {}),
+          };
+          const customTextStyle: React.CSSProperties = cat.textColor
+            ? { color: cat.textColor }
+            : {};
 
           return (
             <button
               key={cat.id}
               onClick={() => onSelectCategory(isSelected ? null : cat.id)}
-              className={`${
-                layout === "grid" ? "w-full" : "w-36 shrink-0 snap-start"
-              } group rounded-xl overflow-hidden border text-left transition-all duration-200 cursor-pointer flex flex-col bg-white ${
+              style={customCardStyle}
+              className={`${widthClass} group rounded-xl overflow-hidden border text-left transition-all duration-200 cursor-pointer flex flex-col bg-white ${
                 isSelected
                   ? "border-[#14284B] ring-1 ring-[#14284B]/20"
                   : "border-[#E4E7EC] hover:border-[#D4560F]/70"
               }`}
             >
-              <div className="h-24 w-full overflow-hidden relative bg-[#F2F4F7]">
+              <div className={`${imgHeightClass} w-full overflow-hidden relative bg-[#F2F4F7]`}>
                 {!imgFailed && cat.imageUrl ? (
                   <img
                     src={cat.imageUrl}
@@ -109,17 +127,29 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
                     <ShoppingBag className="w-5 h-5" />
                   </div>
                 )}
+                {cat.discountText && cat.discountText.trim() && (
+                  <span
+                    style={{ backgroundColor: cat.discountBgColor || "#D4560F" }}
+                    className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold text-white shadow-sm leading-tight"
+                  >
+                    {cat.discountText.trim()}
+                  </span>
+                )}
               </div>
-              <div className="p-3 flex-1 flex flex-col justify-between gap-1">
+              <div className={`${padClass} flex-1 flex flex-col justify-between gap-1`}>
                 <span
-                  className={`text-xs leading-snug line-clamp-1 ${
+                  style={customTextStyle}
+                  className={`${size === "lg" ? "text-sm" : size === "sm" ? "text-[11px]" : "text-xs"} leading-snug line-clamp-1 ${
                     isSelected ? "font-semibold text-[#14284B]" : "font-medium text-[#111A2E]"
                   }`}
                 >
                   {cat.name}
                 </span>
                 {layout === "grid" && cat.subcategories && cat.subcategories.length > 0 && (
-                  <span className="text-[11px] text-[#667085] truncate">
+                  <span
+                    style={cat.textColor ? { color: cat.textColor, opacity: 0.75 } : undefined}
+                    className="text-[11px] text-[#667085] truncate"
+                  >
                     {cat.subcategories.slice(0, 2).join(" · ")}
                   </span>
                 )}

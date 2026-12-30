@@ -462,6 +462,13 @@ class MarketplaceDatabase {
       categoryId: slide.categoryId && slide.categoryId !== "" ? slide.categoryId : null,
       isActive: slide.isActive !== undefined ? Boolean(slide.isActive) : true,
       displayOrder: slide.displayOrder !== undefined ? Number(slide.displayOrder) : slides.length + 1,
+      bgColor: slide.bgColor || undefined,
+      eyebrowColor: slide.eyebrowColor || undefined,
+      textColor: slide.textColor || undefined,
+      ctaBgColor: slide.ctaBgColor || undefined,
+      ctaTextColor: slide.ctaTextColor || undefined,
+      discountText: slide.discountText?.trim() || "",
+      discountBgColor: slide.discountBgColor || undefined,
     };
     slides.push(newSlide);
     slides.sort((a, b) => a.displayOrder - b.displayOrder);
@@ -694,6 +701,12 @@ class MarketplaceDatabase {
         Array.isArray(category.subcategories) && category.subcategories.length > 0
           ? category.subcategories
           : ["Daily Essentials"],
+      bgColor: category.bgColor || undefined,
+      textColor: category.textColor || undefined,
+      borderColor: category.borderColor || undefined,
+      buttonSize: category.buttonSize || "md",
+      discountText: category.discountText?.trim() || "",
+      discountBgColor: category.discountBgColor || undefined,
     };
     this.state.categories.push(created);
     this.save(env);

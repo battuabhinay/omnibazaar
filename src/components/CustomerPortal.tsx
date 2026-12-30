@@ -635,50 +635,96 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
       {/* Classic Royal Showcase Hero (Pure Visuals — Motion & Category Reel Buttons Hidden) */}
-      {activeViewTab !== "categories" && (
-        <section className="relative rounded-2xl overflow-hidden bg-[#101B33] border border-[#2C3530] text-[#F6F7F9] min-h-[340px] sm:min-h-[410px] flex items-center shadow-lg">
-          <div className="absolute inset-0 z-0 overflow-hidden">
-            <img
-              key={activeReel.id}
-              src={activeReel.imageUrl}
-              alt={activeReel.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover animate-ken-burns"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0C1528]/92 via-[#0C1528]/68 to-[#0C1528]/20" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0C1528]/75 via-transparent to-transparent" />
-          </div>
+      {activeViewTab !== "categories" && (() => {
+        const heroBg = activeReel.bgColor || "#0C1528";
+        const heroEyebrowColor = activeReel.eyebrowColor || "#FF8A3D";
+        const heroTextColor = activeReel.textColor || "#F6F7F9";
+        const heroCtaBg = activeReel.ctaBgColor || "#FF8A3D";
+        const heroCtaText = activeReel.ctaTextColor || "#111A2E";
+        const heroDiscount = activeReel.discountText?.trim() || "";
+        const heroDiscountBg = activeReel.discountBgColor || "#D4560F";
 
-          <div key={activeReel.id} className="relative z-10 max-w-2xl px-7 sm:px-14 py-12 space-y-4 animate-fade-up">
-            <p className="text-xs font-medium tracking-widest uppercase text-[#FF8A3D]">
-              {activeReel.eyebrow}
-            </p>
-            <h1 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-[#F6F7F9] text-balance">
-              {activeReel.title}
-            </h1>
-            <p className="text-xs sm:text-sm text-[#DDE1E8] leading-relaxed max-w-lg">
-              {activeReel.subtitle}
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategoryId(activeReel.categoryId);
-                  document.getElementById("catalog-products")?.scrollIntoView({ behavior: "smooth" });
+        return (
+          <section
+            style={{ backgroundColor: heroBg }}
+            className="relative rounded-2xl overflow-hidden border border-[#2C3530] min-h-[340px] sm:min-h-[410px] flex items-center shadow-lg"
+          >
+            <div className="absolute inset-0 z-0 overflow-hidden">
+              <img
+                key={activeReel.id}
+                src={activeReel.imageUrl}
+                alt={activeReel.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover animate-ken-burns"
+              />
+              <div
+                style={{
+                  background: `linear-gradient(to right, ${heroBg}eb, ${heroBg}ad, ${heroBg}33)`,
                 }}
-                className="px-6 py-2.5 rounded-lg bg-[#FF8A3D] hover:bg-[#C39B53] active:scale-95 text-[#111A2E] text-xs font-semibold tracking-wide transition-all cursor-pointer whitespace-nowrap shrink-0"
-              >
-                {activeReel.ctaLabel || "Explore Collection"}
-              </button>
-              <span className="text-xs font-medium text-[#DDE1E8]/90 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#FF8A3D]" />
-                Flat ₹20 Delivery · Verified Neighbourhood Stores
-              </span>
+                className="absolute inset-0"
+              />
+              <div
+                style={{
+                  background: `linear-gradient(to top, ${heroBg}bf, transparent)`,
+                }}
+                className="absolute inset-0"
+              />
             </div>
-          </div>
-        </section>
-      )}
+
+            <div key={activeReel.id} className="relative z-10 max-w-2xl px-7 sm:px-14 py-12 space-y-4 animate-fade-up">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {heroDiscount && (
+                  <span
+                    style={{ backgroundColor: heroDiscountBg }}
+                    className="inline-block px-3 py-1 rounded-full text-[11px] font-bold tracking-wide text-white shadow-sm"
+                  >
+                    {heroDiscount}
+                  </span>
+                )}
+                <p
+                  style={{ color: heroEyebrowColor }}
+                  className="text-xs font-medium tracking-widest uppercase"
+                >
+                  {activeReel.eyebrow}
+                </p>
+              </div>
+              <h1
+                style={{ color: heroTextColor }}
+                className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12] text-balance"
+              >
+                {activeReel.title}
+              </h1>
+              <p
+                style={{ color: heroTextColor, opacity: 0.88 }}
+                className="text-xs sm:text-sm leading-relaxed max-w-lg"
+              >
+                {activeReel.subtitle}
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategoryId(activeReel.categoryId);
+                    document.getElementById("catalog-products")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  style={{ backgroundColor: heroCtaBg, color: heroCtaText }}
+                  className="px-6 py-2.5 rounded-lg hover:brightness-105 active:scale-95 text-xs font-semibold tracking-wide transition-all cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {activeReel.ctaLabel || "Explore Collection"}
+                </button>
+                <span
+                  style={{ color: heroTextColor, opacity: 0.9 }}
+                  className="text-xs font-medium flex items-center gap-1.5"
+                >
+                  <ShieldCheck style={{ color: heroEyebrowColor }} className="w-4 h-4" />
+                  Flat ₹20 Delivery · Verified Neighbourhood Stores
+                </span>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Search Bar & Smart Multi-Item Best-Shop Finder */}
       <section className="space-y-4">

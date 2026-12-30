@@ -128,6 +128,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           await api.saveAdminHeroSlide({
             ...form,
             categoryId: form.categoryId || null,
+            discountText: String(form.discountText || "").trim(),
           });
           break;
         case "category": {
@@ -144,6 +145,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             displayOrder: Number(form.displayOrder) || 1,
             isActive: Boolean(form.isActive),
             subcategories: subcategories.length > 0 ? subcategories : ["Daily Essentials"],
+            bgColor: form.bgColor || undefined,
+            textColor: form.textColor || undefined,
+            borderColor: form.borderColor || undefined,
+            buttonSize: form.buttonSize || "md",
+            discountText: String(form.discountText || "").trim(),
+            discountBgColor: form.discountBgColor || undefined,
           });
           break;
         }

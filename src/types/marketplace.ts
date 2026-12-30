@@ -143,6 +143,12 @@ export interface Category {
   isActive: boolean;
   displayOrder: number;
   subcategories: string[];
+  bgColor?: string;
+  textColor?: string;
+  borderColor?: string;
+  buttonSize?: 'sm' | 'md' | 'lg';
+  discountText?: string;
+  discountBgColor?: string;
 }
 
 export interface Product {
@@ -324,6 +330,13 @@ export interface HeroTemplateSlide {
   categoryId: string | null;
   isActive: boolean;
   displayOrder: number;
+  bgColor?: string;
+  eyebrowColor?: string;
+  textColor?: string;
+  ctaBgColor?: string;
+  ctaTextColor?: string;
+  discountText?: string;
+  discountBgColor?: string;
 }
 
 export interface StorefrontConfig {

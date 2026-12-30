@@ -168,6 +168,13 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
           categoryId: target.data?.categoryId || "",
           displayOrder: target.data?.displayOrder ?? 1,
           isActive: target.data?.isActive ?? true,
+          bgColor: target.data?.bgColor || "#0C1528",
+          eyebrowColor: target.data?.eyebrowColor || "#FF8A3D",
+          textColor: target.data?.textColor || "#F6F7F9",
+          ctaBgColor: target.data?.ctaBgColor || "#FF8A3D",
+          ctaTextColor: target.data?.ctaTextColor || "#111A2E",
+          discountText: target.data?.discountText || "",
+          discountBgColor: target.data?.discountBgColor || "#D4560F",
         });
         break;
       case "category":
@@ -181,6 +188,12 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
           displayOrder: target.data?.displayOrder ?? categories.length + 1,
           isActive: target.data?.isActive ?? true,
           subcategoriesText: (target.data?.subcategories || ["Daily Essentials"]).join(", "),
+          bgColor: target.data?.bgColor || "#ffffff",
+          textColor: target.data?.textColor || "#111A2E",
+          borderColor: target.data?.borderColor || "#E4E7EC",
+          buttonSize: target.data?.buttonSize || "md",
+          discountText: target.data?.discountText || "",
+          discountBgColor: target.data?.discountBgColor || "#D4560F",
         });
         break;
       case "product":
@@ -476,6 +489,99 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
                   />
                 </div>
               </div>
+              <div className="p-3.5 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#14284B]">
+                  Template Colors
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                  {[
+                    { key: "bgColor", label: "Overlay Bg", fallback: "#0C1528" },
+                    { key: "eyebrowColor", label: "Accent", fallback: "#FF8A3D" },
+                    { key: "textColor", label: "Text", fallback: "#F6F7F9" },
+                    { key: "ctaBgColor", label: "Button Bg", fallback: "#FF8A3D" },
+                    { key: "ctaTextColor", label: "Button Text", fallback: "#111A2E" },
+                  ].map((c) => (
+                    <div key={c.key} className="space-y-1">
+                      <label className="block text-[10px] font-semibold text-[#475467]">
+                        {c.label}
+                      </label>
+                      <div className="flex items-center gap-1.5 bg-white border border-[#E4E7EC] rounded-lg px-1.5 py-1">
+                        <input
+                          type="color"
+                          value={form[c.key] || c.fallback}
+                          onChange={(e) => setForm({ ...form, [c.key]: e.target.value })}
+                          className="w-6 h-6 rounded border-0 cursor-pointer bg-transparent shrink-0"
+                        />
+                        <input
+                          type="text"
+                          value={form[c.key] || c.fallback}
+                          onChange={(e) => setForm({ ...form, [c.key]: e.target.value })}
+                          className="w-full text-[10px] font-mono text-[#111A2E] focus:outline-none min-w-0"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A3412]">
+                    Discount Badge (Optional)
+                  </p>
+                  {form.discountText ? (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, discountText: "" })}
+                      className="text-[11px] font-semibold text-rose-700 hover:underline cursor-pointer"
+                    >
+                      Remove Discount
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, discountText: "20% OFF" })}
+                      className="text-[11px] font-semibold text-[#14284B] hover:underline cursor-pointer"
+                    >
+                      + Add Discount
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                      Discount Label (leave blank to hide)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.discountText || ""}
+                      onChange={(e) => setForm({ ...form, discountText: e.target.value })}
+                      placeholder="e.g. 25% OFF, FLAT ₹50 OFF"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                      Badge Color
+                    </label>
+                    <div className="flex items-center gap-1.5 bg-white border border-[#E4E7EC] rounded-lg px-2 py-1.5">
+                      <input
+                        type="color"
+                        value={form.discountBgColor || "#D4560F"}
+                        onChange={(e) => setForm({ ...form, discountBgColor: e.target.value })}
+                        className="w-6 h-6 rounded border-0 cursor-pointer bg-transparent shrink-0"
+                      />
+                      <input
+                        type="text"
+                        value={form.discountBgColor || "#D4560F"}
+                        onChange={(e) => setForm({ ...form, discountBgColor: e.target.value })}
+                        className="w-full text-[11px] font-mono text-[#111A2E] focus:outline-none min-w-0"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <label className="flex items-center gap-2 font-medium text-[#111A2E] cursor-pointer">
                 <input
                   type="checkbox"
@@ -535,7 +641,19 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
                   className={inputClass}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3 items-center">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className={labelClass}>Button Size</label>
+                  <select
+                    value={form.buttonSize || "md"}
+                    onChange={(e) => setForm({ ...form, buttonSize: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="sm">Small (Compact)</option>
+                    <option value="md">Medium (Default)</option>
+                    <option value="lg">Large (Featured)</option>
+                  </select>
+                </div>
                 <div>
                   <label className={labelClass}>Display Order</label>
                   <input
@@ -546,15 +664,107 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
                     className={inputClass}
                   />
                 </div>
-                <label className="flex items-center gap-2 font-medium text-[#111A2E] pt-5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(form.isActive)}
-                    onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  />
-                  <span>Active on Storefront</span>
-                </label>
               </div>
+
+              <div className="p-3.5 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#14284B]">
+                  Category Button Colors
+                </p>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {[
+                    { key: "bgColor", label: "Background", fallback: "#ffffff" },
+                    { key: "textColor", label: "Text Color", fallback: "#111A2E" },
+                    { key: "borderColor", label: "Border", fallback: "#E4E7EC" },
+                  ].map((c) => (
+                    <div key={c.key} className="space-y-1">
+                      <label className="block text-[10px] font-semibold text-[#475467]">
+                        {c.label}
+                      </label>
+                      <div className="flex items-center gap-1.5 bg-white border border-[#E4E7EC] rounded-lg px-1.5 py-1">
+                        <input
+                          type="color"
+                          value={form[c.key] || c.fallback}
+                          onChange={(e) => setForm({ ...form, [c.key]: e.target.value })}
+                          className="w-6 h-6 rounded border-0 cursor-pointer bg-transparent shrink-0"
+                        />
+                        <input
+                          type="text"
+                          value={form[c.key] || c.fallback}
+                          onChange={(e) => setForm({ ...form, [c.key]: e.target.value })}
+                          className="w-full text-[10px] font-mono text-[#111A2E] focus:outline-none min-w-0"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#9A3412]">
+                    Category Discount Badge (Optional)
+                  </p>
+                  {form.discountText ? (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, discountText: "" })}
+                      className="text-[11px] font-semibold text-rose-700 hover:underline cursor-pointer"
+                    >
+                      Remove Discount
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, discountText: "15% OFF" })}
+                      className="text-[11px] font-semibold text-[#14284B] hover:underline cursor-pointer"
+                    >
+                      + Add Discount
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                      Discount Label (leave blank to hide)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.discountText || ""}
+                      onChange={(e) => setForm({ ...form, discountText: e.target.value })}
+                      placeholder="e.g. 20% OFF, UP TO 30%"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                      Badge Color
+                    </label>
+                    <div className="flex items-center gap-1.5 bg-white border border-[#E4E7EC] rounded-lg px-2 py-1.5">
+                      <input
+                        type="color"
+                        value={form.discountBgColor || "#D4560F"}
+                        onChange={(e) => setForm({ ...form, discountBgColor: e.target.value })}
+                        className="w-6 h-6 rounded border-0 cursor-pointer bg-transparent shrink-0"
+                      />
+                      <input
+                        type="text"
+                        value={form.discountBgColor || "#D4560F"}
+                        onChange={(e) => setForm({ ...form, discountBgColor: e.target.value })}
+                        className="w-full text-[11px] font-mono text-[#111A2E] focus:outline-none min-w-0"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 font-medium text-[#111A2E] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.isActive)}
+                  onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+                />
+                <span>Active on Storefront</span>
+              </label>
             </>
           )}
 
