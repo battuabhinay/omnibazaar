@@ -1193,85 +1193,206 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </div>
           )}
 
-          {/* 8. USERS TABLE */}
-          {activeTab === "users" && (
-            <div className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between">
-                <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
-                  Users Table ({users.length})
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setEditTarget({ type: "user", data: null })}
-                  className="px-3.5 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add User</span>
-                </button>
+          {/* 8. USERS — 3 SEPARATE TABLES (CUSTOMERS, DELIVERY BOYS, SHOPKEEPERS) */}
+          {activeTab === "users" && (() => {
+            const matchesSearch = (u: (typeof users)[number]) =>
+              !q ||
+              u.fullName.toLowerCase().includes(q) ||
+              (u.email || "").toLowerCase().includes(q) ||
+              u.phone.toLowerCase().includes(q);
+
+            const customerUsers = users.filter((u) => u.role === "customer" && matchesSearch(u));
+            const deliveryUsers = users.filter((u) => u.role === "delivery" && matchesSearch(u));
+            const shopkeeperUsers = users.filter((u) => u.role === "supplier" && matchesSearch(u));
+
+            const sections = [
+              {
+                id: "customers",
+                title: "Customers Table",
+                subtitle: "Registered shoppers and marketplace buyers",
+                badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+                icon: Users,
+                rows: customerUsers,
+                emptyText: "No customers found.",
+                defaultRole: "customer" as const,
+              },
+              {
+                id: "delivery",
+                title: "Delivery Boys Table",
+                subtitle: "Registered delivery partners and riders",
+                badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+                icon: Truck,
+                rows: deliveryUsers,
+                emptyText: "No delivery boys found.",
+                defaultRole: "delivery" as const,
+              },
+              {
+                id: "shopkeepers",
+                title: "Shopkeepers Table",
+                subtitle: "Registered store owners and suppliers",
+                badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+                icon: Store,
+                rows: shopkeeperUsers,
+                emptyText: "No shopkeepers found.",
+                defaultRole: "supplier" as const,
+              },
+            ];
+
+            return (
+              <div className="space-y-6">
+                {/* Summary Header Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="grid grid-cols-3 gap-3 flex-1 min-w-[260px]">
+                    {sections.map((sec) => {
+                      const SecIcon = sec.icon;
+                      return (
+                        <div
+                          key={sec.id}
+                          className="bg-white rounded-xl border border-[#E4E7EC] px-4 py-3 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-[#667085] truncate">
+                              {sec.title.replace(" Table", "")}
+                            </p>
+                            <p className="text-xl font-bold text-[#111A2E] tabular-nums">
+                              {sec.rows.length}
+                            </p>
+                          </div>
+                          <span className={`p-2 rounded-lg border shrink-0 ${sec.badgeClass}`}>
+                            <SecIcon className="w-4 h-4" />
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditTarget({ type: "user", data: null })}
+                    className="px-4 py-2.5 rounded-lg bg-[#14284B] hover:bg-[#1f3b6d] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add User</span>
+                  </button>
+                </div>
+
+                {/* 3 Separate Tables */}
+                {sections.map((sec) => {
+                  const SecIcon = sec.icon;
+                  return (
+                    <div
+                      key={sec.id}
+                      className="bg-white rounded-xl border border-[#E4E7EC] overflow-hidden"
+                    >
+                      <div className="px-5 py-4 border-b border-[#E4E7EC] flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className={`p-2 rounded-lg border ${sec.badgeClass}`}>
+                            <SecIcon className="w-4 h-4" />
+                          </span>
+                          <div>
+                            <h2 className="font-serif text-lg font-semibold text-[#111A2E]">
+                              {sec.title} ({sec.rows.length})
+                            </h2>
+                            <p className="text-[11px] text-[#667085]">{sec.subtitle}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditTarget({
+                              type: "user",
+                              data: { role: sec.defaultRole },
+                            })
+                          }
+                          className="px-3 py-1.5 rounded-lg border border-[#E4E7EC] bg-[#F6F7F9] hover:bg-[#EEF0F4] text-[#14284B] text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Add {sec.title.replace(/s? Table$/, "")}</span>
+                        </button>
+                      </div>
+
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs">
+                          <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
+                            <tr>
+                              <th className="px-4 py-3">Name</th>
+                              <th className="px-4 py-3">Phone / Email</th>
+                              <th className="px-4 py-3">Role</th>
+                              <th className="px-4 py-3">Status</th>
+                              <th className="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#EEF0F4]">
+                            {sec.rows.length === 0 ? (
+                              <tr>
+                                <td
+                                  colSpan={5}
+                                  className="px-4 py-6 text-center text-[#667085] text-xs"
+                                >
+                                  {sec.emptyText}
+                                </td>
+                              </tr>
+                            ) : (
+                              sec.rows.map((u) => (
+                                <tr key={u.id} className="hover:bg-[#F6F7F9]/60">
+                                  <td className="px-4 py-3 font-semibold text-[#111A2E]">
+                                    {u.fullName}
+                                  </td>
+                                  <td className="px-4 py-3 text-[#475467]">
+                                    {u.phone || "—"} {u.email ? `· ${u.email}` : ""}
+                                  </td>
+                                  <td className="px-4 py-3 font-mono">{u.role}</td>
+                                  <td className="px-4 py-3">
+                                    <span
+                                      className={
+                                        u.status === "active"
+                                          ? "text-[#14284B] font-medium"
+                                          : "text-rose-700 font-medium"
+                                      }
+                                    >
+                                      {u.status}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3 text-right">
+                                    <div className="inline-flex items-center gap-1.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => setEditTarget({ type: "user", data: u })}
+                                        className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
+                                        aria-label={`Edit ${u.fullName}`}
+                                      >
+                                        <Edit className="w-3.5 h-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setDeleteTarget({
+                                            label: `user "${u.fullName}"`,
+                                            onConfirm: () =>
+                                              runProtected(
+                                                () => api.deleteAdminUser(u.id),
+                                                "User deleted."
+                                              ),
+                                          })
+                                        }
+                                        className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                        aria-label={`Delete ${u.fullName}`}
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F6F7F9] border-b border-[#E4E7EC] text-[#667085] text-[11px]">
-                    <tr>
-                      <th className="px-4 py-3">Name</th>
-                      <th className="px-4 py-3">Phone / Email</th>
-                      <th className="px-4 py-3">Role</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EEF0F4]">
-                    {users
-                      .filter(
-                        (u) =>
-                          !q ||
-                          u.fullName.toLowerCase().includes(q) ||
-                          (u.email || "").toLowerCase().includes(q) ||
-                          u.phone.toLowerCase().includes(q)
-                      )
-                      .map((u) => (
-                        <tr key={u.id} className="hover:bg-[#F6F7F9]/60">
-                          <td className="px-4 py-3 font-semibold">{u.fullName}</td>
-                          <td className="px-4 py-3 text-[#475467]">
-                            {u.phone} {u.email ? `· ${u.email}` : ""}
-                          </td>
-                          <td className="px-4 py-3 font-mono">{u.role}</td>
-                          <td className="px-4 py-3">
-                            <span className={u.status === "active" ? "text-[#14284B] font-medium" : "text-rose-700 font-medium"}>
-                              {u.status}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            <div className="inline-flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => setEditTarget({ type: "user", data: u })}
-                                className="p-1.5 rounded-lg border border-[#E4E7EC] text-[#14284B] hover:bg-[#F6F7F9] cursor-pointer"
-                              >
-                                <Edit className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setDeleteTarget({
-                                    label: `user "${u.fullName}"`,
-                                    onConfirm: () =>
-                                      runProtected(() => api.deleteAdminUser(u.id), "User deleted."),
-                                  })
-                                }
-                                className="p-1.5 rounded-lg border border-[#E4E7EC] text-rose-600 hover:bg-rose-50 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* 9. SERVICE AREAS TABLE */}
           {activeTab === "serviceAreas" && (
