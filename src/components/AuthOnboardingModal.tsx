@@ -18,11 +18,14 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { RazorpayModal } from "./RazorpayModal";
+import { t, type AppLanguage } from "../lib/i18n";
 import type { User, SupplierProfile, DeliveryPartner, UserRole } from "../types/marketplace";
 
 interface AuthOnboardingModalProps {
   isOpen: boolean;
   initialMode?: "login" | "supplier" | "rider";
+  language: AppLanguage;
+  onChangeLanguage: (lang: AppLanguage) => void;
   onClose: () => void;
   onAuthenticated: (
     user: User,
@@ -70,6 +73,8 @@ const LABEL_CLASS =
 export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
   isOpen,
   initialMode = "login",
+  language,
+  onChangeLanguage,
   onClose,
   onAuthenticated,
   onSupplierRegistered,
@@ -464,7 +469,38 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
         </div>
 
         {/* Classic Segmented Tab Switcher */}
-        <div className="px-5 pt-4 bg-[#F6F7F9]">
+        <div className="px-5 pt-4 space-y-3 bg-[#F6F7F9]">
+          {/* Language Selection for Customer, Shopkeeper & Delivery Partner */}
+          <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#DDE1E8]">
+            <span className="text-[11px] font-semibold text-[#475467]">
+              {t(language, "authSelectLanguage")}
+            </span>
+            <div className="inline-flex items-center p-0.5 rounded-lg bg-[#EEF0F4] border border-[#DDE1E8] gap-0.5">
+              <button
+                type="button"
+                onClick={() => onChangeLanguage("en")}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                  language === "en"
+                    ? "bg-[#14284B] text-white"
+                    : "text-[#475467] hover:text-[#111A2E]"
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeLanguage("te")}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                  language === "te"
+                    ? "bg-[#14284B] text-white"
+                    : "text-[#475467] hover:text-[#111A2E]"
+                }`}
+              >
+                తెలుగు
+              </button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 p-1 rounded-2xl bg-[#EFE9DD] border border-[#DDE1E8] gap-1 text-[11px] font-semibold">
             <button
               type="button"
@@ -476,7 +512,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               }`}
             >
               <UserCheck className="w-3.5 h-3.5" />
-              <span>Sign In</span>
+              <span>{t(language, "authTabSignIn")}</span>
             </button>
             <button
               type="button"
@@ -488,7 +524,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               }`}
             >
               <Store className="w-3.5 h-3.5" />
-              <span>Register Store</span>
+              <span>{t(language, "authTabStore")}</span>
             </button>
             <button
               type="button"
@@ -500,7 +536,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               }`}
             >
               <Truck className="w-3.5 h-3.5" />
-              <span>Join Fleet</span>
+              <span>{t(language, "authTabFleet")}</span>
             </button>
           </div>
         </div>

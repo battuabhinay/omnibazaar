@@ -12,7 +12,9 @@ import { OrderTrackingModal } from "./components/OrderTrackingModal";
 import { LegalModal } from "./components/LegalModal";
 import { ComplaintsModal } from "./components/ComplaintsModal";
 import { AuthOnboardingModal } from "./components/AuthOnboardingModal";
+import { SettingsModal } from "./components/SettingsModal";
 import { OwnerLoginView } from "./components/OwnerLoginView";
+import { loadSavedLanguage, saveLanguage, type AppLanguage } from "./lib/i18n";
 import { useRealtime } from "./lib/useRealtime";
 import { INITIAL_STOREFRONT_CONFIG } from "./data/marketplaceCatalog";
 import * as api from "./lib/api";
@@ -96,7 +98,15 @@ export const App: React.FC = () => {
   const [legalOpen, setLegalOpen] = useState(false);
   const [complaintsOpen, setComplaintsOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [language, setLanguage] = useState<AppLanguage>(() => loadSavedLanguage());
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  const handleChangeLanguage = (lang: AppLanguage) => {
+    setLanguage(lang);
+    saveLanguage(lang);
+    document.documentElement.lang = lang;
+  };
   const [termsAccepted, setTermsAccepted] = useState<boolean>(() => {
     try {
       return localStorage.getItem("flashbazaar_terms_accepted") === "true";
@@ -769,6 +779,8 @@ export const App: React.FC = () => {
         currentUser={currentUser}
         onOpenAuth={() => setAuthModalOpen(true)}
         onSignOut={handleSignOut}
+        language={language}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       {/* Notification Banner */}
@@ -833,6 +845,7 @@ export const App: React.FC = () => {
               if (!requireSignIn("contact support")) return;
               setComplaintsOpen(true);
             }}
+            language={language}
           />
         )}
 
@@ -1112,9 +1125,11 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Google Sign-In, Mobile OTP & Partner Onboarding Modal */}
+      {/* Sign-In, Mobile OTP & Partner Onboarding Modal */}
       <AuthOnboardingModal
         isOpen={authModalOpen}
+        language={language}
+        onChangeLanguage={handleChangeLanguage}
         onClose={() => setAuthModalOpen(false)}
         onAuthenticated={(user, role, profiles) => {
           if (!termsAccepted) {
@@ -1241,6 +1256,17 @@ export const App: React.FC = () => {
           </p>
         </div>
       </footer>
+      {/* Settings Modal (Language, Live Customer Care & Sign Out) */}
+      <SettingsModal
+        isOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        language={language}
+        onChangeLanguage={handleChangeLanguage}
+        storefront={storefront}
+        currentUser={currentUser}
+        onSignOut={handleSignOut}
+        onOpenAuth={() => setAuthModalOpen(true)}
+      />
     </div>
   );
 };

@@ -18,6 +18,7 @@ import { CategoryGrid } from "./CategoryGrid";
 import { ProductCard } from "./ProductCard";
 import { Catalog } from "./Catalog";
 import { INITIAL_STOREFRONT_CONFIG } from "../data/marketplaceCatalog";
+import { t, type AppLanguage } from "../lib/i18n";
 import {
   createWantedItemFromProduct,
   createWantedItemFromTerm,
@@ -56,6 +57,7 @@ interface CustomerPortalProps {
   activeViewTab: string;
   onNavigateTab?: (tab: string) => void;
   onOpenComplaints: () => void;
+  language?: AppLanguage;
 }
 
 export const CustomerPortal: React.FC<CustomerPortalProps> = ({
@@ -78,6 +80,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
   activeViewTab,
   onNavigateTab,
   onOpenComplaints,
+  language = "en",
 }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
@@ -735,7 +738,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search items or type a list (e.g. milk, tomatoes, eggs, rice) to find the best shop..."
+              placeholder={t(language, "searchPlaceholder")}
               className="w-full pl-11 pr-28 py-3 rounded-xl border border-[#E4E7EC] bg-white text-xs sm:text-sm text-[#111A2E] placeholder:text-[#98A2B3] focus:outline-none focus:border-[#14284B] transition-colors"
             />
             <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
@@ -1001,6 +1004,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
         onSelectCategory={setSelectedCategoryId}
         layout={activeViewTab === "categories" ? "grid" : "carousel"}
         allEssentialsImageUrl={storefront.allEssentialsImageUrl}
+        language={language}
       />
 
       {/* Local Partner Stores (Choose Shop Yourself + Add to Favorite Shops) */}
@@ -1008,7 +1012,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
         <div className="flex items-baseline justify-between">
           <div className="flex items-baseline gap-2.5">
             <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#111A2E]">
-              Trusted Stores in {currentAddress.city}
+              {t(language, "trustedStores")} {currentAddress.city}
             </h2>
             <span className="text-xs text-[#667085]">· Choose a shop or save to Favorites</span>
           </div>
@@ -1149,7 +1153,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
             <div className="flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-[#14284B]" />
               <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
-                Omnibazaar 24/7 Customer Support & Grievance Desk
+                {t(language, "supportHeading")}
               </h2>
             </div>
             <p className="text-xs text-[#667085] mt-1 max-w-xl leading-relaxed">
@@ -1163,7 +1167,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
             className="px-5 py-3 rounded-xl bg-[#14284B] hover:bg-[#213B6B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors shadow-xs whitespace-nowrap shrink-0"
           >
             <Mail className="w-4 h-4 text-[#FF8A3D]" />
-            <span>Open Support & Grievance Ticket Desk</span>
+            <span>{t(language, "openSupportDesk")}</span>
           </button>
         </div>
 
@@ -1172,15 +1176,17 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
             <Mail className="w-5 h-5 text-[#14284B] shrink-0 mt-0.5" />
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] block">
-                Official Email Support
+                {t(language, "settingsEmail")}
               </span>
               <a
-                href="mailto:support@omnibazaar.in"
+                href={`mailto:${storefront.supportEmail || "support@omnibazaar.in"}`}
                 className="text-xs font-semibold text-[#111A2E] hover:text-[#14284B] transition-colors mt-0.5 block"
               >
-                support@omnibazaar.in
+                {storefront.supportEmail || "support@omnibazaar.in"}
               </a>
-              <span className="text-[10px] text-[#667085] block mt-0.5">Response within 2 hours</span>
+              <span className="text-[10px] text-[#667085] block mt-0.5">
+                {storefront.supportHours || "24/7 Active"}
+              </span>
             </div>
           </div>
 
@@ -1188,15 +1194,20 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
             <Phone className="w-5 h-5 text-[#14284B] shrink-0 mt-0.5" />
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] block">
-                Toll-Free Helpline
+                {t(language, "settingsTollFree")}
               </span>
               <a
-                href="tel:18003452999"
+                href={`tel:${(storefront.supportTollFree || "18003452999").replace(/[^\d+]/g, "")}`}
                 className="text-xs font-semibold text-[#111A2E] hover:text-[#14284B] transition-colors mt-0.5 block font-mono"
               >
-                1800-FLASH-BAZAAR
+                {storefront.supportTollFree || "1800-FLASH-BAZAAR"}
               </a>
-              <span className="text-[10px] text-[#667085] block mt-0.5">+91 40 2345 6789 (24/7 Active)</span>
+              <a
+                href={`tel:${(storefront.supportPhone || "+914023456789").replace(/[^\d+]/g, "")}`}
+                className="text-[10px] text-[#667085] hover:text-[#14284B] block mt-0.5"
+              >
+                {storefront.supportPhone || "+91 40 2345 6789"} ({storefront.supportHours || "24/7 Active"})
+              </a>
             </div>
           </div>
 
@@ -1204,10 +1215,10 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
             <ShieldCheck className="w-5 h-5 text-[#14284B] shrink-0 mt-0.5" />
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#667085] block">
-                Headquarters Address
+                {t(language, "settingsAddress")}
               </span>
               <span className="text-xs font-medium text-[#111A2E] mt-0.5 block">
-                HITEC City, Hyderabad, Telangana 500081
+                {storefront.supportAddress || "HITEC City, Hyderabad, Telangana 500081"}
               </span>
               <span className="text-[10px] text-[#667085] block mt-0.5">Consumer Redressal Officer</span>
             </div>

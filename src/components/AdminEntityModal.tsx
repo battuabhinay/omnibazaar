@@ -401,6 +401,76 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
                   className={inputClass}
                 />
               </div>
+
+              <div className="p-3.5 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#14284B]">
+                  Customer Care & Support Details
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                      Helpline Number
+                    </label>
+                    <input
+                      type="text"
+                      value={form.supportPhone || ""}
+                      onChange={(e) => setForm({ ...form, supportPhone: e.target.value })}
+                      placeholder="+91 40 2345 6789"
+                      className={`${inputClass} font-mono`}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                      Toll-Free Number
+                    </label>
+                    <input
+                      type="text"
+                      value={form.supportTollFree || ""}
+                      onChange={(e) => setForm({ ...form, supportTollFree: e.target.value })}
+                      placeholder="1800-FLASH-BAZAAR"
+                      className={`${inputClass} font-mono`}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                      Support Email
+                    </label>
+                    <input
+                      type="email"
+                      value={form.supportEmail || ""}
+                      onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
+                      placeholder="support@omnibazaar.in"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                      Support Hours
+                    </label>
+                    <input
+                      type="text"
+                      value={form.supportHours || ""}
+                      onChange={(e) => setForm({ ...form, supportHours: e.target.value })}
+                      placeholder="24/7 Active"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#475467] mb-1">
+                    Office / Grievance Address
+                  </label>
+                  <input
+                    type="text"
+                    value={form.supportAddress || ""}
+                    onChange={(e) => setForm({ ...form, supportAddress: e.target.value })}
+                    placeholder="HITEC City, Hyderabad, Telangana 500081"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
             </>
           )}
 

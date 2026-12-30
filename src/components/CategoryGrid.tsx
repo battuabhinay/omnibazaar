@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ShoppingBag, Layers } from "lucide-react";
+import { t, type AppLanguage } from "../lib/i18n";
 import type { Category } from "../types/marketplace";
 
 interface CategoryGridProps {
@@ -8,6 +9,7 @@ interface CategoryGridProps {
   onSelectCategory: (id: string | null) => void;
   layout?: "carousel" | "grid";
   allEssentialsImageUrl?: string;
+  language?: AppLanguage;
 }
 
 export const CategoryGrid: React.FC<CategoryGridProps> = ({
@@ -16,6 +18,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
   onSelectCategory,
   layout = "carousel",
   allEssentialsImageUrl = "/src/assets/images/hero_marketplace_showcase_1798112285958.jpg",
+  language = "en",
 }) => {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const activeCategories = categories.filter((cat) => cat.isActive !== false);
@@ -25,7 +28,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
       <div className="flex items-baseline justify-between mb-4">
         <div className="flex items-baseline gap-2.5">
           <h2 className="font-serif text-2xl sm:text-[26px] font-semibold text-[#111A2E] tracking-tight">
-            Curated Departments
+            {t(language, "curatedDepartments")}
           </h2>
           <span className="text-xs text-[#667085]">· {activeCategories.length} collections</span>
         </div>
@@ -34,7 +37,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
             onClick={() => onSelectCategory(null)}
             className="text-xs font-medium text-[#14284B] hover:text-[#D4560F] underline underline-offset-4 cursor-pointer transition-colors"
           >
-            View All Departments
+            {t(language, "viewAllDepartments")}
           </button>
         )}
       </div>
@@ -71,7 +74,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
           </div>
           <div className="p-3 flex-1 flex items-center justify-between">
             <span className="text-xs font-semibold text-[#111A2E] leading-tight">
-              All Essentials
+              {t(language, "allEssentials")}
             </span>
           </div>
         </button>

@@ -6,8 +6,9 @@ import {
   Truck,
   Store,
   LogIn,
-  LogOut,
+  Settings,
 } from "lucide-react";
+import { t, type AppLanguage } from "../lib/i18n";
 import type { UserRole, CartItem, User } from "../types/marketplace";
 
 interface NavbarProps {
@@ -24,6 +25,8 @@ interface NavbarProps {
   currentUser?: User | null;
   onOpenAuth: () => void;
   onSignOut: () => void;
+  language: AppLanguage;
+  onOpenSettings: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -38,7 +41,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenComplaints,
   currentUser,
   onOpenAuth,
-  onSignOut,
+  language,
+  onOpenSettings,
 }) => {
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
 
@@ -123,11 +127,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         {currentRole === "customer" && (
           <nav className="hidden lg:flex items-center gap-6 text-[13px] font-medium text-[#475467]">
             {[
-              { id: "home", label: "Storefront" },
-              { id: "categories", label: "Categories" },
-              { id: "shops", label: "Shops" },
-              { id: "favorites", label: "Favorites" },
-              { id: "orders", label: "My Orders" },
+              { id: "home", label: t(language, "navStorefront") },
+              { id: "categories", label: t(language, "navCategories") },
+              { id: "shops", label: t(language, "navShops") },
+              { id: "favorites", label: t(language, "navFavorites") },
+              { id: "orders", label: t(language, "navOrders") },
             ].map((item) => (
               <button
                 type="button"
@@ -147,14 +151,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={onOpenComplaints}
               className="whitespace-nowrap shrink-0 hover:text-[#111A2E] transition-colors cursor-pointer py-1"
             >
-              Support
+              {t(language, "navSupport")}
             </button>
           </nav>
         )}
 
         {currentRole === "delivery" && (
           <span className="hidden sm:inline text-xs font-semibold tracking-wide text-[#14284B]">
-            Delivery Partner Portal
+            {t(language, "navDeliveryPortal")}
           </span>
         )}
 
@@ -169,10 +173,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenCart}
               className="flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3.5 text-xs font-semibold text-[#F6F7F9] bg-[#14284B] hover:bg-[#213B6B] active:scale-95 rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0"
-              aria-label="Open Basket"
+              aria-label={t(language, "navBasket")}
             >
               <ShoppingBag className="w-4 h-4 text-[#FF8A3D] shrink-0" />
-              <span className="hidden sm:inline">Basket</span>
+              <span className="hidden sm:inline">{t(language, "navBasket")}</span>
               {totalCartCount > 0 && (
                 <span
                   key={totalCartCount}
@@ -184,23 +188,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Post-login Account Label & Functional Sign Out Button */}
+          {/* Settings Button (Language, Customer Care & Sign Out) */}
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 text-xs font-semibold text-[#111A2E] bg-white hover:bg-[#EEF1F5] active:scale-95 rounded-lg border border-[#E4E7EC] transition-all cursor-pointer whitespace-nowrap shrink-0"
+            title={t(language, "navSettings")}
+          >
+            <Settings className="w-4 h-4 text-[#14284B] shrink-0" />
+            <span className="hidden sm:inline">{t(language, "navSettings")}</span>
+          </button>
+
+          {/* Post-login Account Label or Sign In Button */}
           {currentUser ? (
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <span className="hidden md:flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-[#111A2E] bg-white rounded-lg border border-[#E4E7EC] whitespace-nowrap max-w-[140px] truncate">
-                <UserCheck className="w-3.5 h-3.5 text-[#14284B] shrink-0" />
-                <span className="truncate">{currentUser.fullName.split(" ")[0]}</span>
-              </span>
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-rose-700 bg-white hover:bg-rose-50 active:scale-95 rounded-lg border border-rose-200 transition-all cursor-pointer whitespace-nowrap shrink-0"
-                title="Sign out of your account"
-              >
-                <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span>Sign Out</span>
-              </button>
-            </div>
+            <span className="hidden md:flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-[#111A2E] bg-white rounded-lg border border-[#E4E7EC] whitespace-nowrap max-w-[140px] truncate">
+              <UserCheck className="w-3.5 h-3.5 text-[#14284B] shrink-0" />
+              <span className="truncate">{currentUser.fullName.split(" ")[0]}</span>
+            </span>
           ) : (
             <button
               type="button"
@@ -209,7 +213,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title="Sign in or register as Customer, Supplier, or Delivery Partner"
             >
               <LogIn className="w-3.5 h-3.5 text-[#14284B] shrink-0" />
-              <span>Sign In</span>
+              <span>{t(language, "navSignIn")}</span>
             </button>
           )}
         </div>
@@ -221,11 +225,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           {currentRole === "customer" ? (
             <div className="flex items-center gap-4 overflow-x-auto scrollbar-none text-xs font-medium text-[#475467] min-w-0">
               {[
-                { id: "home", label: "Storefront" },
-                { id: "categories", label: "Categories" },
-                { id: "shops", label: "Shops" },
-                { id: "favorites", label: "Favorites" },
-                { id: "orders", label: "Orders" },
+                { id: "home", label: t(language, "navStorefront") },
+                { id: "categories", label: t(language, "navCategories") },
+                { id: "shops", label: t(language, "navShops") },
+                { id: "favorites", label: t(language, "navFavorites") },
+                { id: "orders", label: t(language, "navOrders") },
               ].map((item) => (
                 <button
                   type="button"
@@ -245,12 +249,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={onOpenLegal}
                 className="whitespace-nowrap shrink-0 py-0.5 hover:text-[#111A2E] cursor-pointer"
               >
-                Policies
+                {t(language, "navPolicies")}
               </button>
             </div>
           ) : (
             <span className="text-xs font-semibold text-[#14284B] truncate">
-              {roleLabels[currentRole].label} Portal
+              {currentRole === "supplier"
+                ? t(language, "navSupplierPortal")
+                : t(language, "navDeliveryPortal")}
             </span>
           )}
 

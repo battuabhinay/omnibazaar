@@ -345,5 +345,10 @@ export interface StorefrontConfig {
   deliveryPromiseText: string;
   footerBrandText: string;
   heroSlides: HeroTemplateSlide[];
+  supportPhone?: string;
+  supportTollFree?: string;
+  supportEmail?: string;
+  supportAddress?: string;
+  supportHours?: string;
 }
 

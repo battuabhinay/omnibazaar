@@ -424,6 +424,26 @@ class MarketplaceDatabase {
             displayOrder: Number(s.displayOrder) || idx + 1,
           }))
         : curr.heroSlides,
+      supportPhone:
+        typeof patch.supportPhone === "string"
+          ? patch.supportPhone.trim()
+          : curr.supportPhone,
+      supportTollFree:
+        typeof patch.supportTollFree === "string"
+          ? patch.supportTollFree.trim()
+          : curr.supportTollFree,
+      supportEmail:
+        typeof patch.supportEmail === "string"
+          ? patch.supportEmail.trim()
+          : curr.supportEmail,
+      supportAddress:
+        typeof patch.supportAddress === "string"
+          ? patch.supportAddress.trim()
+          : curr.supportAddress,
+      supportHours:
+        typeof patch.supportHours === "string"
+          ? patch.supportHours.trim()
+          : curr.supportHours,
     };
     this.save(env);
     return this.state.storefront;
