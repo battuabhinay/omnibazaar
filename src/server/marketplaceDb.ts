@@ -52,6 +52,7 @@ export interface MarketplaceDatabaseState {
   catalogBootstrapped?: boolean;
   multiStoreComparisonSeeded?: boolean;
   catalogV2Seeded?: boolean;
+  catalogRestored?: boolean;
 }
 
 export interface LocalFilePersistenceAdapter {
@@ -259,6 +260,7 @@ class MarketplaceDatabase {
       catalogBootstrapped: true,
       multiStoreComparisonSeeded: true,
       catalogV2Seeded: true,
+      catalogRestored: true,
     };
   }
 
@@ -290,6 +292,7 @@ class MarketplaceDatabase {
       catalogBootstrapped: Boolean(parsed.catalogBootstrapped),
       multiStoreComparisonSeeded: Boolean(parsed.multiStoreComparisonSeeded),
       catalogV2Seeded: Boolean(parsed.catalogV2Seeded),
+      catalogRestored: Boolean(parsed.catalogRestored),
     };
 
     // Add the expanded catalogue once, so later Admin edits and deletes are kept
@@ -316,6 +319,15 @@ class MarketplaceDatabase {
         }
       }
       state.multiStoreComparisonSeeded = true;
+    }
+
+    // One-time repair: put back any built-in product missing from the stored snapshot.
+    if (!state.catalogRestored) {
+      const known = new Set(state.products.map((p) => p.id));
+      for (const p of [...INITIAL_PRODUCTS, ...CROSS_STORE_COMPARISON_PRODUCTS, ...CATALOG_PRODUCTS]) {
+        if (!known.has(p.id)) state.products.push({ ...p, imageUrls: [...p.imageUrls] });
+      }
+      state.catalogRestored = true;
     }
 
     return state;

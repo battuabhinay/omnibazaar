@@ -15,7 +15,6 @@ interface Props {
   language?: AppLanguage;
 }
 
-const PAGE = 24;
 const off = (p: Product) => (p.mrp > p.price ? (p.mrp - p.price) / p.mrp : 0);
 
 export const Catalog: React.FC<Props> = ({ title, categories, selectedCategoryId, onSelectCategory, items, renderCard, buyAgainIds, browsing, language = "en" }) => {
@@ -23,10 +22,8 @@ export const Catalog: React.FC<Props> = ({ title, categories, selectedCategoryId
   const [sub, setSub] = useState("");
   const [sort, setSort] = useState("featured");
   const [offersOnly, setOffersOnly] = useState(false);
-  const [limit, setLimit] = useState(PAGE);
 
   useEffect(() => setSub(""), [selectedCategoryId]);
-  useEffect(() => setLimit(PAGE), [selectedCategoryId, sub, sort, offersOnly]);
 
   const active = categories.filter((c) => c.isActive).sort((a, b) => a.displayOrder - b.displayOrder);
   const subs = active.find((c) => c.id === selectedCategoryId)?.subcategories ?? [];
@@ -106,15 +103,8 @@ export const Catalog: React.FC<Props> = ({ title, categories, selectedCategoryId
               : "Nothing here yet. Choose another category, clear the search, or turn off “Offers only”."}
           </p>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">{shown.slice(0, limit).map(renderCard)}</div>
-        )}
-
-        {shown.length > limit && (
-          <button type="button" onClick={() => setLimit(limit + PAGE)} className="mt-5 w-full py-3 rounded-lg border border-[#14284B] text-[#14284B] font-semibold cursor-pointer">
-            Show more products
-          </button>
-        )}
-      </div>
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">{shown.map(renderCard)}</div>
+        )}      </div>
     </section>
   );
 };
