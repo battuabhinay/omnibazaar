@@ -1,11 +1,7 @@
 import React from "react";
-import {
-  Plus,
-  Minus,
-  X,
-  FileCheck,
-  Heart,
-} from "lucide-react";
+import { Plus, Minus, X, FileCheck, Heart } from "lucide-react";
+import type { AppLanguage } from "../lib/i18n";
+import { translateProductName, translateUnit, translateDescription } from "../lib/teluguCatalog";
 import type { Product, SupplierProfile } from "../types/marketplace";
 
 interface ProductDetailModalProps {
@@ -19,6 +15,7 @@ interface ProductDetailModalProps {
   onClose: () => void;
   onAddToCart: (product: Product) => void;
   onUpdateQuantity: (productId: string, quantity: number) => void;
+  language?: AppLanguage;
 }
 
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
@@ -32,7 +29,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onClose,
   onAddToCart,
   onUpdateQuantity,
+  language = "en",
 }) => {
+  const te = language === "te";
   const [selectedImgIdx, setSelectedImgIdx] = React.useState(0);
   const [imgError, setImgError] = React.useState(false);
 
@@ -51,6 +50,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
       ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
       : 0;
 
+  const displayName = translateProductName(product.name, language);
+  const displayUnit = translateUnit(product.netQuantity || product.unit, language);
+  const displayDescription = translateDescription(product, language);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101815]/70 backdrop-blur-xs animate-backdrop-in">
       <div className="bg-[#F6F7F9] rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-[#E4E7EC] max-h-[90vh] flex flex-col animate-modal-in">
@@ -61,7 +64,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               {product.brand}
             </span>
             <span aria-hidden="true">·</span>
-            <span className="font-medium truncate">{product.unit}</span>
+            <span className="font-medium truncate">{displayUnit}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {onToggleFavoriteProduct && (
@@ -143,10 +146,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <div className="flex flex-col justify-between h-full space-y-4">
               <div>
                 <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#111A2E] leading-snug">
-                  {product.name}
+                  {displayName}
                 </h2>
                 <p className="text-xs text-[#667085] mt-1 font-mono tabular-nums">
-                  Net Wt: {product.netQuantity || product.unit}
+                  {te ? "నికర పరిమాణం:" : "Net Wt:"} {displayUnit}
                 </p>
 
                 <div className="mt-3 flex items-baseline gap-2.5">
@@ -203,7 +206,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 {product.availableStock > 0 ? (
                   <div className="space-y-2.5">
                     <p className="text-xs text-[#14284B] font-medium">
-                      In Stock · <span className="font-mono tabular-nums">{product.availableStock}</span> units available
+                      {te ? "స్టాక్‌లో ఉంది ·" : "In Stock ·"}{" "}
+                      <span className="font-mono tabular-nums">{product.availableStock}</span>{" "}
+                      {te ? "యూనిట్లు అందుబాటులో ఉన్నాయి" : "units available"}
                     </p>
                     {cartQuantity === 0 ? (
                       <button
@@ -212,7 +217,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         className="w-full py-3 px-4 rounded-xl text-xs font-semibold tracking-wide bg-[#14284B] hover:bg-[#213B6B] active:scale-[0.98] text-[#F6F7F9] shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"
                       >
                         <Plus className="w-4 h-4 text-[#FF8A3D]" />
-                        <span>Add to Basket</span>
+                        <span>{te ? "బాస్కెట్‌లో చేర్చండి" : "Add to Basket"}</span>
                       </button>
                     ) : (
                       <div className="flex items-center justify-between bg-[#14284B] text-[#F6F7F9] rounded-xl p-1.5 shadow-sm">
@@ -225,7 +230,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                           <Minus className="w-4 h-4" />
                         </button>
                         <span key={cartQuantity} className="text-sm font-semibold font-mono tabular-nums animate-pop">
-                          {cartQuantity} in basket
+                          {cartQuantity} {te ? "బాస్కెట్‌లో" : "in basket"}
                         </span>
                         <button
                           type="button"
@@ -241,7 +246,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </div>
                 ) : (
                   <div className="p-3 rounded-xl bg-rose-50 text-rose-800 text-xs font-semibold text-center border border-rose-200">
-                    Currently Out of Stock at this store
+                    {te ? "ప్రస్తుతం ఈ షాప్‌లో స్టాక్ లేదు" : "Currently Out of Stock at this store"}
                   </div>
                 )}
               </div>
@@ -251,10 +256,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           {/* Description */}
           <div className="pt-2 border-t border-[#EEF0F4]">
             <h3 className="text-xs font-semibold text-[#111A2E] uppercase tracking-wider mb-1.5">
-              Product Overview
+              {te ? "వస్తువు వివరాలు" : "Product Overview"}
             </h3>
             <p className="text-xs text-[#475467] leading-relaxed">
-              {product.description}
+              {displayDescription}
             </p>
           </div>
 
@@ -262,25 +267,25 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <div className="p-4 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] space-y-3">
             <h3 className="text-xs font-semibold text-[#111A2E] uppercase tracking-wider flex items-center gap-1.5">
               <FileCheck className="w-4 h-4 text-[#14284B]" />
-              Legal Metrology & Regulatory Declarations
+              {te ? "నియమ నిబంధనలు & వివరాలు" : "Legal Metrology & Regulatory Declarations"}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="p-2.5 bg-white rounded-lg border border-[#EEF0F4]">
-                <span className="text-[#667085] block text-[11px]">Country of Origin</span>
-                <span className="font-semibold text-[#111A2E]">{product.countryOfOrigin || "India"}</span>
+                <span className="text-[#667085] block text-[11px]">{te ? "తయారీ దేశం" : "Country of Origin"}</span>
+                <span className="font-semibold text-[#111A2E]">{te ? "భారతదేశం" : product.countryOfOrigin || "India"}</span>
               </div>
               <div className="p-2.5 bg-white rounded-lg border border-[#EEF0F4]">
-                <span className="text-[#667085] block text-[11px]">Compliance Reference</span>
+                <span className="text-[#667085] block text-[11px]">{te ? "అనుమతి సంఖ్య" : "Compliance Reference"}</span>
                 <span className="font-semibold text-[#111A2E] font-mono tabular-nums">
                   {product.fssaiLicense || supplier?.fssaiNumber || "Standard Compliance"}
                 </span>
               </div>
               <div className="p-2.5 bg-white rounded-lg border border-[#EEF0F4]">
-                <span className="text-[#667085] block text-[11px]">Net Quantity</span>
-                <span className="font-semibold text-[#111A2E]">{product.netQuantity || product.unit}</span>
+                <span className="text-[#667085] block text-[11px]">{te ? "నికర పరిమాణం" : "Net Quantity"}</span>
+                <span className="font-semibold text-[#111A2E]">{displayUnit}</span>
               </div>
               <div className="p-2.5 bg-white rounded-lg border border-[#EEF0F4]">
-                <span className="text-[#667085] block text-[11px]">Marketed By</span>
+                <span className="text-[#667085] block text-[11px]">{te ? "విక్రయదారుడు" : "Marketed By"}</span>
                 <span className="font-semibold text-[#111A2E]">
                   {supplier?.shopName || "Omnibazaar Partner Merchant"}
                 </span>

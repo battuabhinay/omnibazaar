@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ShoppingBag, Layers } from "lucide-react";
 import { t, type AppLanguage } from "../lib/i18n";
+import { translateCategory, translateSubcategory } from "../lib/teluguCatalog";
 import type { Category } from "../types/marketplace";
 
 interface CategoryGridProps {
@@ -146,14 +147,14 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
                     isSelected ? "font-semibold text-[#14284B]" : "font-medium text-[#111A2E]"
                   }`}
                 >
-                  {cat.name}
+                  {translateCategory(cat.name, language)}
                 </span>
                 {layout === "grid" && cat.subcategories && cat.subcategories.length > 0 && (
                   <span
                     style={cat.textColor ? { color: cat.textColor, opacity: 0.75 } : undefined}
                     className="text-[11px] text-[#667085] truncate"
                   >
-                    {cat.subcategories.slice(0, 2).join(" · ")}
+                    {cat.subcategories.slice(0, 2).map((s) => translateSubcategory(s, language)).join(" · ")}
                   </span>
                 )}
               </div>

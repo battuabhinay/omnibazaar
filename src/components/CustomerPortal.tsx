@@ -19,6 +19,7 @@ import { ProductCard } from "./ProductCard";
 import { Catalog } from "./Catalog";
 import { INITIAL_STOREFRONT_CONFIG } from "../data/marketplaceCatalog";
 import { t, type AppLanguage } from "../lib/i18n";
+import { matchesProductQuery, translateCategory } from "../lib/teluguCatalog";
 import {
   createWantedItemFromProduct,
   createWantedItemFromTerm,
@@ -120,15 +121,9 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
       if (selectedSupplierId && p.supplierId !== selectedSupplierId) return false;
       if (searchQuery.trim()) {
         if (multiSearchTerms.length > 0) {
-          const hay = `${p.name} ${p.brand} ${p.description} ${p.subcategoryId ?? ""}`.toLowerCase();
-          return multiSearchTerms.some((term) => hay.includes(term.toLowerCase()));
+          return multiSearchTerms.some((term) => matchesProductQuery(p, term));
         }
-        const q = searchQuery.toLowerCase();
-        return (
-          p.name.toLowerCase().includes(q) ||
-          p.brand.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q)
-        );
+        return matchesProductQuery(p, searchQuery);
       }
       return true;
     });
@@ -1120,8 +1115,15 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
       <Catalog
         title={
           selectedSupplierId
-            ? getSupplierName(selectedSupplierId) || "Selected shop"
-            : categories.find((c) => c.id === selectedCategoryId)?.name || "All products"
+            ? getSupplierName(selectedSupplierId) || (language === "te" ? "ఎంచుకున్న షాప్" : "Selected shop")
+            : selectedCategoryId
+            ? translateCategory(
+                categories.find((c) => c.id === selectedCategoryId)?.name || "",
+                language
+              )
+            : language === "te"
+            ? "అన్ని వస్తువులు"
+            : "All products"
         }
         categories={categories}
         selectedCategoryId={selectedCategoryId}
@@ -1129,6 +1131,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
         items={filtered}
         browsing={!searchQuery.trim()}
         buyAgainIds={orders.flatMap((o) => (o.items ?? []).map((i) => i.productId))}
+        language={language}
         renderCard={(prod) => (
               <ProductCard
                 key={prod.id}
@@ -1142,6 +1145,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
                 onViewDetails={onViewProductDetails}
                 onToggleFavorite={onToggleFavoriteProduct}
                 onTogglePickForOrder={togglePickProductForBestShop}
+                language={language}
               />
         )}
       />

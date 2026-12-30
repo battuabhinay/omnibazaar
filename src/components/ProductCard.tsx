@@ -1,5 +1,7 @@
 import React from "react";
 import { Plus, Minus, Heart, Check } from "lucide-react";
+import { t, type AppLanguage } from "../lib/i18n";
+import { translateProductName, translateUnit } from "../lib/teluguCatalog";
 import type { Product } from "../types/marketplace";
 
 interface ProductCardProps {
@@ -13,6 +15,7 @@ interface ProductCardProps {
   onViewDetails: (product: Product) => void;
   onToggleFavorite?: (productId: string) => void;
   onTogglePickForOrder?: (product: Product) => void;
+  language?: AppLanguage;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({
@@ -26,8 +29,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onViewDetails,
   onToggleFavorite,
   onTogglePickForOrder,
+  language = "en",
 }) => {
   const [imgError, setImgError] = React.useState(false);
+  const displayName = translateProductName(product.name, language);
+  const displayUnit = translateUnit(product.unit, language);
 
   const discountPercent =
     product.mrp > product.price
@@ -57,7 +63,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {product.brand}
             </span>
             <span className="font-serif text-sm font-semibold leading-snug line-clamp-2">
-              {product.name}
+              {displayName}
             </span>
           </div>
         )}
@@ -65,7 +71,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Single Restrained Savings Label */}
         {discountPercent > 0 && (
           <span className="absolute top-2.5 left-2.5 bg-[#111A2E]/85 text-[#FFC59A] text-[10px] font-semibold tracking-wide px-2 py-0.5 rounded shadow-xs">
-            {discountPercent}% Off
+            {discountPercent}% {language === "te" ? "తగ్గింపు" : "Off"}
           </span>
         )}
 
@@ -94,7 +100,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {product.availableStock <= 0 && (
           <div className="absolute inset-0 bg-[#F6F7F9]/85 backdrop-blur-xs flex items-center justify-center text-xs font-semibold text-rose-800">
-            Out of Stock
+            {t(language, "outOfStock")}
           </div>
         )}
       </div>
@@ -119,11 +125,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             onClick={() => onViewDetails(product)}
             className="text-xs sm:text-sm font-semibold text-[#111A2E] line-clamp-2 cursor-pointer hover:text-[#14284B] transition-colors leading-snug"
           >
-            {product.name}
+            {displayName}
           </h3>
 
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mt-1.5 min-w-0">
-            <p className="text-[11px] sm:text-xs text-[#667085] truncate">{product.unit}</p>
+            <p className="text-[11px] sm:text-xs text-[#667085] truncate">{displayUnit}</p>
             {onTogglePickForOrder && product.availableStock > 0 && (
               <button
                 type="button"
@@ -136,7 +142,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 title="Pick item to compare shops and find lowest price"
               >
                 {isPickedForOrder && <Check className="w-3 h-3 text-[#14284B]" />}
-                <span>{isPickedForOrder ? "In List" : "+ Compare"}</span>
+                <span>
+                  {isPickedForOrder
+                    ? language === "te"
+                      ? "జాబితాలో ఉంది"
+                      : "In List"
+                    : language === "te"
+                    ? "+ పోల్చండి"
+                    : "+ Compare"}
+                </span>
               </button>
             )}
           </div>
@@ -167,7 +181,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               }`}
             >
               <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span>Add</span>
+              <span>{t(language, "addBtn")}</span>
             </button>
           ) : (
             <div className="w-full md:w-auto flex items-center justify-between md:justify-center gap-1 bg-[#14284B] text-[#F6F7F9] rounded-lg p-0.5 shrink-0 shadow-2xs">

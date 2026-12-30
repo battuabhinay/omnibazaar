@@ -996,6 +996,7 @@ export const App: React.FC = () => {
         onClose={() => setSelectedProduct(null)}
         onAddToCart={handleAddToCart}
         onUpdateQuantity={handleUpdateQuantity}
+        language={language}
       />
 
       {/* Razorpay Prepaid Payment Gateway Modal */}
