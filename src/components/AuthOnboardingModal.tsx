@@ -259,7 +259,11 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
       if (res.ok && data.success) {
         setOtpSent(true);
         setOtp("");
-        setSuccessMessage("A verification code has been sent to your mobile number.");
+        setSuccessMessage(
+          data.devCode
+            ? `Verification code sent! (Test code: ${data.devCode})`
+            : "A verification code has been sent to your mobile number."
+        );
       } else {
         setError(data.error || "Failed to send verification code.");
       }
@@ -661,21 +665,19 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                         <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
                       </button>
 
-                      {authConfig.phoneEnabled && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setLoginMethod("phone");
-                            setError(null);
-                            setSuccessMessage(null);
-                          }}
-                          disabled={loading || googleLoading}
-                          className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D0D5DD] text-[#14284B] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                        >
-                          <Smartphone className="w-4 h-4 text-[#14284B]" />
-                          <span>Continue with Phone & OTP</span>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLoginMethod("phone");
+                          setError(null);
+                          setSuccessMessage(null);
+                        }}
+                        disabled={loading || googleLoading}
+                        className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D0D5DD] text-[#14284B] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                      >
+                        <Smartphone className="w-4 h-4 text-[#14284B]" />
+                        <span>Continue with Phone & OTP</span>
+                      </button>
                     </div>
                   </>
                 </>
