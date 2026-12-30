@@ -559,7 +559,40 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     if (!items || items.length === 0) return { status: 400, body: { error: "Cart is empty." } };
     if (!deliveryAddress) return { status: 400, body: { error: "Delivery address is required." } };
 
-    const mockRazorpayPaymentId = `pay_rzp_${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+    const { razorpayPaymentId, razorpayOrderId, razorpaySignature } = body || {};
+    const keyId = readEnv("RAZORPAY_KEY_ID", env);
+    const keySecret = readEnv("RAZORPAY_KEY_SECRET", env);
+    const liveMode = Boolean(
+      keyId && !keyId.includes("YourKeyHere") && keySecret && !keySecret.includes("YourSecretKeyHere")
+    );
+    let paymentId = `pay_sb_${crypto.randomUUID().slice(0, 12)}`; // test mode only: no money moves
+
+    if (liveMode) {
+      const rejected = (error: string) => ({ status: 402, body: { success: false, error } });
+      if (!razorpayPaymentId || !razorpayOrderId || !razorpaySignature) return rejected("Payment is required.");
+      const expected = await hmacSha256Hex(keySecret!, `${razorpayOrderId}|${razorpayPaymentId}`);
+      if (expected !== razorpaySignature) return rejected("Payment verification failed.");
+
+      // The amount paid must match the server's own prices, not the browser's.
+      let due = 2000; // delivery charge in paise
+      for (const item of items) {
+        const prod = marketplaceDb.getProductById(item.productId);
+        if (!prod) return rejected("A product is no longer available.");
+        due += Math.round(prod.price * 100) * Number(item.quantity);
+      }
+      const rzpRes = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(razorpayOrderId)}`, {
+        headers: { Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}` },
+      });
+      const rzpOrder = (await rzpRes.json()) as { amount?: number };
+      if (!rzpRes.ok || rzpOrder.amount !== due) return rejected("Paid amount does not match the order total.");
+
+      // One payment buys one order. Checked after the last await so two requests cannot both pass.
+      if (marketplaceDb.getOrders().some((o) => (o as any).paymentId === razorpayPaymentId)) {
+        return rejected("This payment has already been used.");
+      }
+      paymentId = razorpayPaymentId;
+    }
+
     const result = marketplaceDb.createPrepaidOrder(
       {
         userId: userId || "usr-cust-1",
@@ -569,7 +602,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
         deliveryAddress,
         items,
         paymentMethod: paymentMethod || "upi",
-        razorpayPaymentId: mockRazorpayPaymentId,
+        razorpayPaymentId: paymentId,
       },
       env
     );
@@ -595,7 +628,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
       body: {
         success: true,
         order: result.order,
-        razorpayPaymentId: mockRazorpayPaymentId,
+        razorpayPaymentId: paymentId,
         message: "Prepaid payment verified. Order dispatched in real-time to supplier.",
       },
     };

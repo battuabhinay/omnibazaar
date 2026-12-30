@@ -87,7 +87,7 @@ const SUBCATEGORY_TE: Record<string, string> = {
   "Daily Essentials": "రోజువారీ అవసరాలు",
 };
 
-const PRODUCT_TE: Record<string, string> = {
+export const PRODUCT_TE: Record<string, string> = {
   // Initial featured products
   "Seasonal Fruit Basket": "సీజనల్ పండ్ల బుట్ట",
   "Farm Fresh Tomatoes": "తాజా టమాటాలు",
@@ -278,7 +278,7 @@ const PRODUCT_TE: Record<string, string> = {
 };
 
 // Reverse synonym map so Telugu script & transliterated Telugu searches match real products
-const SEARCH_SYNONYMS: Array<[string[], string]> = [
+export const SEARCH_SYNONYMS: Array<[string[], string]> = [
   [["పాలు", "paalu", "palu"], "milk"],
   [["పెరుగు", "perugu"], "curd"],
   [["పనీర్", "paneer"], "paneer"],

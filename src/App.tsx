@@ -7,6 +7,7 @@ import { RiderPortal } from "./components/RiderPortal";
 import { AdminPortal } from "./components/AdminPortal";
 import { ProductDetailModal } from "./components/ProductDetailModal";
 import { CartDrawer } from "./components/CartDrawer";
+import { AiAssistant } from "./components/AiAssistant";
 import { RazorpayModal } from "./components/RazorpayModal";
 import { OrderTrackingModal } from "./components/OrderTrackingModal";
 import { LegalModal } from "./components/LegalModal";
@@ -91,6 +92,7 @@ export const App: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedOrderForTracking, setSelectedOrderForTracking] = useState<Order | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState<{ number: string } | null>(null);
   const [razorpayOpen, setRazorpayOpen] = useState(false);
   const [activeCheckoutSupplierId, setActiveCheckoutSupplierId] = useState<string | null>(null);
   const [activeCheckoutCombined, setActiveCheckoutCombined] = useState(false);
@@ -480,6 +482,19 @@ export const App: React.FC = () => {
     });
   };
 
+  // Used by Omni Bazaar AI: adds several packs at once and never exceeds stock.
+  const handleAssistantAdd = (product: Product, quantity: number): boolean => {
+    if (!requireSignIn("add items to your basket")) return false;
+    setCartItems((prev) => {
+      const existing = prev.find((i) => i.productId === product.id);
+      const next = Math.min((existing?.quantity || 0) + quantity, product.availableStock);
+      return existing
+        ? prev.map((i) => (i.productId === product.id ? { ...i, quantity: next } : i))
+        : [...prev, { id: `ci-${Date.now()}-${product.id}`, productId: product.id, supplierId: product.supplierId, quantity: next, product }];
+    });
+    return true;
+  };
+
   const handleUpdateQuantity = (productId: string, quantity: number) => {
     if (!requireSignIn("update your basket")) return;
     if (quantity <= 0) {
@@ -585,6 +600,8 @@ export const App: React.FC = () => {
   // Complete Payment and Create Order
   const handlePaymentSuccess = async (paymentDetails: {
     paymentId: string;
+    orderId?: string;
+    signature?: string;
     method: "upi" | "card" | "netbanking";
   }) => {
     if (!activeCheckoutSupplierId) return;
@@ -601,6 +618,9 @@ export const App: React.FC = () => {
           quantity: i.quantity,
         })),
         paymentMethod: paymentDetails.method,
+        razorpayPaymentId: paymentDetails.paymentId,
+        razorpayOrderId: paymentDetails.orderId,
+        razorpaySignature: paymentDetails.signature,
       });
 
       if (res.success && res.order) {
@@ -614,6 +634,7 @@ export const App: React.FC = () => {
 
         // Open live order tracking radar immediately!
         setSelectedOrderForTracking(res.order);
+        setPlacedOrder({ number: res.order.orderNumber });
         reloadData();
       } else {
         setLiveToast(res.error || "Order creation failed.");
@@ -962,6 +983,18 @@ export const App: React.FC = () => {
         )}
 
       </main>
+
+      {effectiveRole === "customer" && !cartOpen && !razorpayOpen && (
+        <AiAssistant
+          products={products.filter((p) => p.isApproved && suppliers.find((s) => s.id === p.supplierId)?.isOpen !== false)}
+          cartItems={cartItems}
+          appLanguage={language}
+          placedOrder={placedOrder}
+          onAdd={handleAssistantAdd}
+          onSetQuantity={handleUpdateQuantity}
+          onOpenCart={() => setCartOpen(true)}
+        />
+      )}
 
       {/* Cart Drawer */}
       <CartDrawer

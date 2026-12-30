@@ -172,6 +172,9 @@ export async function checkoutPrepaidOrder(data: {
   deliveryAddress: CustomerAddress;
   items: Array<{ productId: string; quantity: number }>;
   paymentMethod: "upi" | "card" | "netbanking";
+  razorpayPaymentId?: string;
+  razorpayOrderId?: string;
+  razorpaySignature?: string;
 }) {
   const res = await fetch("/api/orders/checkout", {
     method: "POST",
