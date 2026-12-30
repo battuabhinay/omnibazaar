@@ -40,6 +40,7 @@ const AUTH_ROUTE_PATHS = [
   "/api/auth/switch-role",
   "/api/auth/config",
   "/api/auth/oauth/google",
+  "/api/auth/oauth/google/callback",
   "/api/auth/otp/send",
   "/api/auth/otp/verify",
   "/api/auth/email/login",
@@ -218,21 +219,131 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
   if (method === "GET" && pathname === "/api/auth/config") {
     const db = resolveDatabase(env);
     const sms = getSmsSettings(env);
+    const googleReady = Boolean(
+      readEnv("GOOGLE_CLIENT_ID", env) && readEnv("GOOGLE_CLIENT_SECRET", env)
+    );
     const signInReady = Boolean(db) && Boolean(getSessionSecret(env));
     return json(200, {
       emailEnabled: true,
-      googleEnabled: false,
+      googleEnabled: signInReady && googleReady,
       phoneEnabled: signInReady && (sms.configured || sms.echoCodes),
       signupEnabled: signInReady,
     });
   }
 
   if (method === "POST" && pathname === "/api/auth/oauth/google") {
-    return json(400, {
-      success: false,
-      error:
-        "Google sign-in is not configured for this deployment. Please sign in with your email and password.",
+    const clientId = readEnv("GOOGLE_CLIENT_ID", env);
+    const clientSecret = readEnv("GOOGLE_CLIENT_SECRET", env);
+    if (!clientId || !clientSecret || !getSessionSecret(env)) {
+      return json(400, {
+        success: false,
+        error:
+          "Google sign-in is not configured yet for this deployment. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable it.",
+      });
+    }
+    const { redirectTo } = (body || {}) as { redirectTo?: string };
+    const reqOrigin = getHeader(headers, "origin").trim();
+    let origin = reqOrigin && /^https?:\/\//i.test(reqOrigin) ? reqOrigin.replace(/\/+$/, "") : "";
+    if (!origin && redirectTo && /^https?:\/\//i.test(redirectTo)) {
+      try {
+        origin = new URL(redirectTo).origin;
+      } catch {
+        origin = "";
+      }
+    }
+    if (!origin) {
+      const host = getHeader(headers, "host").trim();
+      const proto = getHeader(headers, "x-forwarded-proto").includes("https") ? "https" : "http";
+      origin = host ? `${proto}://${host}` : "";
+    }
+    const callbackUrl = `${origin}/api/auth/oauth/google/callback`;
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: callbackUrl,
+      response_type: "code",
+      scope: "openid email profile",
+      prompt: "select_account",
+      access_type: "online",
     });
+    return json(200, {
+      success: true,
+      url: `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
+    });
+  }
+
+  if (method === "GET" && pathname === "/api/auth/oauth/google/callback") {
+    const clientId = readEnv("GOOGLE_CLIENT_ID", env);
+    const clientSecret = readEnv("GOOGLE_CLIENT_SECRET", env);
+    const host = getHeader(headers, "host").trim();
+    const proto =
+      getHeader(headers, "x-forwarded-proto").includes("https") ||
+      getHeader(headers, "referer").startsWith("https://") ||
+      Boolean(env?.CF_PAGES)
+        ? "https"
+        : "http";
+    const origin = host ? `${proto}://${host}` : "https://omnibazaar.battuabhi7.workers.dev";
+    const callbackUrl = `${origin}/api/auth/oauth/google/callback`;
+    const redirectHome = (errorMsg?: string, extraHeaders?: Record<string, string>): AuthRouteResult => ({
+      status: 302,
+      headers: {
+        Location: errorMsg ? `${origin}/?authError=${encodeURIComponent(errorMsg)}` : `${origin}/`,
+        ...(extraHeaders || {}),
+      },
+      body: {},
+    });
+
+    if (!clientId || !clientSecret || !getSessionSecret(env)) {
+      return redirectHome("Google sign-in is not configured.");
+    }
+    const code = (body as { code?: string } | undefined)?.code || "";
+    if (!code) {
+      return redirectHome("Google sign-in was cancelled.");
+    }
+    try {
+      const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code,
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: callbackUrl,
+          grant_type: "authorization_code",
+        }),
+      });
+      const tokenData = (await tokenRes.json().catch(() => ({}))) as { access_token?: string };
+      if (!tokenRes.ok || !tokenData.access_token) {
+        return redirectHome("Could not verify Google sign-in. Please try again.");
+      }
+      const userRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+      });
+      const googleUser = (await userRes.json().catch(() => ({}))) as {
+        email?: string;
+        name?: string;
+        picture?: string;
+        email_verified?: boolean;
+      };
+      const verifiedEmail = String(googleUser.email || "").trim().toLowerCase();
+      if (!userRes.ok || !verifiedEmail) {
+        return redirectHome("Unable to read your Google email address.");
+      }
+      const matchedSupplier = findSupplierByEmail(verifiedEmail);
+      const user = marketplaceDb.upsertAuthenticatedUser(
+        {
+          fullName: googleUser.name || verifiedEmail.split("@")[0] || "Omnibazaar Customer",
+          email: verifiedEmail,
+          avatarUrl: googleUser.picture,
+          role: matchedSupplier ? "supplier" : "customer",
+        },
+        env
+      );
+      const sessionCookie = await createSessionCookieHeader(user.id, headers, env);
+      return redirectHome(undefined, { "Set-Cookie": sessionCookie });
+    } catch (error) {
+      console.warn("Google OAuth callback failed:", error);
+      return redirectHome("Unable to complete Google sign-in right now.");
+    }
   }
   if (method === "POST" && pathname === "/api/auth/otp/send") {
     const { phone } = (body || {}) as { phone?: string };

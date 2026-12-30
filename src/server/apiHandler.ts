@@ -64,11 +64,15 @@ export async function handleApiRequest(input: ApiRequestInput): Promise<ApiRespo
   if (blocked) return blocked;
 
   // Sign-in, sign-up, OTP and owner session routes live in their own module.
+  const authBody =
+    input.pathname === "/api/auth/oauth/google/callback"
+      ? { code: searchParams.get("code") || "" }
+      : body;
   const authResult = await handleAuthRoutes({
     method: input.method,
     pathname: input.pathname,
     headers: input.headers,
-    body,
+    body: authBody,
     env: input.env,
   });
   if (authResult) {

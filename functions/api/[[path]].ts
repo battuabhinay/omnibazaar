@@ -47,6 +47,16 @@ export async function onRequest(context: CloudflarePagesContext): Promise<Respon
 
   await marketplaceDb.flushPendingSave();
 
+  if (result.status >= 300 && result.status < 400 && result.headers?.Location) {
+    return new Response(null, {
+      status: result.status,
+      headers: {
+        "Cache-Control": "no-store",
+        ...result.headers,
+      },
+    });
+  }
+
   return new Response(JSON.stringify(result.body), {
     status: result.status,
     headers: {
