@@ -6,7 +6,7 @@ import {
   Truck,
   Store,
   LogIn,
-  Settings,
+  LogOut,
 } from "lucide-react";
 import { t, type AppLanguage } from "../lib/i18n";
 import type { UserRole, CartItem, User } from "../types/marketplace";
@@ -26,7 +26,6 @@ interface NavbarProps {
   onOpenAuth: () => void;
   onSignOut: () => void;
   language: AppLanguage;
-  onOpenSettings: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -41,8 +40,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenComplaints,
   currentUser,
   onOpenAuth,
+  onSignOut,
   language,
-  onOpenSettings,
 }) => {
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
 
@@ -188,23 +187,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Settings Button (Language, Customer Care & Sign Out) */}
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="flex items-center gap-1.5 h-9 px-2.5 sm:px-3 text-xs font-semibold text-[#111A2E] bg-white hover:bg-[#EEF1F5] active:scale-95 rounded-lg border border-[#E4E7EC] transition-all cursor-pointer whitespace-nowrap shrink-0"
-            title={t(language, "navSettings")}
-          >
-            <Settings className="w-4 h-4 text-[#14284B] shrink-0" />
-            <span className="hidden sm:inline">{t(language, "navSettings")}</span>
-          </button>
-
-          {/* Post-login Account Label or Sign In Button */}
+          {/* Post-login Account Label & Sign Out Button */}
           {currentUser ? (
-            <span className="hidden md:flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-[#111A2E] bg-white rounded-lg border border-[#E4E7EC] whitespace-nowrap max-w-[140px] truncate">
-              <UserCheck className="w-3.5 h-3.5 text-[#14284B] shrink-0" />
-              <span className="truncate">{currentUser.fullName.split(" ")[0]}</span>
-            </span>
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <span className="hidden md:flex items-center gap-1.5 h-9 px-3 text-xs font-medium text-[#111A2E] bg-white rounded-lg border border-[#E4E7EC] whitespace-nowrap max-w-[140px] truncate">
+                <UserCheck className="w-3.5 h-3.5 text-[#14284B] shrink-0" />
+                <span className="truncate">{currentUser.fullName.split(" ")[0]}</span>
+              </span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="flex items-center gap-1.5 h-9 px-3 text-xs font-semibold text-rose-700 bg-white hover:bg-rose-50 active:scale-95 rounded-lg border border-rose-200 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                title={t(language, "navSignOut")}
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                <span>{t(language, "navSignOut")}</span>
+              </button>
+            </div>
           ) : (
             <button
               type="button"

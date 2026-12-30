@@ -12,7 +12,6 @@ import { OrderTrackingModal } from "./components/OrderTrackingModal";
 import { LegalModal } from "./components/LegalModal";
 import { ComplaintsModal } from "./components/ComplaintsModal";
 import { AuthOnboardingModal } from "./components/AuthOnboardingModal";
-import { SettingsModal } from "./components/SettingsModal";
 import { OwnerLoginView } from "./components/OwnerLoginView";
 import { loadSavedLanguage, saveLanguage, type AppLanguage } from "./lib/i18n";
 import { useRealtime } from "./lib/useRealtime";
@@ -98,7 +97,6 @@ export const App: React.FC = () => {
   const [legalOpen, setLegalOpen] = useState(false);
   const [complaintsOpen, setComplaintsOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [language, setLanguage] = useState<AppLanguage>(() => loadSavedLanguage());
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
@@ -780,7 +778,6 @@ export const App: React.FC = () => {
         onOpenAuth={() => setAuthModalOpen(true)}
         onSignOut={handleSignOut}
         language={language}
-        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       {/* Notification Banner */}
@@ -1257,17 +1254,6 @@ export const App: React.FC = () => {
           </p>
         </div>
       </footer>
-      {/* Settings Modal (Language, Live Customer Care & Sign Out) */}
-      <SettingsModal
-        isOpen={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        language={language}
-        onChangeLanguage={handleChangeLanguage}
-        storefront={storefront}
-        currentUser={currentUser}
-        onSignOut={handleSignOut}
-        onOpenAuth={() => setAuthModalOpen(true)}
-      />
     </div>
   );
 };
