@@ -191,7 +191,7 @@ export const REPLIES = {
     added: "Done. I added", removed: "Okay, I removed", updated: "Okay, I updated", missing: "I couldn't find", oos: "Sorry, this is out of stock:", low: "Only limited stock, so I added",
     unclear: "Sorry, I didn't get that. Please say the product name, like two kilos of rice.", empty: "Your basket is empty.", cleared: "Okay, your basket is now empty.",
     total: "Your total with delivery is", confirm: "Shall I open your basket to place the order?", opening: "Great. Opening your basket. Please check it and pay.", change: "Sure. Tell me what to change.",
-    who: "I'm Omni Bazaar AI, your shopping assistant. I'm a computer assistant, not a person.", thanks: "You're welcome! Anything else?", delivery: "Delivery charge is 20 rupees.",
+    who: "I'm Omni, your AI shopping assistant. I'm a computer assistant, not a person.", thanks: "You're welcome! Anything else?", delivery: "Delivery charge is 20 rupees.",
     payment: "You can pay online at checkout by UPI, card or net banking.", track: "You can track it from the Orders tab.", help: "Say what you need, like two kilos of rice and one milk. You can also say remove, repeat, or place order.",
     hello: "Hello! What would you like to buy?", price: "costs",
   },
@@ -199,7 +199,7 @@ export const REPLIES = {
     added: "సరే, చేర్చాను:", removed: "సరే, తొలగించాను:", updated: "సరే, మార్చాను:", missing: "ఇది దొరకలేదు:", oos: "క్షమించండి, ఇది స్టాక్‌లో లేదు:", low: "స్టాక్ తక్కువగా ఉంది, అందుకే ఇంతే చేర్చాను:",
     unclear: "క్షమించండి, అర్థం కాలేదు. రెండు కిలోల బియ్యం లాగా చెప్పండి.", empty: "మీ బాస్కెట్ ఖాళీగా ఉంది.", cleared: "సరే, మీ బాస్కెట్ ఖాళీ చేశాను.",
     total: "డెలివరీతో కలిపి మీ మొత్తం", confirm: "ఆర్డర్ కోసం బాస్కెట్ తెరవమంటారా?", opening: "సరే. మీ బాస్కెట్ తెరుస్తున్నాను. చూసి చెల్లించండి.", change: "సరే, ఏం మార్చాలో చెప్పండి.",
-    who: "నేను Omni Bazaar AI, మీ షాపింగ్ సహాయకుడిని. నేను కంప్యూటర్ సహాయకుడిని, మనిషిని కాదు.", thanks: "సంతోషం! ఇంకా ఏమైనా కావాలా?", delivery: "డెలివరీ ఛార్జీ 20 రూపాయలు.",
+    who: "నేను Omni, మీ AI షాపింగ్ సహాయకుడిని. నేను కంప్యూటర్ సహాయకుడిని, మనిషిని కాదు.", thanks: "సంతోషం! ఇంకా ఏమైనా కావాలా?", delivery: "డెలివరీ ఛార్జీ 20 రూపాయలు.",
     payment: "చెక్అవుట్‌లో UPI, కార్డ్ లేదా నెట్ బ్యాంకింగ్‌తో చెల్లించవచ్చు.", track: "Orders ట్యాబ్‌లో మీ ఆర్డర్ చూడవచ్చు.", help: "మీకు కావలసింది చెప్పండి. తీసేయండి, లిస్ట్ చదవండి, పూర్తయింది అని కూడా చెప్పవచ్చు.",
     hello: "నమస్కారం! ఏం కావాలి?", price: "ధర",
   },
@@ -207,7 +207,7 @@ export const REPLIES = {
     added: "ठीक है, मैंने जोड़ा:", removed: "ठीक है, मैंने हटाया:", updated: "ठीक है, मैंने बदला:", missing: "यह नहीं मिला:", oos: "माफ़ कीजिए, यह स्टॉक में नहीं है:", low: "स्टॉक कम है, इसलिए इतना ही जोड़ा:",
     unclear: "माफ़ कीजिए, समझ नहीं आया। जैसे कहिए, दो किलो चावल।", empty: "आपकी बास्केट खाली है।", cleared: "ठीक है, आपकी बास्केट खाली कर दी।",
     total: "डिलीवरी के साथ आपका कुल", confirm: "क्या मैं ऑर्डर के लिए बास्केट खोलूँ?", opening: "ठीक है। आपकी बास्केट खोल रहा हूँ। देखकर भुगतान कीजिए।", change: "ज़रूर, बताइए क्या बदलना है।",
-    who: "मैं Omni Bazaar AI हूँ, आपका शॉपिंग सहायक। मैं कंप्यूटर सहायक हूँ, इंसान नहीं।", thanks: "आपका स्वागत है! और कुछ चाहिए?", delivery: "डिलीवरी शुल्क 20 रुपये है।",
+    who: "मैं Omni हूँ, आपका AI शॉपिंग सहायक। मैं कंप्यूटर सहायक हूँ, इंसान नहीं।", thanks: "आपका स्वागत है! और कुछ चाहिए?", delivery: "डिलीवरी शुल्क 20 रुपये है।",
     payment: "चेकआउट पर UPI, कार्ड या नेट बैंकिंग से भुगतान कर सकते हैं।", track: "Orders टैब में आप अपना ऑर्डर देख सकते हैं।", help: "जो चाहिए बताइए। आप हटाओ, लिस्ट पढ़ो या हो गया भी कह सकते हैं।",
     hello: "नमस्ते! आपको क्या चाहिए?", price: "की कीमत",
   },
@@ -215,12 +215,12 @@ export const REPLIES = {
 
 export function getGreetingMessage(lang: AiLanguage): string {
   if (lang === "te") {
-    return "నమస్కారం! Omni Bazaar కి స్వాగతం. నేను మీ AI షాపింగ్ అసిస్టెంట్ Omni Bazaar. ఈరోజు మీకు షాపింగ్‌లో ఎలా సహాయం చేయగలను?";
+    return "నమస్కారం! Omni Bazaar కి స్వాగతం. నేను మీ AI షాపింగ్ అసిస్టెంట్ Omni. ఈరోజు మీకు షాపింగ్‌లో ఎలా సహాయం చేయగలను?";
   }
   if (lang === "hi") {
-    return "नमस्ते! Omni Bazaar में आपका स्वागत है। मैं आपका AI शॉपिंग असिस्टेंट Omni Bazaar हूँ। आज मैं आपकी खरीदारी में कैसे मदद कर सकता हूँ?";
+    return "नमस्ते! Omni Bazaar में आपका स्वागत है। मैं आपका AI शॉपिंग असिस्टेंट Omni हूँ। आज मैं आपकी खरीदारी में कैसे मदद कर सकता हूँ?";
   }
-  return "Hello! Welcome to Omni Bazaar! I'm your AI shopping assistant. My name is Omni Bazaar. How can I help you with your shopping today?";
+  return "Hello! Welcome to Omni Bazaar! I'm your AI shopping assistant. My name is Omni. How can I help you with your shopping today?";
 }
 
 export function getOrderThankYouMessage(lang: AiLanguage, orderId: string): string {
