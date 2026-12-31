@@ -37,9 +37,9 @@ import type {
 } from "./types/marketplace";
 
 export const App: React.FC = () => {
-  // SPA Pathname routing (isolates private /owner-panel)
+  // SPA Pathname routing (isolates private /pulamma)
   const [pathname, setPathname] = useState<string>(() => window.location.pathname || "/");
-  const isOwnerRoute = pathname === "/owner-panel" || pathname.startsWith("/owner-panel/");
+  const isOwnerRoute = pathname === "/pulamma" || pathname.startsWith("/pulamma/");
 
   // Role & Tab state (public storefront only allows customer / supplier / delivery)
   const [currentRole, setCurrentRole] = useState<Exclude<UserRole, "admin">>("customer");
@@ -129,7 +129,7 @@ export const App: React.FC = () => {
   >(null);
   const [ownerVerified, setOwnerVerified] = useState(false);
   const [ownerChecking, setOwnerChecking] = useState<boolean>(() =>
-    (window.location.pathname || "/").startsWith("/owner-panel")
+    (window.location.pathname || "/").startsWith("/pulamma")
   );
   const [liveToast, setLiveToast] = useState<string | null>(null);
   const [favoriteProductIds, setFavoriteProductIds] = useState<string[]>(() => {
@@ -684,7 +684,7 @@ export const App: React.FC = () => {
     }
   };
 
-  // Private /owner-panel rendering (completely isolated from public storefront)
+  // Private /pulamma rendering (completely isolated from public storefront)
   if (isOwnerRoute) {
     if (ownerChecking) {
       return (

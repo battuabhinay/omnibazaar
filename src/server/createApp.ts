@@ -144,7 +144,7 @@ export function createApp() {
   // Google Search SEO Routes
   app.get("/robots.txt", (req, res) => {
     const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get("host")}`;
-    res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /owner-panel\nSitemap: ${baseUrl}/sitemap.xml\n`);
+    res.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`);
   });
 
   app.get("/sitemap.xml", (req, res) => {
