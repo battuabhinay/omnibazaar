@@ -45,6 +45,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const supplierIds = Object.keys(groupedBySupplier);
   const isMultiSupplier = supplierIds.length > 1;
+  const primarySupplierId =
+    supplierIds.length > 0
+      ? [...supplierIds].sort((a, b) => {
+          const qtyA = groupedBySupplier[a].reduce((s, i) => s + i.quantity, 0);
+          const qtyB = groupedBySupplier[b].reduce((s, i) => s + i.quantity, 0);
+          return qtyB - qtyA;
+        })[0]
+      : "";
+  const combinedSubtotal = cartItems.reduce(
+    (sum, i) => sum + i.product.price * i.quantity,
+    0
+  );
+  const deliveryFee = cartItems.length > 0 ? 20 : 0;
+  const grandTotal = combinedSubtotal + deliveryFee;
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -94,37 +108,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </span>
           </div>
 
-          {/* Multi-Supplier Combined Routing Banner */}
+          {/* Multi-Supplier Info Banner (no separate checkout button) */}
           {isMultiSupplier && (() => {
-            const primarySupplierId = [...supplierIds].sort((a, b) => {
-              const qtyA = groupedBySupplier[a].reduce((s, i) => s + i.quantity, 0);
-              const qtyB = groupedBySupplier[b].reduce((s, i) => s + i.quantity, 0);
-              return qtyB - qtyA;
-            })[0];
             const primarySupplier = suppliers.find((s) => s.id === primarySupplierId);
-            const combinedSubtotal = cartItems.reduce(
-              (sum, i) => sum + i.product.price * i.quantity,
-              0
-            );
-            const combinedTotal = combinedSubtotal + 20;
             return (
-              <div className="p-3.5 bg-[#FFF8E7] border-b border-[#E6D19A] space-y-2.5 text-xs text-[#6B4E16]">
+              <div className="p-3.5 bg-[#FFF8E7] border-b border-[#E6D19A] text-xs text-[#6B4E16]">
                 <div className="flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 text-[#D4560F] shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
-                    <strong>Smart Multi-Store Pickup:</strong> Routed to{" "}
-                    <strong>{primarySupplier?.shopName || "Primary Store"}</strong> (most items). Your delivery partner will also collect remaining items from{" "}
-                    {supplierIds.length - 1} nearby {supplierIds.length - 1 === 1 ? "store" : "stores"} in one trip.
+                    <strong>Combined One-Trip Delivery:</strong> Routed via{" "}
+                    <strong>{primarySupplier?.shopName || "Primary Store"}</strong>. Your delivery partner collects all items from{" "}
+                    {supplierIds.length} stores with a single ₹20 delivery fee.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onProceedToPayment(primarySupplierId, true)}
-                  className="w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-[#F6F7F9] bg-[#14284B] hover:bg-[#213B6B] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>Checkout Combined Order · ₹{combinedTotal} (Single ₹20 Fee)</span>
-                  <ArrowRight className="w-4 h-4 text-[#FF8A3D]" />
-                </button>
               </div>
             );
           })()}
@@ -156,8 +152,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   (sum, i) => sum + i.product.price * i.quantity,
                   0
                 );
-                const deliveryFee = 20;
-                const totalAmount = subtotal + deliveryFee;
 
                 return (
                   <div
@@ -254,45 +248,45 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       ))}
                     </div>
 
-                    {/* Price Breakdown */}
-                    <div className="pt-2.5 border-t border-[#EEF0F4] text-xs space-y-1.5 text-[#475467]">
-                      <div className="flex justify-between">
-                        <span>Items Subtotal</span>
-                        <span className="font-mono tabular-nums">₹{subtotal}</span>
-                      </div>
-                      <div className="flex justify-between items-center text-[#36322D]">
-                        <span>Delivery Partner Fee · Flat ₹20</span>
-                        <span className="font-mono tabular-nums font-semibold text-[#111A2E]">
-                          ₹20
-                        </span>
-                      </div>
-                      <div className="flex justify-between font-bold text-[#111A2E] pt-2 text-sm border-t border-dashed border-[#D8D1C4]">
-                        <span>Total Payable</span>
-                        <span className="font-mono tabular-nums text-[#14284B]">
-                          ₹{totalAmount}
-                        </span>
-                      </div>
+                    {/* Store Subtotal */}
+                    <div className="pt-2.5 border-t border-[#EEF0F4] text-xs flex justify-between text-[#475467]">
+                      <span>Store Subtotal</span>
+                      <span className="font-mono tabular-nums font-semibold text-[#111A2E]">₹{subtotal}</span>
                     </div>
-
-                    {/* Proceed Button for this Supplier Batch */}
-                    <button
-                      type="button"
-                      onClick={() => onProceedToPayment(supplierId)}
-                      className="w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-[#F6F7F9] bg-[#14284B] hover:bg-[#213B6B] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <span>Pay ₹{totalAmount} Securely (Prepaid)</span>
-                      <ArrowRight className="w-4 h-4 text-[#FF8A3D]" />
-                    </button>
                   </div>
                 );
               })
             )}
           </div>
 
-          {/* Footer Terms */}
+          {/* Single Unified Summary & Pay Button */}
           {cartItems.length > 0 && (
-            <div className="p-3.5 bg-white border-t border-[#E4E7EC] text-center text-[11px] text-[#667085]">
-              <p>Prepaid Checkout · 100% Refund Guarantee if store cancels</p>
+            <div className="p-4 bg-white border-t border-[#E4E7EC] space-y-3">
+              <div className="text-xs space-y-1.5 text-[#475467]">
+                <div className="flex justify-between">
+                  <span>Items Subtotal ({cartItems.reduce((acc, i) => acc + i.quantity, 0)} items)</span>
+                  <span className="font-mono tabular-nums">₹{combinedSubtotal}</span>
+                </div>
+                <div className="flex justify-between items-center text-[#36322D]">
+                  <span>Delivery Partner Fee · Flat ₹20</span>
+                  <span className="font-mono tabular-nums font-semibold text-[#111A2E]">₹{deliveryFee}</span>
+                </div>
+                <div className="flex justify-between font-bold text-[#111A2E] pt-2 text-sm border-t border-dashed border-[#D8D1C4]">
+                  <span>Total Payable</span>
+                  <span className="font-mono tabular-nums text-[#14284B]">₹{grandTotal}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onProceedToPayment(primarySupplierId, isMultiSupplier)}
+                className="w-full py-3 px-4 rounded-xl text-sm font-semibold text-[#F6F7F9] bg-[#14284B] hover:bg-[#213B6B] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              >
+                <span>Pay ₹{grandTotal} Securely (Prepaid)</span>
+                <ArrowRight className="w-4 h-4 text-[#FF8A3D]" />
+              </button>
+              <p className="text-center text-[11px] text-[#667085]">
+                Prepaid Checkout · 100% Refund Guarantee if store cancels
+              </p>
             </div>
           )}
         </div>

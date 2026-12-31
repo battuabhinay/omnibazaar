@@ -252,20 +252,49 @@ export function stopSpeaking(): void {
   }
 }
 
-/** Prefers the most natural voice the device has, and speaks sentence by sentence so it pauses like a person. */
+const MALE_VOICE_RE =
+  /\b(male|david|mark|daniel|george|james|richard|ravi|prabhat|mohan|madhur|hemant|rishi|aaron|alex|fred|tom|oliver|william|thomas|arthur|benjamin|charles|edward|henry|john|joseph|michael|paul|peter|robert|samuel|stephen|guy|ryan|eric|brian|kevin|jason|andrew|matthew|christopher|diego|jorge|pablo|chirag|arjun|vikram|manish|suresh)\b/i;
+
+const FEMALE_VOICE_RE =
+  /\b(female|zira|hazel|susan|samantha|victoria|karen|moira|tessa|fiona|veena|lekha|heera|kalpana|swara|neerja|shruti|ananya|kavya|priya|aditi|nisha|divya|sonia|aria|jenny|ava|emma|olivia|libby|maisie|michelle|sarah|emily|linda|catherine|elizabeth|alice|laura|anna|kate|sara|maya|pooja|meera|sneha)\b/i;
+
+function pickFemaleVoice(lang: AiLanguage): SpeechSynthesisVoice | null {
+  const voices = window.speechSynthesis.getVoices();
+  const nonMale = voices.filter((v) => !MALE_VOICE_RE.test(v.name));
+  const langMatches = nonMale.filter((v) => v.lang.toLowerCase().startsWith(lang));
+  if (!langMatches.length) return null;
+
+  const rank = (v: SpeechSynthesisVoice) =>
+    (FEMALE_VOICE_RE.test(v.name) ? 10 : 0) +
+    (v.lang.replace("_", "-").toLowerCase() === LOCALE[lang].toLowerCase() ? 4 : 0) +
+    (/natural|neural/i.test(v.name) ? 3 : /google|enhanced|premium/i.test(v.name) ? 2 : 0);
+
+  return langMatches.sort((a, b) => rank(b) - rank(a))[0] || null;
+}
+
+/** Speaks with a female-only voice preference (never picks a male-labeled voice). */
 export function speakText(text: string, lang: AiLanguage, onStart?: () => void, onEnd?: () => void): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return onEnd?.();
   try {
     window.speechSynthesis.cancel();
-    const rank = (v: SpeechSynthesisVoice) =>
-      (v.lang.replace("_", "-") === LOCALE[lang] ? 4 : 0) + (/natural|neural/i.test(v.name) ? 3 : /google|enhanced|premium/i.test(v.name) ? 2 : 0);
-    const voice = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang)).sort((a, b) => rank(b) - rank(a))[0];
+    const voice = pickFemaleVoice(lang);
+    const hasOnlyMale =
+      window.speechSynthesis.getVoices().length > 0 &&
+      !voice &&
+      window.speechSynthesis
+        .getVoices()
+        .filter((v) => v.lang.toLowerCase().startsWith(lang))
+        .every((v) => MALE_VOICE_RE.test(v.name));
+    if (hasOnlyMale) {
+      onEnd?.();
+      return;
+    }
     const parts = text.match(/[^.!?।]+[.!?।]*/g)?.map((p) => p.trim()).filter(Boolean) || [text];
     parts.forEach((part, i) => {
       const u = new SpeechSynthesisUtterance(part);
       u.lang = LOCALE[lang];
       u.rate = 0.98;
-      u.pitch = 1.05;
+      u.pitch = 1.12;
       if (voice) u.voice = voice;
       if (i === 0) u.onstart = () => onStart?.();
       if (i === parts.length - 1) u.onend = u.onerror = () => onEnd?.();

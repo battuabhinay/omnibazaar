@@ -36,6 +36,61 @@ import type {
   StorefrontConfig,
 } from "./types/marketplace";
 
+const DEFAULT_GUEST_ADDRESS: CustomerAddress = {
+  id: "",
+  userId: "",
+  label: "Other",
+  recipientName: "",
+  phone: "",
+  addressLine1: "Hyderabad",
+  city: "Hyderabad",
+  state: "Telangana",
+  pinCode: "500081",
+  lat: 17.4475,
+  lng: 78.3912,
+  isDefault: false,
+};
+
+const LEGACY_GLOBAL_STORAGE_KEYS = [
+  "swiftbazaar_cart",
+  "flashbazaar_fav_products",
+  "flashbazaar_fav_suppliers",
+];
+
+function getCartStorageKey(userId: string): string {
+  return `omnibazaar_cart_${userId}`;
+}
+
+function clearLegacyGlobalStorage(): void {
+  try {
+    for (const key of LEGACY_GLOBAL_STORAGE_KEYS) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadUserCart(userId: string | null): CartItem[] {
+  if (!userId) return [];
+  try {
+    const saved = localStorage.getItem(getCartStorageKey(userId));
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUserCart(userId: string | null, items: CartItem[]): void {
+  if (!userId) return;
+  try {
+    localStorage.setItem(getCartStorageKey(userId), JSON.stringify(items));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const App: React.FC = () => {
   // SPA Pathname routing (isolates private /pulamma)
   const [pathname, setPathname] = useState<string>(() => window.location.pathname || "/");
@@ -51,31 +106,11 @@ export const App: React.FC = () => {
   const [suppliers, setSuppliers] = useState<Array<SupplierProfile & { distanceKm?: number; estimatedDeliveryMins?: number; isDeliverable?: boolean }>>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
-  const [currentAddress, setCurrentAddress] = useState<CustomerAddress>({
-    id: "addr-1",
-    userId: "usr-cust-1",
-    label: "Home",
-    recipientName: "Aarav Sharma",
-    phone: "+91 98765 43210",
-    addressLine1: "Flat 402, Sai Balaji Residency, Madhapur",
-    city: "Hyderabad",
-    state: "Telangana",
-    pinCode: "500081",
-    lat: 17.4475,
-    lng: 78.3912,
-    isDefault: true,
-  });
+  const [currentAddress, setCurrentAddress] = useState<CustomerAddress>(DEFAULT_GUEST_ADDRESS);
   const [serviceAreas, setServiceAreas] = useState<ServiceArea[]>([]);
 
-  // Cart
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem("swiftbazaar_cart");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Cart (never loaded from unkeyed global storage; keyed by signed-in userId)
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
   // Supplier & Rider state
   const [supplierProfile, setSupplierProfile] = useState<SupplierProfile | null>(null);
@@ -132,23 +167,40 @@ export const App: React.FC = () => {
     (window.location.pathname || "/").startsWith("/pulamma")
   );
   const [liveToast, setLiveToast] = useState<string | null>(null);
-  const [favoriteProductIds, setFavoriteProductIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem("flashbazaar_fav_products");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [favoriteSupplierIds, setFavoriteSupplierIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem("flashbazaar_fav_suppliers");
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [favoriteProductIds, setFavoriteProductIds] = useState<string[]>([]);
+  const [favoriteSupplierIds, setFavoriteSupplierIds] = useState<string[]>([]);
   const hasCheckedSessionRef = useRef(false);
+  const activeUserIdRef = useRef<string | null>(null);
+  const loadRequestIdRef = useRef(0);
+  const hydratedCartUserIdRef = useRef<string | null>(null);
+
+  const clearUserPrivateState = () => {
+    loadRequestIdRef.current += 1;
+    activeUserIdRef.current = null;
+    hydratedCartUserIdRef.current = null;
+    clearLegacyGlobalStorage();
+    setCartItems([]);
+    setFavoriteProductIds([]);
+    setFavoriteSupplierIds([]);
+    setAddresses([]);
+    setCurrentAddress(DEFAULT_GUEST_ADDRESS);
+    setOrders([]);
+    setPenalties([]);
+    setComplaints([]);
+    setSupplierProfile(null);
+    setRiderProfile(null);
+    setRiderActiveOrder(null);
+    setRiderEarnings([]);
+    setRiderPendingBalance(0);
+    setRiderTotalDeliveries(0);
+    setSelectedOrderForTracking(null);
+    setPlacedOrder(null);
+    setCartOpen(false);
+    setCheckoutAddressOpen(false);
+    setRazorpayOpen(false);
+    setActiveCheckoutCombined(false);
+    setActiveCheckoutSupplierId(null);
+  };
 
   // Strict Role-Based Portal Isolation
   const accountRole: Exclude<UserRole, "admin"> = !currentUser
@@ -220,10 +272,11 @@ export const App: React.FC = () => {
     };
   }, [isOwnerRoute]);
 
-  // Restore persistent 30-day HttpOnly session cookie on public storefront mount
+  // Restore persistent session cookie on public storefront mount
   useEffect(() => {
     if (isOwnerRoute || hasCheckedSessionRef.current) return;
     hasCheckedSessionRef.current = true;
+    clearLegacyGlobalStorage();
     let cancelled = false;
 
     const restoreSession = async () => {
@@ -246,6 +299,10 @@ export const App: React.FC = () => {
           } else {
             setCurrentRole("customer");
           }
+        } else {
+          // Session expired or signed out — make sure no previous user data stays visible
+          clearUserPrivateState();
+          setCurrentUser(null);
         }
       } catch {
         // Ignore silent session restore failure
@@ -326,66 +383,110 @@ export const App: React.FC = () => {
     },
   });
 
-  // Sync cart to localStorage
+  // Switch active user bucket immediately on account change / sign-out
   useEffect(() => {
-    try {
-      localStorage.setItem("swiftbazaar_cart", JSON.stringify(cartItems));
-    } catch {
-      // Fallback
+    const uid = currentUser?.id || null;
+    if (activeUserIdRef.current !== uid) {
+      loadRequestIdRef.current += 1;
+      activeUserIdRef.current = uid;
+      clearLegacyGlobalStorage();
+      setFavoriteProductIds([]);
+      setFavoriteSupplierIds([]);
+      setAddresses([]);
+      setCurrentAddress(DEFAULT_GUEST_ADDRESS);
+      setOrders([]);
+      setPenalties([]);
+      setComplaints([]);
+      setRiderActiveOrder(null);
+      setRiderEarnings([]);
+      setRiderPendingBalance(0);
+      setRiderTotalDeliveries(0);
+      setSelectedOrderForTracking(null);
+      setPlacedOrder(null);
+      // Load basket strictly for this user ID (empty when signed out)
+      const nextCart = loadUserCart(uid);
+      hydratedCartUserIdRef.current = uid;
+      setCartItems(nextCart);
     }
-  }, [cartItems]);
+  }, [currentUser?.id]);
 
-  // Sync favorites to localStorage
+  // Persist cart to localStorage keyed ONLY by signed-in userId
   useEffect(() => {
-    try {
-      localStorage.setItem("flashbazaar_fav_products", JSON.stringify(favoriteProductIds));
-      localStorage.setItem("flashbazaar_fav_suppliers", JSON.stringify(favoriteSupplierIds));
-    } catch {
-      // Fallback
-    }
-  }, [favoriteProductIds, favoriteSupplierIds]);
+    const uid = currentUser?.id || null;
+    if (!uid || hydratedCartUserIdRef.current !== uid) return;
+    saveUserCart(uid, cartItems);
+  }, [cartItems, currentUser?.id]);
 
-  // Initial Data Load
+  // Initial Data Load (ignores late responses from a previous user)
   const reloadData = async () => {
+    const reqId = ++loadRequestIdRef.current;
+    const reqUserId = currentUser?.id || null;
     try {
-      const activeCustId = currentUser?.id || "usr-cust-1";
-      const [sf, cats, prods, addrs, supps, ords, pens, comps, areas, favs] = await Promise.all([
+      const [sf, cats, prods, supps, areas] = await Promise.all([
         api.fetchStorefront(),
         api.fetchCategories(),
         api.fetchProducts(),
-        api.fetchAddresses(activeCustId),
         api.fetchSuppliersNearby(currentAddress.lat, currentAddress.lng),
-        api.fetchOrders(),
-        api.fetchSupplierPenalties(),
-        api.fetchComplaints(),
         api.fetchServiceAreas(),
-        api.fetchCustomerFavorites(activeCustId),
       ]);
 
-      if (favs && (favs.productIds?.length > 0 || favs.supplierIds?.length > 0)) {
-        setFavoriteProductIds((prev) => Array.from(new Set([...prev, ...favs.productIds])));
-        setFavoriteSupplierIds((prev) => Array.from(new Set([...prev, ...favs.supplierIds])));
-      }
+      if (reqId !== loadRequestIdRef.current || reqUserId !== activeUserIdRef.current) return;
 
       if (sf && Array.isArray(sf.heroSlides)) {
         setStorefront(sf);
       }
       setCategories(cats);
       setProducts(prods);
-      if (addrs && addrs.length > 0) {
-        setAddresses(addrs);
-        const def = addrs.find((a) => a.isDefault) || addrs[0];
-        setCurrentAddress(def);
-      }
       setSuppliers(supps);
-      setOrders(ords);
-      setPenalties(pens);
-      setComplaints(comps);
       setServiceAreas(areas);
+
+      if (reqUserId) {
+        const [addrs, ords, pens, comps, favs] = await Promise.all([
+          api.fetchAddresses(reqUserId),
+          api.fetchOrders(),
+          api.fetchSupplierPenalties(),
+          api.fetchComplaints(),
+          api.fetchCustomerFavorites(reqUserId),
+        ]);
+
+        if (reqId !== loadRequestIdRef.current || reqUserId !== activeUserIdRef.current) return;
+
+        // If server rejected user-scoped endpoints (session expired), clear private state
+        if (!Array.isArray(addrs) && !Array.isArray(ords)) {
+          clearUserPrivateState();
+          setCurrentUser(null);
+          return;
+        }
+
+        // Replace (never merge) favorites for the active user only
+        setFavoriteProductIds(Array.isArray(favs?.productIds) ? favs.productIds : []);
+        setFavoriteSupplierIds(Array.isArray(favs?.supplierIds) ? favs.supplierIds : []);
+
+        if (Array.isArray(addrs) && addrs.length > 0) {
+          setAddresses(addrs);
+          const def = addrs.find((a) => a.isDefault) || addrs[0];
+          setCurrentAddress(def);
+        } else {
+          setAddresses([]);
+          setCurrentAddress(DEFAULT_GUEST_ADDRESS);
+        }
+        setOrders(Array.isArray(ords) ? ords : []);
+        setPenalties(Array.isArray(pens) ? pens : []);
+        setComplaints(Array.isArray(comps) ? comps : []);
+      } else {
+        setFavoriteProductIds([]);
+        setFavoriteSupplierIds([]);
+        setAddresses([]);
+        setCurrentAddress(DEFAULT_GUEST_ADDRESS);
+        setOrders([]);
+        setPenalties([]);
+        setComplaints([]);
+      }
 
       if (ownerVerified) {
         try {
           const fullTables = await api.fetchAdminTables();
+          if (reqId !== loadRequestIdRef.current) return;
           setAdminSnapshot(fullTables);
         } catch {
           await api.logoutOwnerSession().catch(() => {});
@@ -393,16 +494,17 @@ export const App: React.FC = () => {
         }
       }
 
-      // Preserve active supplier if registered/selected, otherwise default to first shop
-      if (supps && supps.length > 0) {
+      // Preserve active supplier if signed in as supplier, otherwise default to first shop
+      if (supps && supps.length > 0 && reqUserId) {
         setSupplierProfile((prev) =>
           prev ? supps.find((s) => s.id === prev.id) || supps[0] : supps[0]
         );
       }
 
       // Load Rider Data only when a rider is signed in (rider endpoints require auth)
-      if (riderProfile?.id) {
+      if (reqUserId && riderProfile?.id) {
         const riderJob = await api.fetchRiderActiveJob(riderProfile.id);
+        if (reqId !== loadRequestIdRef.current || reqUserId !== activeUserIdRef.current) return;
         if (riderJob?.rider) {
           setRiderProfile(riderJob.rider);
           setRiderActiveOrder(riderJob.activeOrder);
@@ -411,6 +513,7 @@ export const App: React.FC = () => {
         }
 
         const rEarnings = await api.fetchRiderEarnings(riderProfile.id);
+        if (reqId !== loadRequestIdRef.current || reqUserId !== activeUserIdRef.current) return;
         if (rEarnings?.earnings) {
           setRiderEarnings(rEarnings.earnings);
         }
@@ -436,18 +539,14 @@ export const App: React.FC = () => {
     reloadData();
   };
 
-  // Sign Out handler (clears persistent HttpOnly session cookie)
+  // Sign Out handler (clears persistent HttpOnly session cookie and all user-scoped state)
   const handleSignOut = async () => {
     await api.logoutSession().catch(() => {});
+    clearUserPrivateState();
     setCurrentUser(null);
     setPendingAuth(null);
     setCurrentRole("customer");
     setActiveTab("home");
-    setCartOpen(false);
-    setRazorpayOpen(false);
-    setActiveCheckoutCombined(false);
-    setActiveCheckoutSupplierId(null);
-    setSelectedOrderForTracking(null);
     setLiveToast("Signed out successfully.");
     setTimeout(() => setLiveToast(null), 3500);
   };
@@ -521,6 +620,7 @@ export const App: React.FC = () => {
     );
     try {
       const updated = await api.toggleCustomerFavorite(activeCustId, "product", productId);
+      if (activeUserIdRef.current !== activeCustId) return;
       if (Array.isArray(updated?.productIds)) {
         setFavoriteProductIds(updated.productIds);
       }
@@ -537,6 +637,7 @@ export const App: React.FC = () => {
     );
     try {
       const updated = await api.toggleCustomerFavorite(activeCustId, "supplier", supplierId);
+      if (activeUserIdRef.current !== activeCustId) return;
       if (Array.isArray(updated?.supplierIds)) {
         setFavoriteSupplierIds(updated.supplierIds);
       }
