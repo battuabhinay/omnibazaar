@@ -184,19 +184,24 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
       : riderProfile
       ? "delivery"
       : "customer";
-    return json(200, {
-      authenticated: true,
-      user: { ...user, role: finalRole },
-      activeRole: finalRole,
-      supplierProfile: matchedSupplier,
-      supplierShops:
-        supplierShopsByUser.length > 0
-          ? supplierShopsByUser
-          : matchedSupplier
-          ? [matchedSupplier]
-          : [],
-      riderProfile,
-    });
+    const refreshedCookie = await createSessionCookieHeader(user.id, headers, env);
+    return json(
+      200,
+      {
+        authenticated: true,
+        user: { ...user, role: finalRole },
+        activeRole: finalRole,
+        supplierProfile: matchedSupplier,
+        supplierShops:
+          supplierShopsByUser.length > 0
+            ? supplierShopsByUser
+            : matchedSupplier
+            ? [matchedSupplier]
+            : [],
+        riderProfile,
+      },
+      { "Set-Cookie": refreshedCookie }
+    );
   }
 
   if (method === "POST" && pathname === "/api/auth/logout") {

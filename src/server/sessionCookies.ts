@@ -7,7 +7,7 @@ import { getConfiguredOwnerEmail, readEnv, type RuntimeEnv } from "./runtimeEnv.
  */
 const SESSION_COOKIE_NAME = "fb_session";
 const OWNER_SESSION_COOKIE_NAME = "fb_owner_session";
-const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
+const SESSION_TTL_SECONDS = 365 * 24 * 60 * 60; // 1 year (stay signed in until explicit Sign Out)
 
 export interface ApiResponseOutput {
   status: number;

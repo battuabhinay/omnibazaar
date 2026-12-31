@@ -7,6 +7,7 @@ import { RiderPortal } from "./components/RiderPortal";
 import { AdminPortal } from "./components/AdminPortal";
 import { ProductDetailModal } from "./components/ProductDetailModal";
 import { CartDrawer } from "./components/CartDrawer";
+import { CheckoutAddressModal } from "./components/CheckoutAddressModal";
 import { AiAssistant } from "./components/AiAssistant";
 import { RazorpayModal } from "./components/RazorpayModal";
 import { OrderTrackingModal } from "./components/OrderTrackingModal";
@@ -92,6 +93,7 @@ export const App: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [selectedOrderForTracking, setSelectedOrderForTracking] = useState<Order | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutAddressOpen, setCheckoutAddressOpen] = useState(false);
   const [placedOrder, setPlacedOrder] = useState<{ number: string } | null>(null);
   const [razorpayOpen, setRazorpayOpen] = useState(false);
   const [activeCheckoutSupplierId, setActiveCheckoutSupplierId] = useState<string | null>(null);
@@ -573,13 +575,13 @@ export const App: React.FC = () => {
     setTimeout(() => setLiveToast(null), 5000);
   };
 
-  // Checkout Initiation
+  // Checkout Initiation — ask customer for address details or current location first
   const handleProceedToPayment = (supplierId: string, combined = false) => {
     if (!requireSignIn("proceed to checkout")) return;
     setActiveCheckoutSupplierId(supplierId);
     setActiveCheckoutCombined(Boolean(combined));
     setCartOpen(false);
-    setRazorpayOpen(true);
+    setCheckoutAddressOpen(true);
   };
 
   // Calculate order details for Razorpay Modal
@@ -1006,6 +1008,29 @@ export const App: React.FC = () => {
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
         onProceedToPayment={handleProceedToPayment}
+      />
+
+      {/* Ask Delivery Address Details or Current Location Before Payment */}
+      <CheckoutAddressModal
+        isOpen={checkoutAddressOpen}
+        currentAddress={currentAddress}
+        currentUser={currentUser}
+        totalAmount={checkoutTotal}
+        onClose={() => setCheckoutAddressOpen(false)}
+        onConfirmAddress={async (confirmedAddress) => {
+          setCurrentAddress(confirmedAddress);
+          setCheckoutAddressOpen(false);
+          if (currentUser) {
+            try {
+              const saved = await api.createAddress(confirmedAddress);
+              if (saved?.id) setCurrentAddress(saved);
+              reloadData();
+            } catch {
+              // Proceed with confirmedAddress even if address save request fails
+            }
+          }
+          setRazorpayOpen(true);
+        }}
       />
 
       {/* Product Details Modal (PDP) */}
