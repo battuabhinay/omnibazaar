@@ -38,7 +38,7 @@ export async function findCredentialByEmail(
   email: string
 ): Promise<CredentialRecord | null> {
   const row = await db
-    .prepare(`SELECT ${SELECT_COLUMNS} FROM auth_users WHERE email = ?`)
+    .prepare(`SELECT ${SELECT_COLUMNS} FROM auth_users WHERE LOWER(email) = ?`)
     .bind(email.trim().toLowerCase())
     .first<CredentialRow>();
   return toCredential(row);

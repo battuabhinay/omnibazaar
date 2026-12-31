@@ -205,6 +205,11 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
           riderProfile: data.riderProfile,
         });
         onClose();
+      } else if (emailMode === "signup" && res.status === 409) {
+        setEmailMode("signin");
+        setSuccessMessage(
+          data.error || "An account with this email already exists. Please enter your password to sign in."
+        );
       } else {
         setError(data.error || "Unable to complete sign-in. Please check your details and try again.");
       }
