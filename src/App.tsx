@@ -965,8 +965,14 @@ export const App: React.FC = () => {
             onAddToCart={handleAddToCart}
             onUpdateQuantity={handleUpdateQuantity}
             onApplyBestShopOrder={handleApplyBestShopOrder}
-            onViewProductDetails={(prod) => setSelectedProduct(prod)}
-            onTrackOrder={(ord) => setSelectedOrderForTracking(ord)}
+            onViewProductDetails={(prod) => {
+              if (!requireSignIn("view product details")) return;
+              setSelectedProduct(prod);
+            }}
+            onTrackOrder={(ord) => {
+              if (!requireSignIn("track your order")) return;
+              setSelectedOrderForTracking(ord);
+            }}
             activeViewTab={activeTab}
             onNavigateTab={(tab) => {
               if ((tab === "orders" || tab === "favorites") && !requireSignIn(`view your ${tab}`)) {
