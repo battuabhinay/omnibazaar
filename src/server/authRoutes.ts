@@ -598,7 +598,12 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
       if (!passwordOk) {
         return json(401, invalidCredentials);
       }
-      if (!credential.emailVerified && credential.authProvider === "email") {
+      const emailSettings = getEmailSettings(env);
+      if (
+        !credential.emailVerified &&
+        credential.authProvider === "email" &&
+        emailSettings.configured
+      ) {
         return json(403, {
           success: false,
           verificationRequired: true,
@@ -677,7 +682,9 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
         env
       );
       const emailSettings = getEmailSettings(env);
-      const needsVerification = emailSettings.configured || emailSettings.echoCodes;
+      // Only enforce email OTP gating when a real email provider (Resend) is configured,
+      // so production users never see test codes or get locked out without email delivery.
+      const needsVerification = emailSettings.configured;
       const passwordHash = await hashPassword(cleanPassword);
       await insertCredential(db, {
         id: user.id,
