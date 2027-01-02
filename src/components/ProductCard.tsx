@@ -41,21 +41,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       : 0;
 
   const hasValidImage = Boolean(product.imageUrls[0]) && !imgError;
+  const isPackagedPhoto = Boolean(
+    product.barcode || product.imageUrls[0]?.includes("openfoodfacts.org")
+  );
 
   return (
     <article className="group bg-white rounded-xl border border-[#E4E7EC] hover:border-[#D4560F]/70 hover:-translate-y-1 hover:shadow-md transition-all duration-300 ease-out flex flex-col justify-between overflow-hidden relative">
-      {/* Product Imagery */}
+      {/* Product Imagery (Blinkit-style clean white studio tile for packaged items) */}
       <div
-        className="relative aspect-4/3 bg-[#F2F4F7] overflow-hidden cursor-pointer"
+        className={`relative overflow-hidden cursor-pointer flex items-center justify-center ${
+          isPackagedPhoto
+            ? "aspect-square bg-white p-3 sm:p-4 border-b border-[#F2F4F7]"
+            : "aspect-square bg-[#F8F9FB]"
+        }`}
         onClick={() => onViewDetails(product)}
       >
         {hasValidImage ? (
           <img
             src={product.imageUrls[0]}
             alt={product.name}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover hover-touch-motion"
+            className={
+              isPackagedPhoto
+                ? "w-full h-full object-contain rounded-md drop-shadow-[0_4px_10px_rgba(17,26,46,0.08)] group-hover:scale-105 transition-transform duration-300 ease-out"
+                : "w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+            }
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-[#F2F4F7] text-[#14284B] px-3 text-center gap-1">

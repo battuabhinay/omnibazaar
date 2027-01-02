@@ -190,8 +190,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             <img
                               src={item.product.imageUrls[0]}
                               alt={item.product.name}
+                              loading="lazy"
                               referrerPolicy="no-referrer"
-                              className="w-11 h-11 rounded-lg object-cover bg-[#F2F4F7] border border-[#E4E7EC] shrink-0"
+                              className={`w-12 h-12 rounded-lg border border-[#E4E7EC] shrink-0 ${
+                                item.product.barcode || item.product.imageUrls[0]?.includes("openfoodfacts.org")
+                                  ? "bg-white object-contain p-1"
+                                  : "bg-[#F8F9FB] object-cover"
+                              }`}
                             />
                             <div className="truncate">
                               <p className="font-semibold text-[#111A2E] truncate">

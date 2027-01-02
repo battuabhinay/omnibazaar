@@ -44,6 +44,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   const activeImage =
     product.imageUrls[selectedImgIdx] || product.imageUrls[0] || "";
+  const isPackagedPhoto = Boolean(
+    product.barcode || activeImage.includes("openfoodfacts.org")
+  );
 
   const discountPercent =
     product.mrp > product.price
@@ -101,14 +104,23 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             {/* Image & Gallery Thumbnails */}
             <div className="space-y-2">
-              <div className="aspect-4/3 rounded-xl bg-[#F2F4F7] border border-[#E4E7EC] overflow-hidden relative">
+              <div
+                className={`aspect-square rounded-2xl border border-[#E4E7EC] overflow-hidden relative flex items-center justify-center ${
+                  isPackagedPhoto ? "bg-white p-4 sm:p-6 shadow-xs" : "bg-[#F8F9FB]"
+                }`}
+              >
                 {activeImage && !imgError ? (
                   <img
                     src={activeImage}
                     alt={product.name}
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setImgError(true)}
-                    className="w-full h-full object-cover hover-touch-motion"
+                    className={
+                      isPackagedPhoto
+                        ? "w-full h-full object-contain drop-shadow-[0_8px_20px_rgba(17,26,46,0.1)]"
+                        : "w-full h-full object-cover hover-touch-motion"
+                    }
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-[#F2F4F7] text-[#14284B] font-serif text-lg font-semibold px-4 text-center">
