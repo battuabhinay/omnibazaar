@@ -613,15 +613,28 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
       }
       clearRateLimit(`email-login:${cleanEmail}`);
       const matchedSupplierByEmail = findSupplierByEmail(cleanEmail);
+      const matchedRider =
+        marketplaceDb.getRiderByUserId(credential.id) ||
+        (credential.phone
+          ? marketplaceDb
+              .getRiders()
+              .find((r) => phoneDigits(r.phone) === phoneDigits(credential.phone || ""))
+          : undefined) ||
+        null;
+      const resolvedRole: UserRole = matchedSupplierByEmail
+        ? "supplier"
+        : matchedRider
+        ? "delivery"
+        : "customer";
       const user = marketplaceDb.upsertAuthenticatedUser(
         {
           fullName: credential.fullName || cleanEmail.split("@")[0] || "Omnibazaar Member",
           email: cleanEmail,
-          role: matchedSupplierByEmail ? "supplier" : "customer",
+          role: resolvedRole,
         },
         env
       );
-      return respondSignedIn(user, headers, env, matchedSupplierByEmail, null);
+      return respondSignedIn(user, headers, env, matchedSupplierByEmail, matchedRider);
     } catch (error) {
       console.warn("Email sign-in failed:", error);
       return json(503, {

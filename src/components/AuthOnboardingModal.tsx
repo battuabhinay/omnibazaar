@@ -939,7 +939,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                         <span>{googleLoading ? "Connecting to Google..." : "Continue with Google (Customers Only)"}</span>
                       </button>
                       <p className="text-[11px] text-center text-[#6B645A]">
-                        Email sign-up &amp; Google sign-in are for customers only. Shopkeepers and delivery partners should use their dedicated tabs above.
+                        Google sign-in &amp; Create Account are for customers only. Existing shopkeepers and delivery partners can sign in above with their registered email &amp; password.
                       </p>
                     </div>
                   </>
@@ -1324,6 +1324,19 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                   </>
                 )}
               </button>
+              <p className="text-center text-[11px] text-[#6B645A]">
+                Already registered your shop?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    switchTab("login");
+                    setEmailMode("signin");
+                  }}
+                  className="font-semibold text-[#14284B] underline underline-offset-2 cursor-pointer"
+                >
+                  Sign in with email &amp; password
+                </button>
+              </p>
             </form>
           )}
 
@@ -1475,6 +1488,19 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                   </>
                 )}
               </button>
+              <p className="text-center text-[11px] text-[#6B645A]">
+                Already registered as a delivery partner?{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    switchTab("login");
+                    setEmailMode("signin");
+                  }}
+                  className="font-semibold text-[#14284B] underline underline-offset-2 cursor-pointer"
+                >
+                  Sign in with email &amp; password
+                </button>
+              </p>
             </form>
           )}
         </div>
