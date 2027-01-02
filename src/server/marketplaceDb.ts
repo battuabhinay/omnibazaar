@@ -9,6 +9,7 @@ import {
   INITIAL_STOREFRONT_CONFIG,
 } from "../data/marketplaceCatalog.ts";
 import { CATALOG_PRODUCTS } from "../data/catalogProducts.ts";
+import { OPEN_FOOD_FACTS_PRODUCTS } from "../data/openFoodFactsProducts.ts";
 import type {
   User,
   CustomerAddress,
@@ -53,6 +54,7 @@ export interface MarketplaceDatabaseState {
   multiStoreComparisonSeeded?: boolean;
   catalogV2Seeded?: boolean;
   catalogRestored?: boolean;
+  openFoodFactsSeeded?: boolean;
 }
 
 export interface LocalFilePersistenceAdapter {
@@ -244,7 +246,12 @@ class MarketplaceDatabase {
       suppliers: INITIAL_SUPPLIERS.map((s) => ({ ...s })),
       riders: defaultRiders,
       categories: MANDATORY_CATEGORIES.map((c) => ({ ...c, subcategories: [...c.subcategories] })),
-      products: [...INITIAL_PRODUCTS, ...CROSS_STORE_COMPARISON_PRODUCTS, ...CATALOG_PRODUCTS].map((p) => ({
+      products: [
+        ...INITIAL_PRODUCTS,
+        ...CROSS_STORE_COMPARISON_PRODUCTS,
+        ...CATALOG_PRODUCTS,
+        ...OPEN_FOOD_FACTS_PRODUCTS,
+      ].map((p) => ({
         ...p,
         imageUrls: [...p.imageUrls],
       })),
@@ -261,6 +268,7 @@ class MarketplaceDatabase {
       multiStoreComparisonSeeded: true,
       catalogV2Seeded: true,
       catalogRestored: true,
+      openFoodFactsSeeded: true,
     };
   }
 
@@ -293,6 +301,7 @@ class MarketplaceDatabase {
       multiStoreComparisonSeeded: Boolean(parsed.multiStoreComparisonSeeded),
       catalogV2Seeded: Boolean(parsed.catalogV2Seeded),
       catalogRestored: Boolean(parsed.catalogRestored),
+      openFoodFactsSeeded: Boolean(parsed.openFoodFactsSeeded),
     };
 
     // Add the expanded catalogue once, so later Admin edits and deletes are kept
@@ -328,6 +337,15 @@ class MarketplaceDatabase {
         if (!known.has(p.id)) state.products.push({ ...p, imageUrls: [...p.imageUrls] });
       }
       state.catalogRestored = true;
+    }
+
+    // Add curated Open Food Facts India products once without overwriting later Admin edits
+    if (!state.openFoodFactsSeeded) {
+      const known = new Set(state.products.map((p) => p.id));
+      for (const p of OPEN_FOOD_FACTS_PRODUCTS) {
+        if (!known.has(p.id)) state.products.push({ ...p, imageUrls: [...p.imageUrls] });
+      }
+      state.openFoodFactsSeeded = true;
     }
 
     return state;

@@ -164,6 +164,15 @@ export interface Product {
   unit: string; // e.g. "500g", "1 kg", "1 L", "1 pack"
   netQuantity: string;
   fssaiLicense?: string;
+  barcode?: string;
+  ingredients?: string | null;
+  nutrition?: {
+    energyKcal?: number | null;
+    proteinG?: number | null;
+    carbsG?: number | null;
+    fatG?: number | null;
+  } | null;
+  sourceAttribution?: string;
   countryOfOrigin: string;
   isActive: boolean;
   isApproved: boolean;

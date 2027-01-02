@@ -263,6 +263,64 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             </p>
           </div>
 
+          {/* Classic Ingredients & Nutrition Facts (per 100g) */}
+          {(product.ingredients || product.nutrition) && (
+            <div className="p-4 rounded-xl bg-[#FFFDF9] border border-[#E4E7EC] space-y-3">
+              {product.nutrition && (
+                <div>
+                  <h3 className="text-xs font-semibold text-[#111A2E] uppercase tracking-wider mb-2">
+                    {te ? "పోషక విలువలు (100 గ్రాములకు)" : "Nutrition Facts (per 100g)"}
+                  </h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div className="p-2.5 bg-white rounded-lg border border-[#E4E7EC] text-center">
+                      <span className="text-[10px] uppercase tracking-wider text-[#667085] block">
+                        {te ? "శక్తి" : "Energy"}
+                      </span>
+                      <span className="font-bold font-mono text-[#14284B] text-sm">
+                        {product.nutrition.energyKcal != null ? `${product.nutrition.energyKcal} kcal` : "—"}
+                      </span>
+                    </div>
+                    <div className="p-2.5 bg-white rounded-lg border border-[#E4E7EC] text-center">
+                      <span className="text-[10px] uppercase tracking-wider text-[#667085] block">
+                        {te ? "ప్రోటీన్" : "Protein"}
+                      </span>
+                      <span className="font-bold font-mono text-[#14284B] text-sm">
+                        {product.nutrition.proteinG != null ? `${product.nutrition.proteinG} g` : "—"}
+                      </span>
+                    </div>
+                    <div className="p-2.5 bg-white rounded-lg border border-[#E4E7EC] text-center">
+                      <span className="text-[10px] uppercase tracking-wider text-[#667085] block">
+                        {te ? "కార్బ్స్" : "Carbs"}
+                      </span>
+                      <span className="font-bold font-mono text-[#14284B] text-sm">
+                        {product.nutrition.carbsG != null ? `${product.nutrition.carbsG} g` : "—"}
+                      </span>
+                    </div>
+                    <div className="p-2.5 bg-white rounded-lg border border-[#E4E7EC] text-center">
+                      <span className="text-[10px] uppercase tracking-wider text-[#667085] block">
+                        {te ? "కొవ్వు" : "Fat"}
+                      </span>
+                      <span className="font-bold font-mono text-[#14284B] text-sm">
+                        {product.nutrition.fatG != null ? `${product.nutrition.fatG} g` : "—"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {product.ingredients && (
+                <div>
+                  <h3 className="text-xs font-semibold text-[#111A2E] uppercase tracking-wider mb-1">
+                    {te ? "పదార్థాలు" : "Ingredients"}
+                  </h3>
+                  <p className="text-xs text-[#475467] leading-relaxed">
+                    {product.ingredients}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Legal Metrology & Regulatory Declarations (India E-Commerce Rules 2020) */}
           <div className="p-4 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] space-y-3">
             <h3 className="text-xs font-semibold text-[#111A2E] uppercase tracking-wider flex items-center gap-1.5">
@@ -290,9 +348,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   {supplier?.shopName || "Omnibazaar Partner Merchant"}
                 </span>
               </div>
+              {product.barcode && (
+                <div className="p-2.5 bg-white rounded-lg border border-[#EEF0F4] sm:col-span-2 flex items-center justify-between gap-2">
+                  <span className="text-[#667085] text-[11px]">{te ? "బార్‌కోడ్ (EAN)" : "Barcode (EAN)"}</span>
+                  <span className="font-semibold text-[#111A2E] font-mono tabular-nums text-[11px]">
+                    {product.barcode}
+                  </span>
+                </div>
+              )}
             </div>
             <p className="text-[11px] text-[#667085] leading-relaxed">
               Per Consumer Protection (E-Commerce) Rules 2020, every product is stored in temperature-regulated facilities and packed in sealed tamper-evident pouches prior to 5–10 min dispatch.
+              {product.sourceAttribution ? ` Data & image source: ${product.sourceAttribution}.` : ""}
             </p>
           </div>
         </div>
