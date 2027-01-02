@@ -748,20 +748,36 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                   ) : (
                   <form onSubmit={handleEmailAuth} className="space-y-3.5">
                     {authConfig.signupEnabled && (
-                      <div className="flex items-center justify-between border-b border-[#E4E7EC] pb-2.5">
-                        <span className="text-[12px] font-semibold text-[#111A2E]">
-                          {emailMode === "signin" ? "Sign in with email" : "Create customer account"}
-                        </span>
+                      <div className="grid grid-cols-2 p-1 rounded-xl bg-[#EEF0F4] border border-[#DDE1E8] gap-1">
                         <button
                           type="button"
                           onClick={() => {
-                            setEmailMode(emailMode === "signin" ? "signup" : "signin");
+                            setEmailMode("signin");
                             setError(null);
                             setSuccessMessage(null);
                           }}
-                          className="text-[12px] font-semibold text-[#14284B] hover:text-[#213B6B] underline underline-offset-4 decoration-[#FF8A3D] cursor-pointer transition-colors"
+                          className={`py-2 rounded-lg text-[12px] font-semibold transition-all cursor-pointer ${
+                            emailMode === "signin"
+                              ? "bg-white text-[#14284B] shadow-xs border border-[#DDE1E8]"
+                              : "text-[#475467] hover:text-[#111A2E]"
+                          }`}
                         >
-                          {emailMode === "signin" ? "Create account" : "Already have an account?"}
+                          Sign In
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEmailMode("signup");
+                            setError(null);
+                            setSuccessMessage(null);
+                          }}
+                          className={`py-2 rounded-lg text-[12px] font-semibold transition-all cursor-pointer ${
+                            emailMode === "signup"
+                              ? "bg-white text-[#14284B] shadow-xs border border-[#DDE1E8]"
+                              : "text-[#475467] hover:text-[#111A2E]"
+                          }`}
+                        >
+                          Create Account
                         </button>
                       </div>
                     )}
@@ -855,6 +871,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                   </form>
                   )}
 
+                  {!emailVerificationPending && (
                   <>
                     {/* Divider */}
                     <div className="relative flex items-center py-1">
@@ -895,6 +912,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                       </button>
                     </div>
                   </>
+                  )}
                 </>
               ) : (
                 /* 3. Phone Number & OTP View */
