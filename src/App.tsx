@@ -108,6 +108,7 @@ export const App: React.FC = () => {
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [currentAddress, setCurrentAddress] = useState<CustomerAddress>(DEFAULT_GUEST_ADDRESS);
   const [serviceAreas, setServiceAreas] = useState<ServiceArea[]>([]);
+  const [locationAvailability, setLocationAvailability] = useState<api.LocationAvailability | null>(null);
 
   // Cart (never loaded from unkeyed global storage; keyed by signed-in userId)
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -422,12 +423,13 @@ export const App: React.FC = () => {
     const reqId = ++loadRequestIdRef.current;
     const reqUserId = currentUser?.id || null;
     try {
-      const [sf, cats, prods, supps, areas] = await Promise.all([
+      const [sf, cats, prods, supps, areas, availability] = await Promise.all([
         api.fetchStorefront(),
         api.fetchCategories(),
         api.fetchProducts(),
         api.fetchSuppliersNearby(currentAddress.lat, currentAddress.lng),
         api.fetchServiceAreas(),
+        api.fetchLocationAvailability(currentAddress.lat, currentAddress.lng, currentAddress.pinCode),
       ]);
 
       if (reqId !== loadRequestIdRef.current || reqUserId !== activeUserIdRef.current) return;
@@ -439,6 +441,9 @@ export const App: React.FC = () => {
       setProducts(prods);
       setSuppliers(supps);
       setServiceAreas(areas);
+      if (availability && typeof availability.serviceable === "boolean") {
+        setLocationAvailability(availability);
+      }
 
       if (reqUserId) {
         const [addrs, ords, pens, comps, favs] = await Promise.all([
@@ -921,18 +926,25 @@ export const App: React.FC = () => {
 
       {/* Location Bar (Shown on Customer View) */}
       {effectiveRole === "customer" && (
-        <LocationBar
-          currentAddress={currentAddress}
-          savedAddresses={addresses}
-          serviceAreas={serviceAreas}
-          onSelectAddress={(addr) => setCurrentAddress(addr)}
-          onAddNewAddress={async (newAddr) => {
-            if (!requireSignIn("save a delivery address")) return;
-            const saved = await api.createAddress(newAddr);
-            setCurrentAddress(saved);
-            reloadData();
-          }}
-        />
+        <>
+          <LocationBar
+            currentAddress={currentAddress}
+            savedAddresses={addresses}
+            serviceAreas={serviceAreas}
+            onSelectAddress={(addr) => setCurrentAddress(addr)}
+            onAddNewAddress={async (newAddr) => {
+              if (!requireSignIn("save a delivery address")) return;
+              const saved = await api.createAddress(newAddr);
+              setCurrentAddress(saved);
+              reloadData();
+            }}
+          />
+          {currentUser && locationAvailability && !locationAvailability.serviceable && (
+            <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-medium text-amber-900">
+              {locationAvailability.message}
+            </div>
+          )}
+        </>
       )}
 
       {/* Main Portals Based on Enforced Role */}

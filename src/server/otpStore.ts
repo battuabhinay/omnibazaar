@@ -2,6 +2,18 @@ import type { SqlDatabase } from "./sqlDatabase.ts";
 
 const OTP_TTL_MS = 5 * 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
+export const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+
+export async function getOtpResendWaitSeconds(db: SqlDatabase, phone: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT created_at FROM auth_otps WHERE phone = ?")
+    .bind(phone)
+    .first<{ created_at: number }>();
+  if (!row?.created_at) return 0;
+  const elapsed = Date.now() - row.created_at;
+  if (elapsed >= OTP_RESEND_COOLDOWN_MS) return 0;
+  return Math.ceil((OTP_RESEND_COOLDOWN_MS - elapsed) / 1000);
+}
 
 async function hashCode(phone: string, code: string): Promise<string> {
   const digest = await crypto.subtle.digest(

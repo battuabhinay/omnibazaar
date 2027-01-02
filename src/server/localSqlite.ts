@@ -54,6 +54,21 @@ export function openLocalSqliteDatabase(filePath: string, schemaSqlPath: string)
   if (fs.existsSync(schemaSqlPath)) {
     database.exec(fs.readFileSync(schemaSqlPath, "utf-8"));
   }
+  const migration0002 = path.join(path.dirname(schemaSqlPath), "0002_auth_and_location.sql");
+  if (fs.existsSync(migration0002)) {
+    const sql = fs.readFileSync(migration0002, "utf-8");
+    for (const stmt of sql.split(";")) {
+      const trimmed = stmt.trim();
+      if (!trimmed) continue;
+      try {
+        database.exec(trimmed);
+      } catch (err) {
+        const msg = String(err instanceof Error ? err.message : err).toLowerCase();
+        // Safe to re-run when columns already exist in local SQLite file
+        if (!msg.includes("duplicate column")) throw err;
+      }
+    }
+  }
   return {
     prepare: (sql: string) => new LocalSqliteStatement(database, sql),
     exec: async (sql: string) => database.exec(sql),

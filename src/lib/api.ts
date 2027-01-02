@@ -120,6 +120,31 @@ export async function fetchProducts(params?: {
   return (await res.json()) as Product[];
 }
 
+export interface LocationAvailability {
+  serviceable: boolean;
+  pinServiceable: boolean;
+  shopsAvailable: boolean;
+  deliveryPartnersAvailable: boolean;
+  availableRiderCount: number;
+  deliverableSupplierIds: string[];
+  nearestDeliveryMins: number | null;
+  pinCode: string | null;
+  lat: number;
+  lng: number;
+  message: string;
+}
+
+export async function fetchLocationAvailability(
+  lat: number,
+  lng: number,
+  pinCode?: string
+): Promise<LocationAvailability> {
+  const params = new URLSearchParams({ lat: String(lat), lng: String(lng) });
+  if (pinCode) params.set("pinCode", pinCode);
+  const res = await fetch(`/api/availability?${params.toString()}`);
+  return (await res.json()) as LocationAvailability;
+}
+
 export async function fetchSuppliersNearby(lat: number, lng: number) {
   const res = await fetch(`/api/suppliers/nearby?lat=${lat}&lng=${lng}`);
   return (await res.json()) as Array<

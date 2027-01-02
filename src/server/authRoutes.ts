@@ -2,9 +2,24 @@ import type { DeliveryPartner, SupplierProfile, User, UserRole } from "../types/
 import { marketplaceDb } from "./marketplaceDb.ts";
 import { getConfiguredOwnerEmail, readEnv, type RuntimeEnv } from "./runtimeEnv.ts";
 import { resolveDatabase, type SqlDatabase } from "./sqlDatabase.ts";
-import { findCredentialByEmail, findCredentialByPhone, insertCredential, updateCredentialProfile } from "./authStore.ts";
+import {
+  findCredentialByEmail,
+  findCredentialByPhone,
+  insertCredential,
+  markEmailVerified,
+  markPhoneVerified,
+  updateCredentialProfile,
+  upsertCustomerProfileRow,
+} from "./authStore.ts";
 import { hashPassword, verifyPassword } from "./passwordHash.ts";
-import { consumeOtp, generateOtpCode, saveOtp } from "./otpStore.ts";
+import { consumeOtp, generateOtpCode, getOtpResendWaitSeconds, saveOtp } from "./otpStore.ts";
+import {
+  consumeEmailOtp,
+  generateEmailOtpCode,
+  getEmailResendWaitSeconds,
+  saveEmailOtp,
+} from "./emailVerificationStore.ts";
+import { getEmailSettings, sendVerificationEmail } from "./emailSender.ts";
 import { getSmsSettings, sendSmsCode } from "./smsSender.ts";
 import { consumeRateLimit, clearRateLimit } from "./rateLimit.ts";
 import {
@@ -45,6 +60,8 @@ const AUTH_ROUTE_PATHS = [
   "/api/auth/otp/verify",
   "/api/auth/email/login",
   "/api/auth/email/signup",
+  "/api/auth/email/verify",
+  "/api/auth/email/resend",
   "/api/owner/login",
   "/api/owner/logout",
   "/api/owner/verify",
@@ -130,7 +147,17 @@ async function ensurePhoneCredential(
   if (existing) {
     if (existing.id !== user.id) {
       await updateCredentialProfile(db, existing.id, { phone: null });
+    } else {
+      await markPhoneVerified(db, existing.id, phone);
     }
+    await upsertCustomerProfileRow(db, {
+      userId: user.id,
+      email: user.email,
+      phone,
+      fullName: user.fullName,
+      emailVerified: existing.emailVerified,
+      phoneVerified: true,
+    });
     return;
   }
   await insertCredential(db, {
@@ -139,6 +166,17 @@ async function ensurePhoneCredential(
     phone,
     fullName: user.fullName,
     passwordHash: "otp-only",
+    emailVerified: false,
+    phoneVerified: true,
+    authProvider: "phone",
+  });
+  await upsertCustomerProfileRow(db, {
+    userId: user.id,
+    email: user.email,
+    phone,
+    fullName: user.fullName,
+    emailVerified: false,
+    phoneVerified: true,
   });
 }
 export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRouteResult | null> {
@@ -333,6 +371,9 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
       if (!userRes.ok || !verifiedEmail) {
         return redirectHome("Unable to read your Google email address.");
       }
+      if (googleUser.email_verified === false) {
+        return redirectHome("Your Google email address must be verified before signing in.");
+      }
       const matchedSupplier = findSupplierByEmail(verifiedEmail);
       const user = marketplaceDb.upsertAuthenticatedUser(
         {
@@ -343,6 +384,42 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
         },
         env
       );
+      const db = resolveDatabase(env);
+      if (db) {
+        const existingCred = await findCredentialByEmail(db, verifiedEmail);
+        if (existingCred) {
+          if (!existingCred.emailVerified) {
+            await markEmailVerified(db, existingCred.id);
+          }
+          await upsertCustomerProfileRow(db, {
+            userId: user.id,
+            email: verifiedEmail,
+            phone: user.phone,
+            fullName: user.fullName,
+            emailVerified: true,
+            phoneVerified: existingCred.phoneVerified,
+          });
+        } else {
+          await insertCredential(db, {
+            id: user.id,
+            email: verifiedEmail,
+            phone: null,
+            fullName: user.fullName,
+            passwordHash: "google-oauth",
+            emailVerified: true,
+            phoneVerified: false,
+            authProvider: "google",
+          });
+          await upsertCustomerProfileRow(db, {
+            userId: user.id,
+            email: verifiedEmail,
+            phone: user.phone,
+            fullName: user.fullName,
+            emailVerified: true,
+            phoneVerified: false,
+          });
+        }
+      }
       const sessionCookie = await createSessionCookieHeader(user.id, headers, env);
       return redirectHome(undefined, { "Set-Cookie": sessionCookie });
     } catch (error) {
@@ -360,6 +437,13 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     if (!db || !getSessionSecret(env)) {
       return json(503, {
         error: "Mobile sign-in is temporarily unavailable. Please use email and password.",
+      });
+    }
+    const waitSeconds = await getOtpResendWaitSeconds(db, normalizedPhone);
+    if (waitSeconds > 0) {
+      return json(429, {
+        error: `Please wait ${waitSeconds} seconds before requesting a new code.`,
+        retryAfterSeconds: waitSeconds,
       });
     }
     if (!consumeRateLimit(`otp-send:${normalizedPhone}`, 5, 10 * 60_000)) {
@@ -421,10 +505,20 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     if (result !== "ok") {
       if (result === "too-many") {
         return json(429, {
-          error: "Too many verification attempts. Wait before requesting another code.",
+          error: "Too many incorrect attempts. Please request a new verification code.",
         });
       }
-      return json(401, { error: "The verification code is invalid or expired." });
+      if (result === "expired") {
+        return json(401, {
+          error: "This verification code has expired. Please request a new code.",
+        });
+      }
+      if (result === "missing") {
+        return json(401, {
+          error: "No active verification code found. Please request a new code.",
+        });
+      }
+      return json(401, { error: "Invalid verification code. Please check and try again." });
     }
     clearRateLimit(`otp-verify:${normalizedPhone}`);
 
@@ -490,6 +584,14 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
       if (!passwordOk) {
         return json(401, invalidCredentials);
       }
+      if (!credential.emailVerified && credential.authProvider === "email") {
+        return json(403, {
+          success: false,
+          verificationRequired: true,
+          email: cleanEmail,
+          error: "Please verify your email address before signing in. Enter the code sent to your inbox or resend it.",
+        });
+      }
       clearRateLimit(`email-login:${cleanEmail}`);
       const matchedSupplierByEmail = findSupplierByEmail(cleanEmail);
       const user = marketplaceDb.upsertAuthenticatedUser(
@@ -554,6 +656,8 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
         },
         env
       );
+      const emailSettings = getEmailSettings(env);
+      const needsVerification = emailSettings.configured || emailSettings.echoCodes;
       const passwordHash = await hashPassword(cleanPassword);
       await insertCredential(db, {
         id: user.id,
@@ -561,7 +665,43 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
         phone: null,
         fullName: cleanFullName,
         passwordHash,
+        emailVerified: !needsVerification,
+        phoneVerified: false,
+        authProvider: "email",
       });
+      await upsertCustomerProfileRow(db, {
+        userId: user.id,
+        email: cleanEmail,
+        phone: user.phone,
+        fullName: cleanFullName,
+        emailVerified: !needsVerification,
+        phoneVerified: false,
+      });
+      if (needsVerification) {
+        const code = generateEmailOtpCode();
+        await saveEmailOtp(db, cleanEmail, code);
+        if (emailSettings.configured) {
+          const delivered = await sendVerificationEmail(env, cleanEmail, code, cleanFullName);
+          if (!delivered.sent) {
+            return json(503, {
+              success: false,
+              verificationRequired: true,
+              email: cleanEmail,
+              error: delivered.error || "Account created, but we could not send the verification email. Please tap Resend.",
+            });
+          }
+        } else {
+          console.log(`[email-otp] Verification code for ${cleanEmail}: ${code}`);
+        }
+        return json(200, {
+          success: true,
+          confirmationRequired: true,
+          email: cleanEmail,
+          message: `Verification code sent to ${cleanEmail}. Enter the 6-digit code to activate your account.`,
+          resendAfterSeconds: 60,
+          ...(emailSettings.configured ? {} : { devCode: code }),
+        });
+      }
       return respondSignedIn(user, headers, env, matchedSupplierByEmail, null);
     } catch (error) {
       const message = String(error instanceof Error ? error.message : error).toLowerCase();
@@ -577,6 +717,141 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
         error: "Unable to create account right now. Please try again shortly.",
       });
     }
+  }
+
+  if (method === "POST" && pathname === "/api/auth/email/verify") {
+    const { email, code } = (body || {}) as { email?: string; code?: string };
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanCode = String(code || "").trim();
+    if (!cleanEmail || !cleanEmail.includes("@") || !/^\d{6}$/.test(cleanCode)) {
+      return json(400, {
+        success: false,
+        error: "Enter a valid email address and 6-digit verification code.",
+      });
+    }
+    const db = resolveDatabase(env);
+    if (!db) {
+      return json(503, { success: false, error: "Verification service is temporarily unavailable." });
+    }
+    if (!getSessionSecret(env)) return missingSessionSecretResponse();
+    const credential = await findCredentialByEmail(db, cleanEmail);
+    if (!credential) {
+      return json(404, { success: false, error: "No account found for this email address." });
+    }
+    if (credential.emailVerified) {
+      const matchedSupplierByEmail = findSupplierByEmail(cleanEmail);
+      const user = marketplaceDb.upsertAuthenticatedUser(
+        {
+          fullName: credential.fullName,
+          email: cleanEmail,
+          role: matchedSupplierByEmail ? "supplier" : "customer",
+        },
+        env
+      );
+      return respondSignedIn(user, headers, env, matchedSupplierByEmail, null);
+    }
+    const result = await consumeEmailOtp(db, cleanEmail, cleanCode);
+    if (result !== "ok") {
+      if (result === "expired") {
+        return json(401, {
+          success: false,
+          error: "This verification code has expired. Please request a new code.",
+        });
+      }
+      if (result === "too-many") {
+        return json(429, {
+          success: false,
+          error: "Too many incorrect attempts. Please request a new verification code.",
+        });
+      }
+      if (result === "missing") {
+        return json(401, {
+          success: false,
+          error: "No active verification code found. Please tap Resend code.",
+        });
+      }
+      return json(401, {
+        success: false,
+        error: "Invalid verification code. Please check your email and try again.",
+      });
+    }
+    await markEmailVerified(db, credential.id);
+    const matchedSupplierByEmail = findSupplierByEmail(cleanEmail);
+    const user = marketplaceDb.upsertAuthenticatedUser(
+      {
+        fullName: credential.fullName,
+        email: cleanEmail,
+        role: matchedSupplierByEmail ? "supplier" : "customer",
+      },
+      env
+    );
+    await upsertCustomerProfileRow(db, {
+      userId: user.id,
+      email: cleanEmail,
+      phone: user.phone,
+      fullName: user.fullName,
+      emailVerified: true,
+      phoneVerified: credential.phoneVerified,
+    });
+    return respondSignedIn(user, headers, env, matchedSupplierByEmail, null);
+  }
+
+  if (method === "POST" && pathname === "/api/auth/email/resend") {
+    const { email } = (body || {}) as { email?: string };
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      return json(400, { success: false, error: "Please provide a valid email address." });
+    }
+    const db = resolveDatabase(env);
+    if (!db) {
+      return json(503, { success: false, error: "Verification service is temporarily unavailable." });
+    }
+    const credential = await findCredentialByEmail(db, cleanEmail);
+    if (!credential) {
+      return json(404, { success: false, error: "No account found for this email address." });
+    }
+    if (credential.emailVerified) {
+      return json(200, {
+        success: true,
+        alreadyVerified: true,
+        message: "This email is already verified. You can sign in now.",
+      });
+    }
+    const waitSeconds = await getEmailResendWaitSeconds(db, cleanEmail);
+    if (waitSeconds > 0) {
+      return json(429, {
+        success: false,
+        retryAfterSeconds: waitSeconds,
+        error: `Please wait ${waitSeconds} seconds before resending a code.`,
+      });
+    }
+    const emailSettings = getEmailSettings(env);
+    if (!emailSettings.configured && !emailSettings.echoCodes) {
+      return json(503, {
+        success: false,
+        error: "Email delivery is not configured yet for this deployment.",
+      });
+    }
+    const code = generateEmailOtpCode();
+    await saveEmailOtp(db, cleanEmail, code);
+    if (emailSettings.configured) {
+      const delivered = await sendVerificationEmail(env, cleanEmail, code, credential.fullName);
+      if (!delivered.sent) {
+        return json(503, {
+          success: false,
+          error: delivered.error || "Could not send verification email right now.",
+        });
+      }
+    } else {
+      console.log(`[email-otp] Resent verification code for ${cleanEmail}: ${code}`);
+    }
+    return json(200, {
+      success: true,
+      email: cleanEmail,
+      message: `A new verification code has been sent to ${cleanEmail}.`,
+      resendAfterSeconds: 60,
+      ...(emailSettings.configured ? {} : { devCode: code }),
+    });
   }
   if (method === "POST" && pathname === "/api/owner/login") {
     const ownerEmail = getConfiguredOwnerEmail(env);

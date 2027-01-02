@@ -427,6 +427,56 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     return { status: 200, body: marketplaceDb.getSuppliers() };
   }
 
+  if (upperMethod === "GET" && pathname === "/api/availability") {
+    const lat = Number(searchParams.get("lat"));
+    const lng = Number(searchParams.get("lng"));
+    const pinCode = String(searchParams.get("pinCode") || "").trim();
+    const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0);
+    const refLat = hasCoords ? lat : 17.4475;
+    const refLng = hasCoords ? lng : 78.3912;
+
+    const nearby = marketplaceDb.getNearbySuppliers(refLat, refLng);
+    const openDeliverable = nearby.filter((s) => s.isOpen && s.isDeliverable);
+    const serviceAreas = marketplaceDb.getServiceAreas();
+    const activePinArea = pinCode
+      ? serviceAreas.find((a) => a.isActive && a.pinCode === pinCode)
+      : undefined;
+    const onlineVerifiedRiders = marketplaceDb
+      .getRiders()
+      .filter((r) => r.isOnline && r.isVerified);
+
+    const pinServiceable = !pinCode || Boolean(activePinArea) || openDeliverable.length > 0;
+    const shopsAvailable = openDeliverable.length > 0;
+    const deliveryPartnersAvailable = onlineVerifiedRiders.length > 0;
+    const serviceable = pinServiceable && shopsAvailable && deliveryPartnersAvailable;
+
+    let message = "Fast 5–10 min delivery is available at your location.";
+    if (!pinServiceable) {
+      message = `Delivery is not yet available for PIN code ${pinCode}.`;
+    } else if (!shopsAvailable) {
+      message = "No open partner stores deliver to this location right now.";
+    } else if (!deliveryPartnersAvailable) {
+      message = "Stores are open, but no delivery partners are currently online for this area.";
+    }
+
+    return {
+      status: 200,
+      body: {
+        serviceable,
+        pinServiceable,
+        shopsAvailable,
+        deliveryPartnersAvailable,
+        availableRiderCount: onlineVerifiedRiders.length,
+        deliverableSupplierIds: openDeliverable.map((s) => s.id),
+        nearestDeliveryMins: openDeliverable[0]?.estimatedDeliveryMins ?? null,
+        pinCode: pinCode || null,
+        lat: refLat,
+        lng: refLng,
+        message,
+      },
+    };
+  }
+
   if (upperMethod === "GET" && pathname === "/api/suppliers/nearby") {
     const lat = Number(searchParams.get("lat")) || 17.4475;
     const lng = Number(searchParams.get("lng")) || 78.3912;

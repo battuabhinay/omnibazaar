@@ -140,9 +140,20 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailMode, setEmailMode] = useState<"signin" | "signup">("signin");
+  const [emailVerificationPending, setEmailVerificationPending] = useState(false);
+  const [emailOtp, setEmailOtp] = useState("");
+  const [emailResendCooldown, setEmailResendCooldown] = useState(0);
   const [phone, setPhone] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
+
+  useEffect(() => {
+    if (emailResendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setEmailResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [emailResendCooldown]);
 
   // Supplier Onboarding state
   const [shopName, setShopName] = useState("");
@@ -186,12 +197,15 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.confirmationRequired) {
+        setEmailVerificationPending(true);
+        setEmailOtp("");
+        setEmailResendCooldown(Number(data.resendAfterSeconds) || 60);
         setSuccessMessage(
-          data.message ||
-            "Account created! Please check your email inbox and click the verification link before signing in."
+          data.devCode
+            ? `${data.message} (Test code: ${data.devCode})`
+            : data.message ||
+                "Account created! Enter the 6-digit verification code sent to your email."
         );
-        setPassword("");
-        setEmailMode("signin");
         return;
       }
       if (res.ok && data.success && data.user) {
@@ -205,6 +219,12 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
           riderProfile: data.riderProfile,
         });
         onClose();
+      } else if (res.status === 403 && data.verificationRequired) {
+        setEmailVerificationPending(true);
+        setEmailOtp("");
+        setError(
+          data.error || "Please verify your email address before signing in."
+        );
       } else if (emailMode === "signup" && res.status === 409) {
         setEmailMode("signin");
         setSuccessMessage(
@@ -215,6 +235,79 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
       }
     } catch {
       setError("Network error while connecting. Please check your internet and try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyEmailOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMessage(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/email/verify", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), code: emailOtp.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && data.user) {
+        setEmailVerificationPending(false);
+        setEmailOtp("");
+        const targetRole: UserRole = data.supplierProfile
+          ? "supplier"
+          : data.riderProfile
+          ? "delivery"
+          : "customer";
+        onAuthenticated(data.user, targetRole, {
+          supplierProfile: data.supplierProfile,
+          riderProfile: data.riderProfile,
+        });
+        onClose();
+      } else {
+        setError(data.error || "Invalid or expired verification code.");
+      }
+    } catch {
+      setError("Network error while verifying email. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendEmailOtp = async () => {
+    if (emailResendCooldown > 0) return;
+    setError(null);
+    setSuccessMessage(null);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/email/resend", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        if (data.alreadyVerified) {
+          setEmailVerificationPending(false);
+          setEmailMode("signin");
+        }
+        setEmailResendCooldown(Number(data.resendAfterSeconds) || 60);
+        setSuccessMessage(
+          data.devCode
+            ? `${data.message} (Test code: ${data.devCode})`
+            : data.message || "A new verification code has been sent."
+        );
+      } else {
+        if (data.retryAfterSeconds) {
+          setEmailResendCooldown(Number(data.retryAfterSeconds));
+        }
+        setError(data.error || "Could not resend verification code.");
+      }
+    } catch {
+      setError("Network error while resending code.");
     } finally {
       setLoading(false);
     }
@@ -572,7 +665,72 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
             <div className="space-y-4">
               {loginMethod === "email" ? (
                 <>
-                  {/* 1. Email & Password */}
+                  {/* 1. Email & Password (or Email OTP Verification) */}
+                  {emailVerificationPending ? (
+                    <form onSubmit={handleVerifyEmailOtp} className="space-y-3.5">
+                      <div className="p-3.5 rounded-2xl bg-[#F6F7F9] border border-[#DDE1E8] text-xs text-[#475467]">
+                        Enter the 6-digit verification code sent to{" "}
+                        <strong className="text-[#111A2E]">{email}</strong>.
+                      </div>
+                      <div>
+                        <label htmlFor="auth-email-otp" className={LABEL_CLASS}>
+                          Email Verification Code
+                        </label>
+                        <input
+                          id="auth-email-otp"
+                          type="text"
+                          inputMode="numeric"
+                          required
+                          maxLength={6}
+                          value={emailOtp}
+                          onChange={(e) => setEmailOtp(e.target.value.replace(/\D/g, ""))}
+                          placeholder="Enter 6-digit code"
+                          className={`${INPUT_CLASS} text-center tracking-[0.35em] font-mono text-base`}
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={loading || emailOtp.length !== 6}
+                        className="w-full py-3 px-4 rounded-xl bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 text-[#F6F7F9] text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all"
+                      >
+                        {loading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin text-[#FF8A3D]" />
+                            <span>Verifying email...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Verify Email &amp; Sign In</span>
+                            <ArrowRight className="w-4 h-4 text-[#FF8A3D]" />
+                          </>
+                        )}
+                      </button>
+                      <div className="flex items-center justify-between text-xs pt-1">
+                        <button
+                          type="button"
+                          onClick={handleResendEmailOtp}
+                          disabled={loading || emailResendCooldown > 0}
+                          className="font-semibold text-[#14284B] disabled:text-[#98A2B3] hover:underline cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          {emailResendCooldown > 0
+                            ? `Resend code in ${emailResendCooldown}s`
+                            : "Resend verification code"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEmailVerificationPending(false);
+                            setEmailOtp("");
+                            setError(null);
+                            setSuccessMessage(null);
+                          }}
+                          className="text-[#667085] hover:text-[#111A2E] cursor-pointer"
+                        >
+                          Change email
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
                   <form onSubmit={handleEmailAuth} className="space-y-3.5">
                     {authConfig.signupEnabled && (
                       <div className="flex items-center justify-between border-b border-[#E4E7EC] pb-2.5">
@@ -680,6 +838,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                       )}
                     </button>
                   </form>
+                  )}
 
                   <>
                     {/* Divider */}
