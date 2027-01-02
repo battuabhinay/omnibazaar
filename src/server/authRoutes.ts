@@ -599,11 +599,17 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     try {
       const credential = await findCredentialByEmail(db, cleanEmail);
       if (!credential) {
-        return json(401, invalidCredentials);
+        return json(401, {
+          success: false,
+          error: "Unverified or unregistered email. Please check your email or create an account first.",
+        });
       }
       const passwordOk = await verifyPassword(cleanPassword, credential.passwordHash);
       if (!passwordOk) {
-        return json(401, invalidCredentials);
+        return json(401, {
+          success: false,
+          error: "Wrong password. Please enter the correct password and try again.",
+        });
       }
       const emailSettings = getEmailSettings(env);
       if (
@@ -615,7 +621,7 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
           success: false,
           verificationRequired: true,
           email: cleanEmail,
-          error: "Please verify your email address before signing in. Enter the code sent to your inbox or resend it.",
+          error: "Unverified email. Please verify your email address before signing in.",
         });
       }
       clearRateLimit(`email-login:${cleanEmail}`);
@@ -660,10 +666,16 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanPassword = String(password || "");
     const cleanFullName = String(fullName || "").trim() || cleanEmail.split("@")[0] || "Omnibazaar Customer";
-    if (!cleanEmail || !cleanEmail.includes("@") || cleanPassword.length < 6) {
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
       return json(400, {
         success: false,
-        error: "Enter a valid email and a password of at least 6 characters.",
+        error: "Unverified or invalid email address. Please enter a valid email address.",
+      });
+    }
+    if (cleanPassword.length < 6) {
+      return json(400, {
+        success: false,
+        error: "Password must be at least 6 characters long.",
       });
     }
     const configuredOwnerEmail = getConfiguredOwnerEmail(env);
@@ -912,8 +924,14 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     const { email, password } = (body || {}) as { email?: string; password?: string };
     const cleanEmail = String(email || "").trim().toLowerCase();
     const cleanPassword = String(password || "").trim();
-    if (!cleanEmail || !cleanPassword || cleanEmail !== ownerEmail) {
-      return unauthorizedResponse();
+    if (!cleanEmail || !cleanPassword) {
+      return json(400, { authorized: false, error: "Email and password are required." });
+    }
+    if (cleanEmail !== ownerEmail) {
+      return json(403, {
+        authorized: false,
+        error: "Unverified or unauthorized owner email. Access denied.",
+      });
     }
     if (!consumeRateLimit(`owner-login:${cleanEmail}`, 10, 10 * 60_000)) {
       return json(429, {
@@ -953,7 +971,10 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
         });
       }
       if (!authenticated) {
-        return unauthorizedResponse();
+        return json(401, {
+          authorized: false,
+          error: "Wrong password. Please enter the correct owner password.",
+        });
       }
       clearRateLimit(`owner-login:${cleanEmail}`);
       const ownerCookie = await createOwnerSessionCookieHeader(

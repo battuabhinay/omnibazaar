@@ -179,8 +179,8 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     if (phoneDigitsOnly.length < 10) {
       return { status: 400, body: { error: "Please enter a valid 10-digit mobile number." } };
     }
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      return { status: 400, body: { error: "A valid shopkeeper email address is required." } };
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      return { status: 400, body: { error: "Unverified or invalid email address. Please enter a valid shopkeeper email." } };
     }
     if (cleanPassword.length < 6) {
       return { status: 400, body: { error: "Shopkeeper password must be at least 6 characters." } };
@@ -197,7 +197,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
         if (!ok) {
           return {
             status: 409,
-            body: { error: "This email is already registered with a different password. Please use your correct password or another email." },
+            body: { error: "Wrong password for this registered email. Please enter the correct password or use another email." },
           };
         }
       }
@@ -391,8 +391,8 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
         body: { error: "Enter the delivery partner's real full name exactly as on their Aadhaar card." },
       };
     }
-    if (!cleanRiderEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanRiderEmail)) {
-      return { status: 400, body: { error: "A valid email address is required for delivery partner registration." } };
+    if (!cleanRiderEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanRiderEmail)) {
+      return { status: 400, body: { error: "Unverified or invalid email address. Please enter a valid delivery partner email." } };
     }
     if (cleanRiderPassword.length < 6) {
       return { status: 400, body: { error: "Password must be at least 6 characters." } };
@@ -424,7 +424,7 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
         if (!ok) {
           return {
             status: 409,
-            body: { error: "This email is already registered with a different password. Please use your correct password or another email." },
+            body: { error: "Wrong password for this registered email. Please enter the correct password or use another email." },
           };
         }
       }
