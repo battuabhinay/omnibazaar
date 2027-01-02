@@ -356,12 +356,17 @@ class MarketplaceDatabase {
       this.hydrated = true;
       return;
     }
-    // Workers keep no durable per-isolate memory between requests, so re-read there.
+    // Workers keep no durable per-isolate memory between requests, and promises
+    // created in one request cannot be awaited in another (1101 cross-request error).
     const isServerless =
       Boolean(env?.DB) ||
       Boolean(env?.CF_PAGES) ||
       (typeof process !== "undefined" && Boolean(process.env?.VERCEL));
-    if (this.hydrated && !isServerless) return;
+    if (isServerless) {
+      await this.hydrateFromDatabase(env);
+      return;
+    }
+    if (this.hydrated) return;
     if (this.hydrationPromise) {
       return this.hydrationPromise;
     }
