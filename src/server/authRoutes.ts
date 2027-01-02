@@ -296,8 +296,12 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     }
     if (!origin) {
       const host = getHeader(headers, "host").trim();
-      const proto = getHeader(headers, "x-forwarded-proto").includes("https") ? "https" : "http";
-      origin = host ? `${proto}://${host}` : "";
+      const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
+      const proto =
+        !isLocal || getHeader(headers, "x-forwarded-proto").includes("https")
+          ? "https"
+          : "http";
+      origin = host ? `${proto}://${host}` : "https://omnibazaar.battuabhi7.workers.dev";
     }
     const callbackUrl = `${origin}/api/auth/oauth/google/callback`;
     const params = new URLSearchParams({
@@ -318,7 +322,9 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
     const clientId = readEnv("GOOGLE_CLIENT_ID", env);
     const clientSecret = readEnv("GOOGLE_CLIENT_SECRET", env);
     const host = getHeader(headers, "host").trim();
+    const isLocal = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
     const proto =
+      !isLocal ||
       getHeader(headers, "x-forwarded-proto").includes("https") ||
       getHeader(headers, "referer").startsWith("https://") ||
       Boolean(env?.CF_PAGES)

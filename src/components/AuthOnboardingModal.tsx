@@ -102,6 +102,8 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
     setError(null);
     setSuccessMessage(null);
     setOtpSent(false);
+    setEmailVerificationPending(false);
+    setEmailOtp("");
     setShowPassword(false);
     setLoginMethod("email");
     setGoogleLoading(false);
@@ -146,6 +148,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
   const [phone, setPhone] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
+  const [phoneResendCooldown, setPhoneResendCooldown] = useState(0);
 
   useEffect(() => {
     if (emailResendCooldown <= 0) return;
@@ -154,6 +157,14 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
     }, 1000);
     return () => window.clearInterval(timer);
   }, [emailResendCooldown]);
+
+  useEffect(() => {
+    if (phoneResendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setPhoneResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [phoneResendCooldown]);
 
   // Supplier Onboarding state
   const [shopName, setShopName] = useState("");
@@ -362,12 +373,16 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
       if (res.ok && data.success) {
         setOtpSent(true);
         setOtp("");
+        setPhoneResendCooldown(60);
         setSuccessMessage(
           data.devCode
             ? `Verification code sent! (Test code: ${data.devCode})`
             : "A verification code has been sent to your mobile number."
         );
       } else {
+        if (data.retryAfterSeconds) {
+          setPhoneResendCooldown(Number(data.retryAfterSeconds));
+        }
         setError(data.error || "Failed to send verification code.");
       }
     } catch {
@@ -1025,6 +1040,18 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                             <CheckCircle2 className="w-4 h-4 text-[#FF8A3D]" />
                           )}
                           <span>Verify & Sign In</span>
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-between text-xs pt-0.5">
+                        <button
+                          type="button"
+                          onClick={(e) => handleSendOtp(e as unknown as React.FormEvent)}
+                          disabled={loading || phoneResendCooldown > 0}
+                          className="font-semibold text-[#14284B] disabled:text-[#98A2B3] hover:underline cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          {phoneResendCooldown > 0
+                            ? `Resend OTP in ${phoneResendCooldown}s`
+                            : "Resend OTP"}
                         </button>
                       </div>
                     </form>

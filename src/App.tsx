@@ -280,6 +280,21 @@ export const App: React.FC = () => {
     clearLegacyGlobalStorage();
     let cancelled = false;
 
+    const params = new URLSearchParams(window.location.search);
+    const authError = params.get("authError");
+    if (authError) {
+      setLiveToast(authError);
+      setAuthModalOpen(true);
+      params.delete("authError");
+      const cleanQuery = params.toString();
+      window.history.replaceState(
+        {},
+        "",
+        `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}${window.location.hash}`
+      );
+      setTimeout(() => setLiveToast(null), 6000);
+    }
+
     const restoreSession = async () => {
       try {
         const me = await api.fetchMe();
