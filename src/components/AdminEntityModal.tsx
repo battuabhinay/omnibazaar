@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { X, Image as ImageIcon, Check } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { X, Image as ImageIcon, Check, Upload } from "lucide-react";
 import { CURATED_IMAGE_GALLERY } from "../data/marketplaceCatalog";
 import type {
   Category,
@@ -56,26 +56,105 @@ const ORDER_STATUSES: OrderStatus[] = [
   "Refund Completed",
 ];
 
+function compressImageFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      const img = new Image();
+      img.onerror = () => reject(new Error("Unsupported image format."));
+      img.onload = () => {
+        const maxWidth = 1280;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(dataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.82);
+        resolve(compressed.length <= 1_400_000 ? compressed : canvas.toDataURL("image/jpeg", 0.65));
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 const ImageFieldWithPicker: React.FC<{
   label: string;
   value: string;
   onChange: (val: string) => void;
 }> = ({ label, value, onChange }) => {
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setUploadError("Please select a valid image file (JPG, PNG, WebP).");
+      return;
+    }
+    setUploadError(null);
+    setUploading(true);
+    try {
+      const compressed = await compressImageFile(file);
+      onChange(compressed);
+      setGalleryOpen(false);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Failed to load image.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="block text-xs font-semibold text-[#111A2E]">{label}</label>
-        <button
-          type="button"
-          onClick={() => setGalleryOpen((prev) => !prev)}
-          className="text-[11px] font-semibold text-[#14284B] hover:text-[#D4560F] flex items-center gap-1 cursor-pointer"
-        >
-          <ImageIcon className="w-3.5 h-3.5" />
-          <span>{galleryOpen ? "Hide Gallery" : "Choose Studio Image"}</span>
-        </button>
+        <div className="flex items-center gap-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="text-[11px] font-semibold text-white bg-[#14284B] hover:bg-[#213B6B] disabled:opacity-60 px-2.5 py-1 rounded-md flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <Upload className="w-3 h-3 text-[#FF8A3D]" />
+            <span>{uploading ? "Loading..." : "Pick from Device"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setGalleryOpen((prev) => !prev)}
+            className="text-[11px] font-semibold text-[#14284B] hover:text-[#D4560F] flex items-center gap-1 cursor-pointer"
+          >
+            <ImageIcon className="w-3.5 h-3.5" />
+            <span>{galleryOpen ? "Hide Gallery" : "Choose Studio Image"}</span>
+          </button>
+        </div>
       </div>
+
+      {uploadError && (
+        <p className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-2.5 py-1">
+          {uploadError}
+        </p>
+      )}
 
       <div className="flex items-center gap-3">
         <div className="w-20 h-14 rounded-lg border border-[#E4E7EC] overflow-hidden bg-[#F2F4F7] shrink-0">
@@ -92,7 +171,7 @@ const ImageFieldWithPicker: React.FC<{
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="https://... or /src/assets/images/..."
+          placeholder="https://..., /images/..., or pick from device"
           className="flex-1 px-3 py-2 rounded-lg border border-[#E4E7EC] bg-white text-xs font-mono text-[#111A2E] focus:outline-none focus:border-[#14284B]"
         />
       </div>
@@ -374,6 +453,27 @@ export const AdminEntityModal: React.FC<AdminEntityModalProps> = ({
                   value={form.brandName || ""}
                   onChange={(e) => setForm({ ...form, brandName: e.target.value })}
                   className={inputClass}
+                />
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#F6F7F9] border border-[#E4E7EC] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#14284B]">
+                    Website Main Banner Image
+                  </p>
+                  <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#111A2E] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.showMainBanner !== false}
+                      onChange={(e) => setForm({ ...form, showMainBanner: e.target.checked })}
+                      className="rounded border-[#C3C9D4] text-[#14284B]"
+                    />
+                    <span>Show on Homepage</span>
+                  </label>
+                </div>
+                <ImageFieldWithPicker
+                  label="Main Banner Image (Upload from Device or Paste URL)"
+                  value={form.mainBannerImageUrl || ""}
+                  onChange={(url) => setForm({ ...form, mainBannerImageUrl: url })}
                 />
               </div>
               <ImageFieldWithPicker

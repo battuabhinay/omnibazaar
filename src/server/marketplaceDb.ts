@@ -66,7 +66,10 @@ export function sanitizeSafeImageUrl(raw: unknown, fallback = ""): string {
   if (typeof raw !== "string") return fallback;
   const trimmed = raw.trim();
   if (!trimmed) return fallback;
-  if (trimmed.startsWith("/src/assets/") || trimmed.startsWith("/assets/")) {
+  if (trimmed.startsWith("/src/assets/") || trimmed.startsWith("/assets/") || trimmed.startsWith("/images/")) {
+    return trimmed;
+  }
+  if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed) && trimmed.length <= 1_500_000) {
     return trimmed;
   }
   if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.includes(":")) {
@@ -291,7 +294,19 @@ class MarketplaceDatabase {
         typeof parsed.platformDeliveryRevenue === "number" ? parsed.platformDeliveryRevenue : 0,
       storefront:
         parsed.storefront && Array.isArray(parsed.storefront.heroSlides)
-          ? parsed.storefront
+          ? {
+              ...defaults.storefront,
+              ...parsed.storefront,
+              mainBannerImageUrl:
+                typeof parsed.storefront.mainBannerImageUrl === "string" &&
+                parsed.storefront.mainBannerImageUrl.trim()
+                  ? parsed.storefront.mainBannerImageUrl.trim()
+                  : defaults.storefront.mainBannerImageUrl,
+              showMainBanner:
+                parsed.storefront.showMainBanner !== undefined
+                  ? Boolean(parsed.storefront.showMainBanner)
+                  : true,
+            }
           : defaults.storefront,
       customerFavoritesByUser:
         parsed.customerFavoritesByUser && typeof parsed.customerFavoritesByUser === "object"
@@ -441,6 +456,14 @@ class MarketplaceDatabase {
     this.state.storefront = {
       ...curr,
       brandName: typeof patch.brandName === "string" && patch.brandName.trim() ? patch.brandName.trim() : curr.brandName,
+      mainBannerImageUrl:
+        typeof patch.mainBannerImageUrl === "string"
+          ? sanitizeSafeImageUrl(patch.mainBannerImageUrl, curr.mainBannerImageUrl || "/images/omni-bazaar-hero.jpg")
+          : curr.mainBannerImageUrl,
+      showMainBanner:
+        patch.showMainBanner !== undefined
+          ? Boolean(patch.showMainBanner)
+          : curr.showMainBanner !== false,
       allEssentialsImageUrl: patch.allEssentialsImageUrl
         ? sanitizeSafeImageUrl(patch.allEssentialsImageUrl, curr.allEssentialsImageUrl)
         : curr.allEssentialsImageUrl,

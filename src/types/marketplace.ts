@@ -350,6 +350,8 @@ export interface HeroTemplateSlide {
 
 export interface StorefrontConfig {
   brandName: string;
+  mainBannerImageUrl?: string;
+  showMainBanner?: boolean;
   allEssentialsImageUrl: string;
   deliveryPromiseText: string;
   footerBrandText: string;

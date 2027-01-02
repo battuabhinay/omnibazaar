@@ -468,6 +468,41 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           {/* 2. TEMPLATES & IMAGES */}
           {activeTab === "templates" && (
             <div className="space-y-6">
+              {/* Main Banner Section Editor */}
+              <div className="p-5 rounded-xl bg-white border border-[#E4E7EC] space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#D4560F]">
+                      Main Images Section
+                    </p>
+                    <h2 className="font-serif text-xl font-semibold text-[#111A2E]">
+                      Omni Bazaar Main Storefront Banner
+                    </h2>
+                    <p className="text-xs text-[#667085]">
+                      {storefront.showMainBanner !== false ? "Visible on homepage" : "Hidden on homepage"} · Upload a new image from your device or change the URL anytime.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEditTarget({ type: "storefront", data: storefront })}
+                    className="px-4 py-2 rounded-lg bg-[#14284B] text-[#F6F7F9] text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    <Edit className="w-3.5 h-3.5" />
+                    <span>Edit Main Banner</span>
+                  </button>
+                </div>
+                {storefront.mainBannerImageUrl && (
+                  <div className="w-full rounded-xl overflow-hidden border border-[#E4E7EC] bg-[#FAF8F4]">
+                    <img
+                      src={storefront.mainBannerImageUrl}
+                      alt="Omni Bazaar Main Banner"
+                      referrerPolicy="no-referrer"
+                      className="w-full max-h-64 object-contain mx-auto"
+                    />
+                  </div>
+                )}
+              </div>
+
               {/* Storefront Global Template Card */}
               <div className="p-5 rounded-xl bg-white border border-[#E4E7EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">

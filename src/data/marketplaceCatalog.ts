@@ -181,6 +181,8 @@ const heroSlides: HeroTemplateSlide[] = [
 
 export const INITIAL_STOREFRONT_CONFIG: StorefrontConfig = {
   brandName: "Omnibazaar",
+  mainBannerImageUrl: "/images/omni-bazaar-hero.jpg",
+  showMainBanner: true,
   allEssentialsImageUrl: image("hero_marketplace_showcase_1798112285958.jpg"),
   deliveryPromiseText: "Local essentials, delivered with care",
   footerBrandText: "Omnibazaar Technologies India Pvt. Ltd.",
@@ -188,6 +190,7 @@ export const INITIAL_STOREFRONT_CONFIG: StorefrontConfig = {
 };
 
 export const CURATED_IMAGE_GALLERY = [
+  { label: "Omni Bazaar Main Banner", url: "/images/omni-bazaar-hero.jpg" },
   { label: "Fresh fruits and vegetables", url: image("category_fresh_fruits_veg_1798106518734.jpg") },
   { label: "Dairy and bakery", url: image("category_dairy_bakery_1798106521084.jpg") },
   { label: "Meat and seafood", url: image("category_meat_seafood_1798112283363.jpg") },

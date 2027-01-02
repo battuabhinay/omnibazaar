@@ -632,6 +632,20 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      {/* Editable Main Images Section Banner */}
+      {activeViewTab !== "categories" &&
+        storefront.showMainBanner !== false &&
+        storefront.mainBannerImageUrl && (
+          <section className="rounded-2xl overflow-hidden border border-[#E4E7EC] bg-[#FAF8F4] shadow-sm">
+            <img
+              src={storefront.mainBannerImageUrl}
+              alt={`${storefront.brandName} — Your Everyday Everything Store`}
+              referrerPolicy="no-referrer"
+              className="w-full h-auto block object-cover"
+            />
+          </section>
+        )}
+
       {/* Classic Royal Showcase Hero (Pure Visuals — Motion & Category Reel Buttons Hidden) */}
       {activeViewTab !== "categories" && (() => {
         const heroBg = activeReel.bgColor || "#0C1528";
