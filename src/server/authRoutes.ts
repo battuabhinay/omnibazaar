@@ -381,12 +381,20 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
         return redirectHome("Your Google email address must be verified before signing in.");
       }
       const matchedSupplier = findSupplierByEmail(verifiedEmail);
+      const matchedRider = marketplaceDb
+        .getRiders()
+        .find((r) => (r as any).email && String((r as any).email).trim().toLowerCase() === verifiedEmail);
+      if (matchedSupplier || matchedRider) {
+        return redirectHome(
+          "Continue with Google is for customers only. Please sign in with your partner email and password."
+        );
+      }
       const user = marketplaceDb.upsertAuthenticatedUser(
         {
           fullName: googleUser.name || verifiedEmail.split("@")[0] || "Omnibazaar Customer",
           email: verifiedEmail,
           avatarUrl: googleUser.picture,
-          role: matchedSupplier ? "supplier" : "customer",
+          role: "customer",
         },
         env
       );
@@ -654,11 +662,17 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
         });
       }
       const matchedSupplierByEmail = findSupplierByEmail(cleanEmail);
+      if (matchedSupplierByEmail) {
+        return json(403, {
+          success: false,
+          error: "Customer account signup is for customers only. Shopkeepers must sign in with their registered partner account.",
+        });
+      }
       const user = marketplaceDb.upsertAuthenticatedUser(
         {
           fullName: cleanFullName,
           email: cleanEmail,
-          role: matchedSupplierByEmail ? "supplier" : "customer",
+          role: "customer",
         },
         env
       );

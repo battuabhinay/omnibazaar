@@ -32,9 +32,7 @@ function canSeeOrder(c: Caller, o: Json): boolean {
 export function authorize(c: Caller, method: string, path: string, query: URLSearchParams, body: Json) {
   if (path === "/api/auth/switch-role") return deny(403, "Role switching is disabled.");
 
-  const isPrivate =
-    /^\/api\/(orders|customer|complaints|supplier\/|rider\/)/.test(path) ||
-    path === "/api/riders/register" || path === "/api/suppliers/register";
+  const isPrivate = /^\/api\/(orders|customer|complaints|supplier\/|rider\/)/.test(path);
   if (!isPrivate) return null;
   if (c.isOwner) return null;
   const uid = c.uid;

@@ -171,6 +171,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
   const [ownerName, setOwnerName] = useState("");
   const [suppPhone, setSuppPhone] = useState("");
   const [suppEmail, setSuppEmail] = useState("");
+  const [suppPassword, setSuppPassword] = useState("");
   const [suppAddress, setSuppAddress] = useState("");
   const [suppCity, setSuppCity] = useState("Hyderabad");
   const [suppPin, setSuppPin] = useState("500081");
@@ -181,6 +182,8 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
   // Rider Onboarding state
   const [riderName, setRiderName] = useState("");
   const [riderPhone, setRiderPhone] = useState("");
+  const [riderEmail, setRiderEmail] = useState("");
+  const [riderPassword, setRiderPassword] = useState("");
   const [vehicleType, setVehicleType] = useState<DeliveryPartner["vehicleType"]>("ev_scooter");
   const [vehicleNumber, setVehicleNumber] = useState("");
   const [drivingLicense, setDrivingLicense] = useState("");
@@ -438,6 +441,26 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
       setError("Please fill all required store details first.");
       return;
     }
+    if (ownerName.trim().length < 3 || !/^[A-Za-z][A-Za-z\s.'-]{2,}$/.test(ownerName.trim())) {
+      setError("Enter the shopkeeper's real full name exactly as on their Aadhaar card.");
+      return;
+    }
+    if (suppPhone.replace(/\D/g, "").length < 10) {
+      setError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+    if (!suppEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suppEmail.trim())) {
+      setError("Please enter a valid business email address to verify your shop account.");
+      return;
+    }
+    if (suppPassword.length < 6) {
+      setError("Please enter a password of at least 6 characters.");
+      return;
+    }
+    if (!/^\d{6}$/.test(suppPin.trim())) {
+      setError("Please enter a valid 6-digit PIN code.");
+      return;
+    }
     setSupplierPayOpen(true);
   };
 
@@ -456,16 +479,17 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          shopName,
-          ownerName,
-          phone: suppPhone,
-          email: suppEmail || undefined,
-          address: suppAddress,
-          city: suppCity,
-          pinCode: suppPin,
-          fssaiNumber: fssai,
-          gstinNumber: gstin,
-          tradeLicenseNumber: tradeLicense,
+          shopName: shopName.trim(),
+          ownerName: ownerName.trim(),
+          phone: suppPhone.trim(),
+          email: suppEmail.trim(),
+          password: suppPassword,
+          address: suppAddress.trim(),
+          city: suppCity.trim(),
+          pinCode: suppPin.trim(),
+          fssaiNumber: fssai.trim(),
+          gstinNumber: gstin.trim(),
+          tradeLicenseNumber: tradeLicense.trim(),
           onboardingPaid: true,
           onboardingPaymentId: paymentDetails.paymentId,
           razorpayOrderId: paymentDetails.orderId,
@@ -490,6 +514,22 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
   const handleRegisterRider = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (riderName.trim().length < 3 || !/^[A-Za-z][A-Za-z\s.'-]{2,}$/.test(riderName.trim())) {
+      setError("Enter your real full name exactly as on your Aadhaar card.");
+      return;
+    }
+    if (!riderEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(riderEmail.trim())) {
+      setError("Please enter a valid email address for your delivery partner account.");
+      return;
+    }
+    if (riderPassword.length < 6) {
+      setError("Please enter a password of at least 6 characters.");
+      return;
+    }
+    if (riderPhone.replace(/\D/g, "").length < 10) {
+      setError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/riders/register", {
@@ -497,12 +537,14 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fullName: riderName,
-          phone: riderPhone,
+          fullName: riderName.trim(),
+          phone: riderPhone.trim(),
+          email: riderEmail.trim(),
+          password: riderPassword,
           vehicleType,
-          vehicleNumber,
-          drivingLicense,
-          aadhaarNumber: aadhaar,
+          vehicleNumber: vehicleNumber.trim(),
+          drivingLicense: drivingLicense.trim(),
+          aadhaarNumber: aadhaar.trim(),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -894,22 +936,11 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                         ) : (
                           <GoogleIcon />
                         )}
-                        <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
+                        <span>{googleLoading ? "Connecting to Google..." : "Continue with Google (Customers Only)"}</span>
                       </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLoginMethod("phone");
-                          setError(null);
-                          setSuccessMessage(null);
-                        }}
-                        disabled={loading || googleLoading}
-                        className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F5F0E6] disabled:opacity-60 border border-[#D0D5DD] text-[#14284B] text-[13px] font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                      >
-                        <Smartphone className="w-4 h-4 text-[#14284B]" />
-                        <span>Continue with Phone & OTP</span>
-                      </button>
+                      <p className="text-[11px] text-center text-[#6B645A]">
+                        Email sign-up &amp; Google sign-in are for customers only. Shopkeepers and delivery partners should use their dedicated tabs above.
+                      </p>
                     </div>
                   </>
                   )}
@@ -1130,7 +1161,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                 </div>
                 <div>
                   <label htmlFor="supp-owner" className={LABEL_CLASS}>
-                    Owner Name *
+                    Real Name (as on Aadhaar Card) *
                   </label>
                   <input
                     id="supp-owner"
@@ -1200,18 +1231,36 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                 />
               </div>
 
-              <div>
-                <label htmlFor="supp-email" className={LABEL_CLASS}>
-                  Business Email (Optional)
-                </label>
-                <input
-                  id="supp-email"
-                  type="email"
-                  value={suppEmail}
-                  onChange={(e) => setSuppEmail(e.target.value)}
-                  placeholder="store@example.com"
-                  className={INPUT_CLASS}
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="supp-email" className={LABEL_CLASS}>
+                    Shopkeeper Email *
+                  </label>
+                  <input
+                    id="supp-email"
+                    type="email"
+                    required
+                    value={suppEmail}
+                    onChange={(e) => setSuppEmail(e.target.value)}
+                    placeholder="store@example.com"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="supp-password" className={LABEL_CLASS}>
+                    Password (min 6 chars) *
+                  </label>
+                  <input
+                    id="supp-password"
+                    type="password"
+                    required
+                    minLength={6}
+                    value={suppPassword}
+                    onChange={(e) => setSuppPassword(e.target.value)}
+                    placeholder="Create password"
+                    className={INPUT_CLASS}
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2">
@@ -1283,7 +1332,7 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="rider-name" className={LABEL_CLASS}>
-                    Full Name *
+                    Real Name (as on Aadhaar Card) *
                   </label>
                   <input
                     id="rider-name"
@@ -1307,6 +1356,38 @@ export const AuthOnboardingModal: React.FC<AuthOnboardingModalProps> = ({
                     onChange={(e) => setRiderPhone(e.target.value)}
                     placeholder="+91 99881 22334"
                     className={`${INPUT_CLASS} font-mono`}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="rider-email" className={LABEL_CLASS}>
+                    Email Address *
+                  </label>
+                  <input
+                    id="rider-email"
+                    type="email"
+                    required
+                    value={riderEmail}
+                    onChange={(e) => setRiderEmail(e.target.value)}
+                    placeholder="rider@example.com"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="rider-password" className={LABEL_CLASS}>
+                    Password (min 6 chars) *
+                  </label>
+                  <input
+                    id="rider-password"
+                    type="password"
+                    required
+                    minLength={6}
+                    value={riderPassword}
+                    onChange={(e) => setRiderPassword(e.target.value)}
+                    placeholder="Create password"
+                    className={INPUT_CLASS}
                   />
                 </div>
               </div>

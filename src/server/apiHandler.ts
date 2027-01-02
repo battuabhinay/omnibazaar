@@ -9,6 +9,8 @@ import type { RealtimeEvent } from "./realtimeBroadcaster.ts";
 import { getEffectiveRiderStatus, validateRiderDocuments } from "../lib/riderVerification.ts";
 import { getGovKycConfig, runGovernmentVerification } from "./govKycService.ts";
 import { handleAuthRoutes } from "./authRoutes.ts";
+import { findCredentialByEmail, insertCredential, upsertCustomerProfileRow } from "./authStore.ts";
+import { hashPassword, verifyPassword } from "./passwordHash.ts";
 import {
   createSessionCookieHeader,
   getHeader,
@@ -158,8 +160,47 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
   if (upperMethod === "POST" && pathname === "/api/suppliers/register") {
     if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const b = body || {};
-    if (!b.shopName || !b.ownerName || !b.phone || !b.address || !b.city || !b.pinCode) {
-      return { status: 400, body: { error: "Shop name, owner, phone, address, city, and PIN are required." } };
+    const cleanShopName = String(b.shopName || "").trim();
+    const cleanOwnerName = String(b.ownerName || "").trim();
+    const cleanPhone = String(b.phone || "").trim();
+    const cleanEmail = String(b.email || "").trim().toLowerCase();
+    const cleanPassword = String(b.password || "");
+    const cleanAddress = String(b.address || "").trim();
+    const cleanCity = String(b.city || "").trim();
+    const cleanPin = String(b.pinCode || "").trim();
+    const phoneDigitsOnly = cleanPhone.replace(/\D/g, "");
+
+    if (!cleanShopName || cleanShopName.length < 2) {
+      return { status: 400, body: { error: "Please enter a valid shop name." } };
+    }
+    if (!cleanOwnerName || cleanOwnerName.length < 3 || !/^[A-Za-z][A-Za-z\s.'-]{2,}$/.test(cleanOwnerName)) {
+      return { status: 400, body: { error: "Enter the shopkeeper's real full name exactly as on their Aadhaar card." } };
+    }
+    if (phoneDigitsOnly.length < 10) {
+      return { status: 400, body: { error: "Please enter a valid 10-digit mobile number." } };
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return { status: 400, body: { error: "A valid shopkeeper email address is required." } };
+    }
+    if (cleanPassword.length < 6) {
+      return { status: 400, body: { error: "Shopkeeper password must be at least 6 characters." } };
+    }
+    if (!cleanAddress || !cleanCity || !/^\d{6}$/.test(cleanPin)) {
+      return { status: 400, body: { error: "Valid store address, city, and 6-digit PIN code are required." } };
+    }
+
+    const db = resolveDatabase(env);
+    if (db) {
+      const existingCred = await findCredentialByEmail(db, cleanEmail);
+      if (existingCred) {
+        const ok = await verifyPassword(cleanPassword, existingCred.passwordHash);
+        if (!ok) {
+          return {
+            status: 409,
+            body: { error: "This email is already registered with a different password. Please use your correct password or another email." },
+          };
+        }
+      }
     }
 
     const paymentId = typeof b.onboardingPaymentId === "string" ? b.onboardingPaymentId.trim() : "";
@@ -182,14 +223,14 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
     const supplier = marketplaceDb.registerSupplier(
       {
         userId: b.userId,
-        shopName: b.shopName,
-        ownerName: b.ownerName,
-        phone: b.phone,
-        email: b.email,
-        address: b.address,
-        city: b.city,
+        shopName: cleanShopName,
+        ownerName: cleanOwnerName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        address: cleanAddress,
+        city: cleanCity,
         state: b.state || "Telangana",
-        pinCode: b.pinCode,
+        pinCode: cleanPin,
         fssaiNumber: b.fssaiNumber || "PENDING-VERIFICATION",
         gstinNumber: b.gstinNumber || "PENDING-VERIFICATION",
         tradeLicenseNumber: b.tradeLicenseNumber || "PENDING-VERIFICATION",
@@ -202,6 +243,30 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
       },
       env
     );
+    if (db) {
+      const existingCred = await findCredentialByEmail(db, cleanEmail);
+      if (!existingCred) {
+        const passwordHash = await hashPassword(cleanPassword);
+        await insertCredential(db, {
+          id: supplier.userId,
+          email: cleanEmail,
+          phone: cleanPhone,
+          fullName: cleanOwnerName,
+          passwordHash,
+          emailVerified: true,
+          phoneVerified: false,
+          authProvider: "email",
+        });
+      }
+      await upsertCustomerProfileRow(db, {
+        userId: supplier.userId,
+        email: cleanEmail,
+        phone: cleanPhone,
+        fullName: cleanOwnerName,
+        emailVerified: true,
+        phoneVerified: false,
+      });
+    }
     broadcast("store:status", { supplierId: supplier.id, isOpen: supplier.isOpen });
     const sessionCookie = await createSessionCookieHeader(supplier.userId, headers, env);
     return {
@@ -317,10 +382,25 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
   if (upperMethod === "POST" && pathname === "/api/riders/register") {
     if (!getSessionSecret(env)) return missingSessionSecretResponse();
     const b = body || {};
+    const cleanRiderName = String(b.fullName || "").trim();
+    const cleanRiderEmail = String(b.email || "").trim().toLowerCase();
+    const cleanRiderPassword = String(b.password || "");
+    if (!cleanRiderName || cleanRiderName.length < 3 || !/^[A-Za-z][A-Za-z\s.'-]{2,}$/.test(cleanRiderName)) {
+      return {
+        status: 400,
+        body: { error: "Enter the delivery partner's real full name exactly as on their Aadhaar card." },
+      };
+    }
+    if (!cleanRiderEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanRiderEmail)) {
+      return { status: 400, body: { error: "A valid email address is required for delivery partner registration." } };
+    }
+    if (cleanRiderPassword.length < 6) {
+      return { status: 400, body: { error: "Password must be at least 6 characters." } };
+    }
     const vehicleType =
       b.vehicleType === "bike" || b.vehicleType === "bicycle" ? b.vehicleType : "ev_scooter";
     const validation = validateRiderDocuments({
-      fullName: b.fullName,
+      fullName: cleanRiderName,
       phone: b.phone,
       vehicleType,
       vehicleNumber: b.vehicleNumber,
@@ -336,12 +416,25 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
         },
       };
     }
+    const riderDb = resolveDatabase(env);
+    if (riderDb) {
+      const existingCred = await findCredentialByEmail(riderDb, cleanRiderEmail);
+      if (existingCred) {
+        const ok = await verifyPassword(cleanRiderPassword, existingCred.passwordHash);
+        if (!ok) {
+          return {
+            status: 409,
+            body: { error: "This email is already registered with a different password. Please use your correct password or another email." },
+          };
+        }
+      }
+    }
     const createdRider = marketplaceDb.registerRider(
       {
         userId: b.userId,
-        fullName: String(b.fullName).trim(),
+        fullName: cleanRiderName,
         phone: String(b.phone).trim(),
-        email: b.email,
+        email: cleanRiderEmail,
         vehicleType,
         vehicleNumber: validation.normalizedVehicle,
         drivingLicense: validation.normalizedDl,
@@ -349,6 +442,30 @@ async function routeApiRequest(input: ApiRequestInput): Promise<ApiResponseOutpu
       },
       env
     );
+    if (riderDb) {
+      const existingCred = await findCredentialByEmail(riderDb, cleanRiderEmail);
+      if (!existingCred) {
+        const passwordHash = await hashPassword(cleanRiderPassword);
+        await insertCredential(riderDb, {
+          id: createdRider.userId,
+          email: cleanRiderEmail,
+          phone: String(b.phone).trim(),
+          fullName: cleanRiderName,
+          passwordHash,
+          emailVerified: true,
+          phoneVerified: false,
+          authProvider: "email",
+        });
+      }
+      await upsertCustomerProfileRow(riderDb, {
+        userId: createdRider.userId,
+        email: cleanRiderEmail,
+        phone: String(b.phone).trim(),
+        fullName: cleanRiderName,
+        emailVerified: true,
+        phoneVerified: false,
+      });
+    }
     const govSummary = await runGovernmentVerification(
       {
         fullName: createdRider.fullName,
