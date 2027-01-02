@@ -1128,7 +1128,11 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
         categories={categories}
         selectedCategoryId={selectedCategoryId}
         onSelectCategory={setSelectedCategoryId}
-        items={filtered}
+        items={filtered.filter((prod, idx, arr) => {
+          const img = (prod.imageUrls[0] || "").trim();
+          if (!img) return true;
+          return arr.findIndex((other) => (other.imageUrls[0] || "").trim() === img) === idx;
+        })}
         browsing={!searchQuery.trim()}
         buyAgainIds={orders.flatMap((o) => (o.items ?? []).map((i) => i.productId))}
         language={language}

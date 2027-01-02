@@ -1,5 +1,5 @@
 import React from "react";
-import { Plus, Minus, X, FileCheck, Heart } from "lucide-react";
+import { Plus, Minus, X, FileCheck, Heart, Rotate3d } from "lucide-react";
 import type { AppLanguage } from "../lib/i18n";
 import { translateProductName, translateUnit, translateDescription } from "../lib/teluguCatalog";
 import type { Product, SupplierProfile } from "../types/marketplace";
@@ -32,21 +32,59 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   language = "en",
 }) => {
   const te = language === "te";
-  const [selectedImgIdx, setSelectedImgIdx] = React.useState(0);
   const [imgError, setImgError] = React.useState(false);
+  const [tilt, setTilt] = React.useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
+  const [isSpinning3d, setIsSpinning3d] = React.useState(false);
 
   React.useEffect(() => {
-    setSelectedImgIdx(0);
     setImgError(false);
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
+    setIsSpinning3d(false);
   }, [product?.id]);
+
+  React.useEffect(() => {
+    if (!isSpinning3d) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = (now - start) / 1000;
+      setTilt({
+        rx: Math.sin(t * 1.6) * 8,
+        ry: Math.sin(t * 1.1) * 24,
+        gx: 50 + Math.sin(t * 1.1) * 35,
+        gy: 45 + Math.cos(t * 1.6) * 20,
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isSpinning3d]);
 
   if (!product) return null;
 
-  const activeImage =
-    product.imageUrls[selectedImgIdx] || product.imageUrls[0] || "";
+  // Always show a single clean product image (no duplicate thumbnails)
+  const activeImage = product.imageUrls.find(Boolean) || "";
   const isPackagedPhoto = Boolean(
     product.barcode || activeImage.includes("openfoodfacts.org")
   );
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isSpinning3d) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    setTilt({
+      rx: (0.5 - py) * 22,
+      ry: (px - 0.5) * 26,
+      gx: px * 100,
+      gy: py * 100,
+    });
+  };
+
+  const handlePointerLeave = () => {
+    if (isSpinning3d) return;
+    setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
+  };
 
   const discountPercent =
     product.mrp > product.price
@@ -102,56 +140,87 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <div className="p-5 sm:p-6 overflow-y-auto space-y-6 bg-white">
           {/* Top visual & Purchase summary */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-            {/* Image & Gallery Thumbnails */}
+            {/* Interactive 3D Single Product Stage */}
             <div className="space-y-2">
               <div
-                className={`aspect-square rounded-2xl border border-[#E4E7EC] overflow-hidden relative flex items-center justify-center ${
-                  isPackagedPhoto ? "bg-white p-4 sm:p-6 shadow-xs" : "bg-[#F8F9FB]"
+                onPointerMove={handlePointerMove}
+                onPointerLeave={handlePointerLeave}
+                style={{ perspective: "950px" }}
+                className={`aspect-square rounded-2xl border border-[#E4E7EC] overflow-hidden relative flex items-center justify-center select-none touch-none ${
+                  isPackagedPhoto
+                    ? "bg-gradient-to-br from-white via-[#FAFBFD] to-[#F1F5F9] p-5 sm:p-7 shadow-sm"
+                    : "bg-gradient-to-br from-[#F8F9FB] to-[#EEF2F6]"
                 }`}
               >
                 {activeImage && !imgError ? (
-                  <img
-                    src={activeImage}
-                    alt={product.name}
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() => setImgError(true)}
-                    className={
-                      isPackagedPhoto
-                        ? "w-full h-full object-contain drop-shadow-[0_8px_20px_rgba(17,26,46,0.1)]"
-                        : "w-full h-full object-cover hover-touch-motion"
-                    }
-                  />
+                  <div
+                    style={{
+                      transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${
+                        tilt.rx || tilt.ry ? 1.05 : 1
+                      })`,
+                      transformStyle: "preserve-3d",
+                      transition: isSpinning3d
+                        ? "none"
+                        : "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                    className="w-full h-full flex items-center justify-center relative will-change-transform"
+                  >
+                    <img
+                      src={activeImage}
+                      alt={product.name}
+                      draggable={false}
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={() => setImgError(true)}
+                      style={{ transform: "translateZ(26px)" }}
+                      className={
+                        isPackagedPhoto
+                          ? "w-full h-full object-contain drop-shadow-[0_18px_24px_rgba(17,26,46,0.18)]"
+                          : "w-full h-full object-cover rounded-xl shadow-[0_18px_24px_rgba(17,26,46,0.2)]"
+                      }
+                    />
+                    {/* Dynamic 3D specular gloss sheen */}
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.45), transparent 58%)`,
+                      }}
+                      className="pointer-events-none absolute inset-0 rounded-xl opacity-70"
+                    />
+                  </div>
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-[#F2F4F7] text-[#14284B] font-serif text-lg font-semibold px-4 text-center">
                     {product.name}
                   </div>
                 )}
+
                 {discountPercent > 0 && (
-                  <div className="absolute top-3 left-3 bg-[#111A2E]/85 text-[#FFC59A] text-[11px] font-semibold px-2.5 py-0.5 rounded">
+                  <div className="absolute top-3 left-3 bg-[#111A2E]/85 text-[#FFC59A] text-[11px] font-semibold px-2.5 py-0.5 rounded z-10">
                     {discountPercent}% Off
                   </div>
                 )}
+
+                {/* 3D Interactive Toggle Button */}
+                {activeImage && !imgError && (
+                  <button
+                    type="button"
+                    onClick={() => setIsSpinning3d((prev) => !prev)}
+                    className={`absolute bottom-3 right-3 px-2.5 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer border shadow-sm transition-all z-10 ${
+                      isSpinning3d
+                        ? "bg-[#14284B] text-white border-[#14284B]"
+                        : "bg-white/95 text-[#14284B] border-[#E4E7EC] hover:bg-[#14284B] hover:text-white"
+                    }`}
+                  >
+                    <Rotate3d className={`w-3.5 h-3.5 ${isSpinning3d ? "animate-spin" : ""}`} />
+                    <span>{isSpinning3d ? "Stop 3D" : "3D View"}</span>
+                  </button>
+                )}
               </div>
-              {product.imageUrls.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {product.imageUrls.map((url, idx) => (
-                    <button
-                      type="button"
-                      key={`${idx}-${url.slice(0, 20)}`}
-                      onClick={() => {
-                        setSelectedImgIdx(idx);
-                        setImgError(false);
-                      }}
-                      className={`w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
-                        idx === selectedImgIdx ? "border-[#14284B]" : "border-[#E4E7EC] hover:border-[#D4560F]"
-                      }`}
-                    >
-                      <img src={url} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
-                    </button>
-                  ))}
-                </div>
-              )}
+              <p className="text-[11px] text-[#667085] text-center">
+                {te
+                  ? "3D లో చూడటానికి చిత్రంపై కదిలించండి లేదా 3D View నొక్కండి"
+                  : "Move or drag across the image for 3D tilt, or tap 3D View"}
+              </p>
             </div>
 
             {/* Price & Contiguous Purchase Box */}
