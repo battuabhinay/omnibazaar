@@ -4,6 +4,7 @@ import { getConfiguredOwnerEmail, readEnv, type RuntimeEnv } from "./runtimeEnv.
 import { resolveDatabase, type SqlDatabase } from "./sqlDatabase.ts";
 import {
   findCredentialByEmail,
+  findCredentialById,
   findCredentialByPhone,
   insertCredential,
   markEmailVerified,
@@ -400,38 +401,44 @@ export async function handleAuthRoutes(input: AuthRouteInput): Promise<AuthRoute
       );
       const db = resolveDatabase(env);
       if (db) {
-        const existingCred = await findCredentialByEmail(db, verifiedEmail);
-        if (existingCred) {
-          if (!existingCred.emailVerified) {
-            await markEmailVerified(db, existingCred.id);
+        try {
+          const existingByEmail = await findCredentialByEmail(db, verifiedEmail);
+          const existingById = existingByEmail ? null : await findCredentialById(db, user.id);
+          const existingCred = existingByEmail || existingById;
+          if (existingCred) {
+            if (!existingCred.emailVerified) {
+              await markEmailVerified(db, existingCred.id);
+            }
+            await upsertCustomerProfileRow(db, {
+              userId: user.id,
+              email: verifiedEmail,
+              phone: user.phone,
+              fullName: user.fullName,
+              emailVerified: true,
+              phoneVerified: existingCred.phoneVerified,
+            });
+          } else {
+            await insertCredential(db, {
+              id: user.id,
+              email: verifiedEmail,
+              phone: null,
+              fullName: user.fullName,
+              passwordHash: "google-oauth",
+              emailVerified: true,
+              phoneVerified: false,
+              authProvider: "google",
+            });
+            await upsertCustomerProfileRow(db, {
+              userId: user.id,
+              email: verifiedEmail,
+              phone: user.phone,
+              fullName: user.fullName,
+              emailVerified: true,
+              phoneVerified: false,
+            });
           }
-          await upsertCustomerProfileRow(db, {
-            userId: user.id,
-            email: verifiedEmail,
-            phone: user.phone,
-            fullName: user.fullName,
-            emailVerified: true,
-            phoneVerified: existingCred.phoneVerified,
-          });
-        } else {
-          await insertCredential(db, {
-            id: user.id,
-            email: verifiedEmail,
-            phone: null,
-            fullName: user.fullName,
-            passwordHash: "google-oauth",
-            emailVerified: true,
-            phoneVerified: false,
-            authProvider: "google",
-          });
-          await upsertCustomerProfileRow(db, {
-            userId: user.id,
-            email: verifiedEmail,
-            phone: user.phone,
-            fullName: user.fullName,
-            emailVerified: true,
-            phoneVerified: false,
-          });
+        } catch (syncErr) {
+          console.warn("Google OAuth D1 profile sync warning:", syncErr);
         }
       }
       const sessionCookie = await createSessionCookieHeader(user.id, headers, env);

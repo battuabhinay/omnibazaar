@@ -67,14 +67,9 @@ function buildCookieAttrs(headers: Record<string, string | undefined>, maxAge: n
   if (!secure) {
     return `Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax`;
   }
-  // SameSite=None for cross-site iframe previews, SameSite=Lax for same-origin Cloudflare Pages.
-  const fetchSite = getHeader(headers, "sec-fetch-site").toLowerCase();
-  const origin = getHeader(headers, "origin").toLowerCase();
-  const host = getHeader(headers, "host").toLowerCase();
-  const isCrossSite =
-    fetchSite === "cross-site" || Boolean(origin && host && !origin.includes(`://${host}`));
-  const sameSite = isCrossSite ? "None" : "Lax";
-  return `Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=${sameSite}; Secure`;
+  // Always use SameSite=Lax for top-level OAuth redirects and same-origin requests
+  // so browsers never drop the session cookie on Google callback redirects.
+  return `Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax; Secure`;
 }
 
 function parseCookieHeader(cookieHeader: string, name: string): string | null {
